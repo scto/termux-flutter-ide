@@ -1,246 +1,154 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:termux_flutter_ide/termux/termux_bridge.dart';
+import 'package:termux_flutter_ide/core/providers.dart';
+import 'package:termux_flutter_ide/git/git_branch_provider.dart';
+import 'package:termux_flutter_ide/git/git_service.dart';
+import 'package:termux_flutter_ide/termux/ssh_service.dart';
 
-// MockTermuxBridge for testing new branch methods
-class MockTermuxBridge {
-  final Map<String, TermuxResult> _responses = {};
+class MockSSHService implements SSHService {
+  final Map<String, SSHExecResult> responses = {};
   final List<String> executedCommands = [];
 
-  void setResponse(String commandPattern, TermuxResult result) {
-    _responses[commandPattern] = result;
+  void setResponse(String pattern, SSHExecResult result) {
+    responses[pattern] = result;
   }
 
-  Future<TermuxResult> executeCommand(
-    String command, {
-    String? workingDirectory,
-    bool background = false,
-  }) async {
-    executedCommands.add(command);
+  @override
+  bool get isConnected => true;
 
-    for (final pattern in _responses.keys) {
+  @override
+  Future<void> connect() async {}
+
+  @override
+  Future<SSHExecResult> executeWithDetails(String command) async {
+    executedCommands.add(command);
+    final sortedPatterns = responses.keys.toList()
+      ..sort((a, b) => b.length.compareTo(a.length));
+    for (final pattern in sortedPatterns) {
       if (command.contains(pattern)) {
-        return _responses[pattern]!;
+        return responses[pattern]!;
       }
     }
-
-    return TermuxResult(
-      success: true,
-      exitCode: 0,
-      stdout: '',
-      stderr: '',
-    );
+    return SSHExecResult(exitCode: 0, stdout: '', stderr: '');
   }
+
+  @override
+  noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
-// Extended TestableGitService with new branch methods
-class TestableGitService {
-  final MockTermuxBridge _bridge;
+class MockProjectPathNotifier extends ProjectPathNotifier {
+  final String? initialPath;
+  MockProjectPathNotifier([this.initialPath]);
 
-  TestableGitService(this._bridge);
-
-  Future<List<String>> listBranches(String path) async {
-    final result = await _bridge.executeCommand(
-      'cd "$path" && git branch --format="%(refname:short)"',
-    );
-    if (!result.success) return [];
-
-    return result.stdout
-        .split('\n')
-        .map((b) => b.trim())
-        .where((b) => b.isNotEmpty)
-        .toList();
-  }
-
-  Future<TermuxResult> checkout(String path, String branch) async {
-    return await _bridge.executeCommand('cd "$path" && git checkout "$branch"');
-  }
-
-  Future<TermuxResult> createBranch(String path, String branchName) async {
-    return await _bridge
-        .executeCommand('cd "$path" && git checkout -b "$branchName"');
-  }
-
-  Future<String> getCurrentBranch(String path) async {
-    final result = await _bridge.executeCommand(
-      'cd "$path" && git rev-parse --abbrev-ref HEAD',
-    );
-    return result.success ? result.stdout.trim() : '';
-  }
-
-  Future<TermuxResult> push(String path) async {
-    return await _bridge.executeCommand('cd "$path" && git push');
-  }
-
-  Future<TermuxResult> pull(String path) async {
-    return await _bridge.executeCommand('cd "$path" && git pull');
-  }
+  @override
+  String? build() => initialPath;
 }
 
 void main() {
-  late MockTermuxBridge mockBridge;
-  late TestableGitService gitService;
+  late MockSSHService mockSSH;
+  late GitService gitService;
 
   setUp(() {
-    mockBridge = MockTermuxBridge();
-    gitService = TestableGitService(mockBridge);
+    mockSSH = MockSSHService();
+    gitService = GitService(mockSSH);
   });
 
-  group('GitService Branch Methods', () {
-    test('listBranches returns list of branch names', () async {
-      mockBridge.setResponse(
-        'git branch',
-        TermuxResult(
-          success: true,
-          exitCode: 0,
-          stdout: 'main\nfeature/new-feature\ndevelop\n',
-          stderr: '',
-        ),
-      );
+  group('GitBranch & BranchState', () {
+    test('GitBranch holds correct properties', () {
+      const b1 = GitBranch(name: 'main', isActive: true, isRemote: false);
+      const b2 = GitBranch(name: 'origin/main', isActive: false, isRemote: true);
 
-      final branches = await gitService.listBranches('/my/project');
+      expect(b1.name, 'main');
+      expect(b1.isActive, isTrue);
+      expect(b1.isRemote, isFalse);
 
-      expect(branches.length, 3);
-      expect(branches, contains('main'));
-      expect(branches, contains('feature/new-feature'));
-      expect(branches, contains('develop'));
+      expect(b2.name, 'origin/main');
+      expect(b2.isRemote, isTrue);
     });
 
-    test('listBranches returns empty list on failure', () async {
-      mockBridge.setResponse(
-        'git branch',
-        TermuxResult(
-          success: false,
-          exitCode: 128,
-          stdout: '',
-          stderr: 'fatal: not a git repository',
-        ),
+    test('BranchState allBranches combines local and remote branches', () {
+      const b1 = GitBranch(name: 'main');
+      const b2 = GitBranch(name: 'origin/main', isRemote: true);
+      const state = BranchState(
+        localBranches: [b1],
+        remoteBranches: [b2],
+        currentBranch: 'main',
       );
 
-      final branches = await gitService.listBranches('/not/a/repo');
+      expect(state.allBranches.length, 2);
+      expect(state.allBranches, contains(b1));
+      expect(state.allBranches, contains(b2));
+    });
+  });
 
-      expect(branches, isEmpty);
+  group('BranchNotifier', () {
+    test('build loads local and remote branches for projectPath', () async {
+      mockSSH.setResponse(
+        'rev-parse --is-inside-work-tree',
+        SSHExecResult(exitCode: 0, stdout: 'true\n', stderr: ''),
+      );
+      mockSSH.setResponse(
+        'rev-parse --abbrev-ref HEAD',
+        SSHExecResult(exitCode: 0, stdout: 'main\n', stderr: ''),
+      );
+      mockSSH.setResponse(
+        'git branch --format',
+        SSHExecResult(exitCode: 0, stdout: 'main\nfeature-a\n', stderr: ''),
+      );
+      mockSSH.setResponse(
+        'git branch -r --format',
+        SSHExecResult(exitCode: 0, stdout: 'origin/main\norigin/feature-a\n', stderr: ''),
+      );
+
+      final container = ProviderContainer(
+        overrides: [
+          projectPathProvider
+              .overrideWith(() => MockProjectPathNotifier('/test/project')),
+          gitServiceProvider.overrideWithValue(gitService),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      final branchState = await container.read(branchProvider.future);
+
+      expect(branchState.currentBranch, 'main');
+      expect(branchState.localBranches.map((b) => b.name), containsAll(['main', 'feature-a']));
+      expect(branchState.remoteBranches.map((b) => b.name), containsAll(['origin/main', 'origin/feature-a']));
     });
 
-    test('checkout executes git checkout command', () async {
-      mockBridge.setResponse(
-        'git checkout',
-        TermuxResult(
-          success: true,
-          exitCode: 0,
-          stdout: "Switched to branch 'develop'",
-          stderr: '',
-        ),
+    test('checkout switches branch and refreshes state', () async {
+      mockSSH.setResponse(
+        'rev-parse --is-inside-work-tree',
+        SSHExecResult(exitCode: 0, stdout: 'true\n', stderr: ''),
+      );
+      mockSSH.setResponse(
+        'rev-parse --abbrev-ref HEAD',
+        SSHExecResult(exitCode: 0, stdout: 'main\n', stderr: ''),
+      );
+      mockSSH.setResponse(
+        'git branch --format',
+        SSHExecResult(exitCode: 0, stdout: 'main\ndevelop\n', stderr: ''),
+      );
+      mockSSH.setResponse(
+        'git checkout "develop"',
+        SSHExecResult(exitCode: 0, stdout: "Switched to branch 'develop'", stderr: ''),
       );
 
-      final result = await gitService.checkout('/my/project', 'develop');
-
-      expect(result.success, isTrue);
-      expect(
-          mockBridge.executedCommands.last, contains('git checkout "develop"'));
-    });
-
-    test('checkout fails for non-existent branch', () async {
-      mockBridge.setResponse(
-        'git checkout',
-        TermuxResult(
-          success: false,
-          exitCode: 1,
-          stdout: '',
-          stderr:
-              "error: pathspec 'nonexistent' did not match any file(s) known to git",
-        ),
+      final container = ProviderContainer(
+        overrides: [
+          projectPathProvider
+              .overrideWith(() => MockProjectPathNotifier('/test/project')),
+          gitServiceProvider.overrideWithValue(gitService),
+        ],
       );
+      addTearDown(container.dispose);
 
-      final result = await gitService.checkout('/my/project', 'nonexistent');
+      await container.read(branchProvider.future);
+      final notifier = container.read(branchProvider.notifier);
 
-      expect(result.success, isFalse);
-      expect(result.stderr, contains("pathspec 'nonexistent'"));
-    });
-
-    test('createBranch executes git checkout -b command', () async {
-      mockBridge.setResponse(
-        'checkout -b',
-        TermuxResult(
-          success: true,
-          exitCode: 0,
-          stdout: "Switched to a new branch 'feature/new'",
-          stderr: '',
-        ),
-      );
-
-      final result =
-          await gitService.createBranch('/my/project', 'feature/new');
-
-      expect(result.success, isTrue);
-      expect(mockBridge.executedCommands.last,
-          contains('git checkout -b "feature/new"'));
-    });
-
-    test('createBranch fails when branch already exists', () async {
-      mockBridge.setResponse(
-        'checkout -b',
-        TermuxResult(
-          success: false,
-          exitCode: 128,
-          stdout: '',
-          stderr: "fatal: a branch named 'main' already exists",
-        ),
-      );
-
-      final result = await gitService.createBranch('/my/project', 'main');
-
-      expect(result.success, isFalse);
-      expect(result.stderr, contains('already exists'));
-    });
-
-    test('getCurrentBranch returns current branch name', () async {
-      mockBridge.setResponse(
-        'rev-parse --abbrev-ref',
-        TermuxResult(
-          success: true,
-          exitCode: 0,
-          stdout: 'feature/my-branch\n',
-          stderr: '',
-        ),
-      );
-
-      final branch = await gitService.getCurrentBranch('/my/project');
-
-      expect(branch, 'feature/my-branch');
-    });
-
-    test('push executes git push command', () async {
-      mockBridge.setResponse(
-        'git push',
-        TermuxResult(
-          success: true,
-          exitCode: 0,
-          stdout: 'Everything up-to-date',
-          stderr: '',
-        ),
-      );
-
-      final result = await gitService.push('/my/project');
-
-      expect(result.success, isTrue);
-      expect(mockBridge.executedCommands.last, contains('git push'));
-    });
-
-    test('pull executes git pull command', () async {
-      mockBridge.setResponse(
-        'git pull',
-        TermuxResult(
-          success: true,
-          exitCode: 0,
-          stdout: 'Already up to date.',
-          stderr: '',
-        ),
-      );
-
-      final result = await gitService.pull('/my/project');
-
-      expect(result.success, isTrue);
-      expect(mockBridge.executedCommands.last, contains('git pull'));
+      final success = await notifier.checkout('develop');
+      expect(success, isTrue);
+      expect(mockSSH.executedCommands, contains(contains('git checkout "develop"')));
     });
   });
 }

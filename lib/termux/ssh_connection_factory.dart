@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:dartssh2/dartssh2.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:termux_flutter_ide/settings/settings_providers.dart';
@@ -53,29 +54,29 @@ class SSHConnectionFactory {
       final prefs = await SharedPreferences.getInstance();
       username = prefs.getString(kTermuxUsernameKey);
       if (username != null && username.isNotEmpty) {
-        print('SSHConnectionFactory: Using stored username: $username');
+        debugPrint('SSHConnectionFactory: Using stored username: $username');
         _cachedUsername = username;
         return username;
       }
     } catch (e) {
-      print('SSHConnectionFactory: Failed to read stored username: $e');
+      debugPrint('SSHConnectionFactory: Failed to read stored username: $e');
     }
 
     // 2. 從 UID 計算
     username = 'u0_a251'; // 預設值
     try {
-      print('SSHConnectionFactory: Resolving Termux username via UID...');
+      debugPrint('SSHConnectionFactory: Resolving Termux username via UID...');
       final uid = await _bridge.getTermuxUid();
       if (uid != null && uid >= 10000) {
         username = 'u0_a${uid - 10000}';
-        print(
+        debugPrint(
             'SSHConnectionFactory: Calculated username from UID ($uid) -> $username');
       } else {
-        print(
+        debugPrint(
             'SSHConnectionFactory: getTermuxUid returned null, using fallback: $username');
       }
     } catch (e) {
-      print(
+      debugPrint(
           'SSHConnectionFactory: Failed to get UID: $e, using fallback: $username');
     }
 
@@ -104,9 +105,9 @@ class SSHConnectionFactory {
     final credentials = await getCredentials();
 
     if (credentials.hasKeys) {
-      print('SSHConnectionFactory: Using key-based authentication (primary)');
+      debugPrint('SSHConnectionFactory: Using key-based authentication (primary)');
     } else {
-      print('SSHConnectionFactory: No SSH key found, using password auth only');
+      debugPrint('SSHConnectionFactory: No SSH key found, using password auth only');
     }
 
     return SSHClient(
@@ -117,7 +118,7 @@ class SSHConnectionFactory {
       keepAliveInterval: const Duration(seconds: 10),
       onPasswordRequest: () => credentials.password,
       onUserInfoRequest: (request) async {
-        print(
+        debugPrint(
             'SSHConnectionFactory: Handling keyboard-interactive (prompts: ${request.prompts.length})');
         return request.prompts.map((_) => credentials.password).toList();
       },

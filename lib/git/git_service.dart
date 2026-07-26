@@ -52,28 +52,68 @@ class GitService {
     return result.success;
   }
 
-  Future<bool> commit(String path, String message) async {
-    // Escape double quotes in message
-    final escapedMessage = message.replaceAll('"', '\\"');
+  Future<bool> stageAll(String path) async {
     final result = await _exec(
-      'cd "$path" && git commit -m "$escapedMessage"',
+      'cd "$path" && git add -A',
     );
     return result.success;
   }
 
+  Future<bool> unstageAll(String path) async {
+    final result = await _exec(
+      'cd "$path" && git restore --staged .',
+    );
+    return result.success;
+  }
+
+  Future<bool> discardFileChanges(String path, String file) async {
+    final result = await _exec(
+      'cd "$path" && git restore "$file"',
+    );
+    if (result.success) return true;
+    final fallbackResult = await _exec(
+      'cd "$path" && (git checkout -- "$file" || rm -rf "$file")',
+    );
+    return fallbackResult.success;
+  }
+
+  Future<SSHExecResult> commit(String path, String message) async {
+    // Escape double quotes in message
+    final escapedMessage = message.replaceAll('"', '\\"');
+    return await _exec(
+      'cd "$path" && git commit -m "$escapedMessage"',
+    );
+  }
+
   Future<SSHExecResult> push(String path) async {
-    return await _exec('cd "$path" && git push');
+    final result = await _exec('cd "$path" && git push');
+    if (result.success) return result;
+
+    if (result.stderr.contains('has no upstream branch') ||
+        result.stderr.contains('--set-upstream')) {
+      final branch = await getCurrentBranch(path);
+      if (branch.isNotEmpty) {
+        return await _exec(
+            'cd "$path" && git push --set-upstream origin "$branch"');
+      }
+    }
+    return result;
   }
 
   Future<SSHExecResult> pull(String path) async {
     return await _exec('cd "$path" && git pull');
   }
 
-  Future<String> diff(String path, String file) async {
+  Future<String> diff(String path, String file, {bool isStaged = false}) async {
+    final flag = isStaged ? '--staged ' : '';
     final result = await _exec(
-      'cd "$path" && git diff "$file"',
+      'cd "$path" && git diff $flag"$file"',
     );
     return result.success ? result.stdout : '';
+  }
+
+  Future<String> diffStaged(String path, String file) async {
+    return diff(path, file, isStaged: true);
   }
 
   /// List all local branches
@@ -185,66 +225,175 @@ final gitServiceProvider = Provider<GitService>((ref) {
   return GitService(ssh);
 });
 
-/// Git Status Provider
-final gitStatusProvider =
-    FutureProvider.autoDispose<List<GitFileChange>>((ref) async {
-  final path = ref.watch(projectPathProvider);
-  if (path == null) return [];
-
-  final service = ref.watch(gitServiceProvider);
-
-  // Allow one connect attempt if not connected?
-  // The service methods will auto-connect.
-  // But isGitRepository needs to run.
-
-  // We should debounce or catch error here?
-  try {
-    if (!await service.isGitRepository(path)) {
-      return [];
-    }
-  } catch (e) {
-    // SSH might be disconnected and connect failed
-    return [];
+String _stripQuotes(String s) {
+  final trimmed = s.trim();
+  if (trimmed.length >= 2 && trimmed.startsWith('"') && trimmed.endsWith('"')) {
+    return trimmed.substring(1, trimmed.length - 1);
   }
+  return trimmed;
+}
 
-  final statusOutput = await service.getStatus(path);
+/// Parse porcelain git status output into a list of [GitFileChange].
+List<GitFileChange> parseGitStatus(String statusOutput) {
   final changes = <GitFileChange>[];
 
   for (final line in statusOutput.split('\n')) {
     if (line.trim().isEmpty) continue;
 
-    // Parse porcelain format: XY Path
-    // X = staged status, Y = unstaged status
     if (line.length < 4) continue;
 
     final x = line[0];
     final y = line[1];
-    final filePath = line.substring(3).trim();
+    final rawPath = line.substring(3).trim();
+
+    String filePath;
+    String? oldPath;
+
+    if (rawPath.contains(' -> ')) {
+      final parts = rawPath.split(' -> ');
+      oldPath = _stripQuotes(parts[0]);
+      filePath = _stripQuotes(parts[1]);
+    } else {
+      filePath = _stripQuotes(rawPath);
+    }
 
     changes.add(GitFileChange(
       path: filePath,
+      oldPath: oldPath,
       stagedStatus: x,
       unstagedStatus: y,
     ));
   }
 
   return changes;
-});
+}
+
+/// Notifier for Git file changes and staging operations
+class GitFilesNotifier extends AsyncNotifier<List<GitFileChange>> {
+  @override
+  Future<List<GitFileChange>> build() async {
+    final path = ref.watch(projectPathProvider);
+    if (path == null) return [];
+
+    final service = ref.watch(gitServiceProvider);
+
+    try {
+      if (!await service.isGitRepository(path)) {
+        return [];
+      }
+    } catch (e) {
+      return [];
+    }
+
+    final statusOutput = await service.getStatus(path);
+    return parseGitStatus(statusOutput);
+  }
+
+  Future<bool> stageAll() async {
+    final path = ref.read(projectPathProvider);
+    if (path == null) return false;
+    final service = ref.read(gitServiceProvider);
+    final success = await service.stageAll(path);
+    if (success) {
+      ref.invalidateSelf();
+    }
+    return success;
+  }
+
+  Future<bool> unstageAll() async {
+    final path = ref.read(projectPathProvider);
+    if (path == null) return false;
+    final service = ref.read(gitServiceProvider);
+    final success = await service.unstageAll(path);
+    if (success) {
+      ref.invalidateSelf();
+    }
+    return success;
+  }
+
+  Future<bool> stageFile(String file) async {
+    final path = ref.read(projectPathProvider);
+    if (path == null) return false;
+    final service = ref.read(gitServiceProvider);
+    final success = await service.stageFile(path, file);
+    if (success) {
+      ref.invalidateSelf();
+    }
+    return success;
+  }
+
+  Future<bool> unstageFile(String file) async {
+    final path = ref.read(projectPathProvider);
+    if (path == null) return false;
+    final service = ref.read(gitServiceProvider);
+    final success = await service.unstageFile(path, file);
+    if (success) {
+      ref.invalidateSelf();
+    }
+    return success;
+  }
+
+  Future<bool> discardFileChanges(String file) async {
+    final path = ref.read(projectPathProvider);
+    if (path == null) return false;
+    final service = ref.read(gitServiceProvider);
+    final success = await service.discardFileChanges(path, file);
+    if (success) {
+      ref.invalidateSelf();
+    }
+    return success;
+  }
+
+  Future<void> refresh() async {
+    ref.invalidateSelf();
+  }
+}
+
+/// Provider for Git status and file staging operations
+final gitFilesNotifierProvider =
+    AsyncNotifierProvider<GitFilesNotifier, List<GitFileChange>>(
+  GitFilesNotifier.new,
+);
+
+/// Git Status Provider (Alias to GitFilesNotifier)
+final gitStatusProvider = gitFilesNotifierProvider;
+
+/// Commit Validator helper
+class GitCommitValidator {
+  static String? validate({
+    required String message,
+    required List<GitFileChange> changes,
+  }) {
+    if (message.trim().isEmpty) {
+      return 'Please enter a commit message';
+    }
+    final staged = changes.where((c) => c.isStaged).toList();
+    if (staged.isEmpty) {
+      return 'There are no staged changes to commit. Please stage changes first.';
+    }
+    return null;
+  }
+}
 
 class GitFileChange {
   final String path;
+  final String? oldPath;
   final String stagedStatus;
   final String unstagedStatus;
 
   GitFileChange({
     required this.path,
+    this.oldPath,
     required this.stagedStatus,
     required this.unstagedStatus,
   });
 
   bool get isStaged => stagedStatus != ' ' && stagedStatus != '?';
-  bool get isModified => unstagedStatus != ' ';
+  bool get hasUnstagedChanges =>
+      (unstagedStatus != ' ' && unstagedStatus != '?') || isUntracked;
+  bool get isModified => unstagedStatus == 'M' || stagedStatus == 'M';
   bool get isUntracked => stagedStatus == '?' && unstagedStatus == '?';
+  bool get isRenamed => stagedStatus == 'R' || unstagedStatus == 'R';
 }
 
 class GitCommit {
@@ -300,3 +449,4 @@ final gitBranchListProvider =
     return [];
   }
 });
+

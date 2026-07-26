@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:dartssh2/dartssh2.dart';
@@ -147,7 +148,7 @@ class SshFileOperations implements FileOperations {
     try {
       // Use -la to show hidden files. Use -F to show file types (e.g., / for dirs, @ for links)
       final stdout = await _exec('ls -la "$path"');
-      print('FileOperations: ls -la "$path" result:\n$stdout');
+      debugPrint('FileOperations: ls -la "$path" result:\n$stdout');
       final lines = stdout.split('\n');
       final items = <FileItem>[];
 
@@ -187,7 +188,7 @@ class SshFileOperations implements FileOperations {
       }
       return items;
     } catch (e) {
-      print('List directory failed: $e');
+      debugPrint('List directory failed: $e');
       rethrow; // Rethrow to allow UI to handle error
     }
   }
@@ -209,7 +210,7 @@ class SshFileOperations implements FileOperations {
         sftp.close();
       }
     } catch (e) {
-      print('Read file failed: $e');
+      debugPrint('Read file failed: $e');
       return null;
     }
   }
@@ -237,7 +238,7 @@ class SshFileOperations implements FileOperations {
 
       return true;
     } catch (e) {
-      print('Write file failed: $e');
+      debugPrint('Write file failed: $e');
       return false;
     }
   }
@@ -259,9 +260,9 @@ class SshFileOperations implements FileOperations {
     try {
       final orgArg = org != null && org.isNotEmpty ? '--org "$org"' : '';
       final cmd = 'cd "$parentDir" && flutter create $orgArg "$name"';
-      print('FileOperations: Executing $cmd');
+      debugPrint('FileOperations: Executing $cmd');
       final result = await _exec(cmd);
-      print('FileOperations: Create result: $result');
+      debugPrint('FileOperations: Create result: $result');
 
       // Check if output indicates success (Flutter create outputs "All done!")
       if (result.contains('All done!') || result.contains('wrote')) {
@@ -277,7 +278,7 @@ class SshFileOperations implements FileOperations {
       // Assume success if no obvious error
       return (success: true, error: null);
     } catch (e) {
-      print('Create Flutter project failed: $e');
+      debugPrint('Create Flutter project failed: $e');
       return (success: false, error: e.toString());
     }
   }
@@ -373,7 +374,7 @@ class BridgeFileOperations implements FileOperations {
   Future<List<FileItem>> listDirectory(String path) async {
     try {
       final stdout = await _exec('ls -la "$path"');
-      print('BridgeFileOperations: ls -la "$path" result:\n$stdout');
+      debugPrint('BridgeFileOperations: ls -la "$path" result:\n$stdout');
       final lines = stdout.split('\n');
       final items = <FileItem>[];
 
@@ -406,7 +407,7 @@ class BridgeFileOperations implements FileOperations {
       }
       return items;
     } catch (e) {
-      print('BridgeFileOperations: List directory failed: $e');
+      debugPrint('BridgeFileOperations: List directory failed: $e');
       rethrow;
     }
   }
@@ -419,12 +420,12 @@ class BridgeFileOperations implements FileOperations {
       final cmd = '[ -f "$path" ] && { echo "__FILE_START__"; cat "$path"; echo "__FILE_END__"; } || echo "__FILE_NOT_FOUND__"';
       final result = await _bridge.executeCommand(cmd);
       
-      print('BridgeFileOperations.readFile: exitCode=${result.exitCode}, stdout=[${result.stdout}], stderr=[${result.stderr}]');
+      debugPrint('BridgeFileOperations.readFile: exitCode=${result.exitCode}, stdout=[${result.stdout}], stderr=[${result.stderr}]');
       
       final output = result.stdout;
       
       if (output.contains('__FILE_NOT_FOUND__')) {
-        print('BridgeFileOperations: File not found: $path');
+        debugPrint('BridgeFileOperations: File not found: $path');
         return null;
       }
       
@@ -443,10 +444,10 @@ class BridgeFileOperations implements FileOperations {
         return output.trim();
       }
       
-      print('BridgeFileOperations: Read file returned empty output');
+      debugPrint('BridgeFileOperations: Read file returned empty output');
       return null;
     } catch (e) {
-      print('BridgeFileOperations: Read file failed: $e');
+      debugPrint('BridgeFileOperations: Read file failed: $e');
       return null;
     }
   }
@@ -459,7 +460,7 @@ class BridgeFileOperations implements FileOperations {
       await _exec("printf '%s' '$escaped' > \"$path\"");
       return true;
     } catch (e) {
-      print('BridgeFileOperations: Write file failed: $e');
+      debugPrint('BridgeFileOperations: Write file failed: $e');
       return false;
     }
   }
@@ -482,9 +483,9 @@ class BridgeFileOperations implements FileOperations {
       // Export PATH to include Flutter binary location directly
       final envSetup = 'export PATH=/data/data/com.termux/files/usr/opt/flutter/bin:/data/data/com.termux/files/home/flutter/bin:\$PATH';
       final cmd = 'cd "$parentDir" && $envSetup && flutter create $orgArg "$name"';
-      print('BridgeFileOperations: Executing $cmd');
+      debugPrint('BridgeFileOperations: Executing $cmd');
       final result = await _exec(cmd);
-      print('BridgeFileOperations: Create result: $result');
+      debugPrint('BridgeFileOperations: Create result: $result');
 
       if (result.contains('All done!') || result.contains('wrote')) {
         return (success: true, error: null);
@@ -497,7 +498,7 @@ class BridgeFileOperations implements FileOperations {
 
       return (success: true, error: null);
     } catch (e) {
-      print('BridgeFileOperations: Create Flutter project failed: $e');
+      debugPrint('BridgeFileOperations: Create Flutter project failed: $e');
       return (success: false, error: e.toString());
     }
   }

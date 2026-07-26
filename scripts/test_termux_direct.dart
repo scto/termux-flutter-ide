@@ -1,9 +1,9 @@
 #!/usr/bin/env dart
-/// 直接測試 Termux 核心服務 - 不依賴 Flutter 測試框架
-/// 運行方式: dart run scripts/test_termux_direct.dart
-///
-/// 這個腳本直接使用 Android Debug Bridge (adb) 來測試 Termux 功能
-/// 繞過 Flutter integration test 框架的連接問題
+// 直接測試 Termux 核心服務 - 不依賴 Flutter 測試框架
+// 運行方式: dart run scripts/test_termux_direct.dart
+//
+// 這個腳本直接使用 Android Debug Bridge (adb) 來測試 Termux 功能
+// 繞過 Flutter integration test 框架的連接問題
 
 import 'dart:io';
 import 'dart:convert';

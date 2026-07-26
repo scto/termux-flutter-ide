@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../theme/app_theme.dart';
 
 // Keys for SharedPreferences
 const String kEnableDiagnosticsKey = 'enable_diagnostics';
@@ -8,6 +9,7 @@ const String kTermuxUsernameKey =
     'termux_ssh_username'; // For manual username override
 const String kFontSizeKey = 'editor_font_size';
 const String kEditorThemeKey = 'editor_theme';
+const String kAppThemeKey = 'app_theme_mode';
 
 /// Available editor themes
 enum EditorTheme {
@@ -89,3 +91,35 @@ class EditorThemeNotifier extends Notifier<EditorTheme> {
 final editorThemeProvider = NotifierProvider<EditorThemeNotifier, EditorTheme>(
   EditorThemeNotifier.new,
 );
+
+/// App theme provider with persistence
+class AppThemeNotifier extends Notifier<AppThemeMode> {
+  @override
+  AppThemeMode build() {
+    loadFromPrefs();
+    return AppThemeMode.catppuccinMocha;
+  }
+
+  Future<void> loadFromPrefs() async {
+    final prefs = await SharedPreferences.getInstance();
+    final savedThemeId = prefs.getString(kAppThemeKey);
+    if (savedThemeId != null) {
+      final theme = AppThemeMode.values.firstWhere(
+        (t) => t.id == savedThemeId,
+        orElse: () => AppThemeMode.catppuccinMocha,
+      );
+      state = theme;
+    }
+  }
+
+  Future<void> setTheme(AppThemeMode theme) async {
+    state = theme;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(kAppThemeKey, theme.id);
+  }
+}
+
+final appThemeProvider = NotifierProvider<AppThemeNotifier, AppThemeMode>(
+  AppThemeNotifier.new,
+);
+

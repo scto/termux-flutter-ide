@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class Breakpoint {
@@ -55,7 +56,7 @@ class BreakpointsNotifier extends Notifier<BreakpointsState> {
   BreakpointsState build() => BreakpointsState();
 
   void toggleBreakpoint(String path, int line, {String? condition}) {
-    print(
+    debugPrint(
         'BreakpointsNotifier.toggleBreakpoint CALLED: path=$path, line=$line, condition=$condition');
     final existing =
         state.breakpoints.indexWhere((b) => b.path == path && b.line == line);
@@ -65,7 +66,7 @@ class BreakpointsNotifier extends Notifier<BreakpointsState> {
       state = BreakpointsState(
         breakpoints: [...state.breakpoints]..removeAt(existing),
       );
-      print(
+      debugPrint(
           'BreakpointsNotifier: REMOVED breakpoint. Total: ${state.breakpoints.length}');
     } else {
       // Add
@@ -75,7 +76,7 @@ class BreakpointsNotifier extends Notifier<BreakpointsState> {
           Breakpoint(path: path, line: line, condition: condition)
         ],
       );
-      print(
+      debugPrint(
           'BreakpointsNotifier: ADDED breakpoint. Total: ${state.breakpoints.length}');
     }
   }

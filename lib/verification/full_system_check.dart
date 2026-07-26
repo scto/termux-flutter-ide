@@ -1,22 +1,14 @@
 
 import 'dart:async';
-import 'dart:convert';
-import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:termux_flutter_ide/termux/termux_bridge.dart';
-import 'package:termux_flutter_ide/termux/termux_providers.dart'; // Add this
+import 'package:termux_flutter_ide/termux/termux_providers.dart';
 import 'package:termux_flutter_ide/file_manager/file_operations.dart';
-import 'package:termux_flutter_ide/git/git_service.dart';
-import 'package:termux_flutter_ide/termux/ssh_service.dart';
-// import 'package:termux_flutter_ide/core/providers.dart'; // Remove if redundant or causing conflicts
-
 
 // 定義一個全局 logger
 void log(String message) {
   // 使用特殊前綴方便 adb logcat 過濾
   debugPrint('VERIFY_ZEUS: $message');
-  print('VERIFY_ZEUS: $message');
 }
 
 void main() {
@@ -31,8 +23,7 @@ class VerificationApp extends ConsumerStatefulWidget {
 }
 
 class _VerificationAppState extends ConsumerState<VerificationApp> {
-  String _status = "Initializing...";
-  List<String> _logs = [];
+  final List<String> _logs = [];
 
   @override
   void initState() {
@@ -42,7 +33,6 @@ class _VerificationAppState extends ConsumerState<VerificationApp> {
 
   void _addLog(String msg) {
     setState(() {
-      _status = msg;
       _logs.add(msg);
     });
     log(msg);

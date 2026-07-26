@@ -20,7 +20,7 @@ class _SetupWizardPageState extends ConsumerState<SetupWizardPage> {
   @override
   void initState() {
     super.initState();
-    print('SetupWizardPage initialized! Checking environment...');
+    debugPrint('SetupWizardPage initialized! Checking environment...');
     // Only check environment if step is still at welcome (allows goToFlutterStep to bypass)
     Future.microtask(() {
       final currentStep = ref.read(setupServiceProvider).currentStep;
@@ -46,7 +46,7 @@ class _SetupWizardPageState extends ConsumerState<SetupWizardPage> {
             border: Border.all(color: const Color(0xFF313244)), // Surface0
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withOpacity(0.3),
+                color: Colors.black.withValues(alpha: 0.3),
                 blurRadius: 20,
                 offset: const Offset(0, 10),
               ),
@@ -248,10 +248,10 @@ class _SetupWizardPageState extends ConsumerState<SetupWizardPage> {
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF89B4FA).withOpacity(0.1),
+                  color: const Color(0xFF89B4FA).withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(8),
                   border: Border.all(
-                      color: const Color(0xFF89B4FA).withOpacity(0.3)),
+                      color: const Color(0xFF89B4FA).withValues(alpha: 0.3)),
                 ),
                 child: Row(
                   children: [
@@ -312,8 +312,8 @@ class _SetupWizardPageState extends ConsumerState<SetupWizardPage> {
             borderRadius: BorderRadius.circular(8),
             border: Border.all(
               color: detectedUsername != null
-                  ? const Color(0xFFA6E3A1).withOpacity(0.5)
-                  : const Color(0xFFF9E2AF).withOpacity(0.5),
+                  ? const Color(0xFFA6E3A1).withValues(alpha: 0.5)
+                  : const Color(0xFFF9E2AF).withValues(alpha: 0.5),
             ),
           ),
           child: Column(
@@ -729,19 +729,19 @@ class _SetupWizardPageState extends ConsumerState<SetupWizardPage> {
             ElevatedButton.icon(
               onPressed: () =>
                   ref.read(setupServiceProvider.notifier).installDependencies(),
-              icon: const Icon(Icons.auto_fix_high),
-              label: const Text('一鍵修復環境 (推薦)'),
               style: ElevatedButton.styleFrom(
                 backgroundColor: const Color(0xFFA6E3A1),
                 foregroundColor: const Color(0xFF1E1E2E),
                 padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
               ),
+              icon: const Icon(Icons.auto_fix_high),
+              label: const Text('一鍵修復環境 (推薦)'),
             ),
              const SizedBox(height: 16),
              TextButton(
               onPressed: () => ref.read(setupServiceProvider.notifier).nextStep(),
-              child: const Text('略過 (不推薦)'),
               style: TextButton.styleFrom(foregroundColor: const Color(0xFF6C7086)),
+              child: const Text('略過 (不推薦)'),
             ),
           ],
         ],
@@ -1116,15 +1116,15 @@ class _SetupWizardPageState extends ConsumerState<SetupWizardPage> {
                                   final stored = await keyManager
                                       .parseAndStoreKeys(output);
                                   if (stored) {
-                                    print(
+                                    debugPrint(
                                         'SetupWizard: SSH keys generated and stored successfully');
                                   } else {
-                                    print(
+                                    debugPrint(
                                         'SetupWizard: Key generation output parsing failed, password auth will be used');
                                   }
                                 }
                               } catch (keyError) {
-                                print(
+                                debugPrint(
                                     'SetupWizard: Key generation failed: $keyError, password auth will be used');
                               }
 
@@ -1136,41 +1136,40 @@ class _SetupWizardPageState extends ConsumerState<SetupWizardPage> {
                                   .read(setupServiceProvider.notifier)
                                   .checkEnvironment();
 
-                              if (context.mounted) {
-                                showDialog(
-                                  context: context,
-                                  builder: (context) => AlertDialog(
-                                    backgroundColor: const Color(0xFF1E1E2E),
-                                    title: const Row(
-                                      children: [
-                                        Icon(Icons.check_circle,
-                                            color: Color(0xFFA6E3A1)),
-                                        SizedBox(width: 12),
-                                        Text('連線成功！',
-                                            style:
-                                                TextStyle(color: Colors.white)),
-                                      ],
-                                    ),
-                                    content: const Text(
-                                      'SSH 環境已成功設定，您可以繼續下一步。',
-                                      style:
-                                          TextStyle(color: Color(0xFFBAC2DE)),
-                                    ),
-                                    actions: [
-                                      FilledButton(
-                                        onPressed: () => Navigator.pop(context),
-                                        style: FilledButton.styleFrom(
-                                          backgroundColor:
-                                              const Color(0xFFA6E3A1),
-                                          foregroundColor:
-                                              const Color(0xFF1E1E2E),
-                                        ),
-                                        child: const Text('太好了'),
-                                      ),
+                              if (!mounted) return;
+                              showDialog(
+                                context: context,
+                                builder: (context) => AlertDialog(
+                                  backgroundColor: const Color(0xFF1E1E2E),
+                                  title: const Row(
+                                    children: [
+                                      Icon(Icons.check_circle,
+                                          color: Color(0xFFA6E3A1)),
+                                      SizedBox(width: 12),
+                                      Text('連線成功！',
+                                          style:
+                                              TextStyle(color: Colors.white)),
                                     ],
                                   ),
-                                );
-                              }
+                                  content: const Text(
+                                    'SSH 環境已成功設定，您可以繼續下一步。',
+                                    style:
+                                        TextStyle(color: Color(0xFFBAC2DE)),
+                                  ),
+                                  actions: [
+                                    FilledButton(
+                                      onPressed: () => Navigator.pop(context),
+                                      style: FilledButton.styleFrom(
+                                        backgroundColor:
+                                            const Color(0xFFA6E3A1),
+                                        foregroundColor:
+                                            const Color(0xFF1E1E2E),
+                                      ),
+                                      child: const Text('太好了'),
+                                    ),
+                                  ],
+                                ),
+                              );
                             } catch (e) {
                               // FAILED - show diagnostics
                               ref
@@ -1181,9 +1180,8 @@ class _SetupWizardPageState extends ConsumerState<SetupWizardPage> {
                                   ref.read(termuxBridgeProvider));
                               final diag = diagService.fromError(e);
 
-                              if (context.mounted) {
-                                _showDiagnosticsDialog(context, diag);
-                              }
+                              if (!mounted) return;
+                              _showDiagnosticsDialog(context, diag);
                             }
                           },
                     icon: state.isInstalling
@@ -1212,7 +1210,9 @@ class _SetupWizardPageState extends ConsumerState<SetupWizardPage> {
             Theme(
               data:
                   Theme.of(context).copyWith(dividerColor: Colors.transparent),
-              child: ExpansionTile(
+              child: Material(
+                color: Colors.transparent,
+                child: ExpansionTile(
                 title: const Text(
                   '遇到問題？(權限與密碼)',
                   style: TextStyle(
@@ -1275,6 +1275,7 @@ class _SetupWizardPageState extends ConsumerState<SetupWizardPage> {
                 ],
               ),
             ),
+          ),
           ],
         ],
       ),
@@ -1465,7 +1466,9 @@ class _SetupWizardPageState extends ConsumerState<SetupWizardPage> {
           const SizedBox(height: 32),
 
           // Manual install instructions (collapsed by default)
-          ExpansionTile(
+          Material(
+            color: Colors.transparent,
+            child: ExpansionTile(
             title: const Text(
               '進階選項：手動安裝',
               style: TextStyle(color: Color(0xFF6C7086), fontSize: 14),
@@ -1509,6 +1512,7 @@ class _SetupWizardPageState extends ConsumerState<SetupWizardPage> {
               const SizedBox(height: 16),
             ],
           ),
+        ),
         ],
       ),
     );

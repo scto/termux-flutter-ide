@@ -75,7 +75,6 @@ void main() {
   });
 
   testWidgets('Interaction Test: SSH service item has Copy button and works',
-      skip: 'Brittle async timing with Clipboard.setData in test environment',
       (tester) async {
     // Setup: SSH service not running to show the copy button
     when(mockBridge.checkSSHServiceStatus()).thenAnswer((_) async => false);
@@ -108,11 +107,25 @@ void main() {
     final copyButton = find.byIcon(Icons.copy);
     expect(copyButton, findsAtLeastNWidgets(1));
 
+    // Ensure button is visible in list view before tapping
+    await tester.ensureVisible(copyButton.first);
+    await tester.pumpAndSettle();
+
+    // Setup mock handler for clipboard if needed
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (MethodCall methodCall) async {
+        if (methodCall.method == 'Clipboard.setData') {
+          return null;
+        }
+        return null;
+      },
+    );
+
     // Tap the copy button
     await tester.tap(copyButton.first);
-    // Give enough time for async clipboard call and animation start
     await tester.pump();
-    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pumpAndSettle();
 
     // Verification: SnackBar should appear (searching for content is often more robust)
     expect(find.textContaining('已複製'), findsOneWidget);

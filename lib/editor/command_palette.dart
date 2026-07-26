@@ -152,7 +152,9 @@ class _CommandPaletteWidgetState extends ConsumerState<CommandPaletteWidget> {
                   itemCount: _results.length,
                   itemBuilder: (context, index) {
                     final command = _results[index];
-                    return ListTile(
+                    return Material(
+                      color: Colors.transparent,
+                      child: ListTile(
                       leading: Container(
                         padding: const EdgeInsets.all(8),
                         decoration: BoxDecoration(
@@ -185,8 +187,9 @@ class _CommandPaletteWidgetState extends ConsumerState<CommandPaletteWidget> {
                         Navigator.pop(context);
                         command.action();
                       },
-                    );
-                  },
+                    ),
+                  );
+                },
                 ),
               ),
             ],

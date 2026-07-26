@@ -116,14 +116,28 @@ void main() {
     await tester.tap(find.text('開始設置'));
     await tester.pumpAndSettle();
 
-    // 2. EnvironmentCheck auto-advances after 800ms
+    // 2. EnvironmentCheck auto-advances after 800ms to termuxPermission
     await tester.pump(const Duration(milliseconds: 1000));
     await tester.pumpAndSettle();
 
-    // 3. Verify on SSH Step
+    // 3. termuxPermission -> dependencies
+    final permBtn = find.text('我已完成設定，繼續');
+    await tester.ensureVisible(permBtn);
+    await tester.pumpAndSettle();
+    await tester.tap(permBtn);
+    await tester.pumpAndSettle();
+
+    // 4. dependencies -> ssh
+    final skipBtn = find.text('略過 (不推薦)');
+    await tester.ensureVisible(skipBtn);
+    await tester.pumpAndSettle();
+    await tester.tap(skipBtn);
+    await tester.pumpAndSettle();
+
+    // 5. Verify on SSH Step
     expect(find.text('2. 嘗試自動配置 SSH'), findsOneWidget);
 
-    // 4. Tap Auto Config (ensure visible first)
+    // 6. Tap Auto Config (ensure visible first)
     final autoConfigButton = find.text('2. 嘗試自動配置 SSH');
     await tester.ensureVisible(autoConfigButton);
     await tester.pumpAndSettle();
@@ -131,7 +145,7 @@ void main() {
     await tester.tap(autoConfigButton);
     await tester.pumpAndSettle();
 
-    // 5. Confirm Dialog
+    // 7. Confirm Dialog
     expect(find.text('開始自動配置'), findsOneWidget);
 
     // Now switch mock to SUCCESS state so the process succeeds
@@ -145,7 +159,7 @@ void main() {
     await tester.pump(const Duration(seconds: 4));
     await tester.pumpAndSettle();
 
-    // 6. Verify Success Dialog
+    // 8. Verify Success Dialog
     expect(find.text('連線成功！'), findsOneWidget);
     expect(find.text('太好了'), findsOneWidget);
   });
@@ -176,11 +190,23 @@ void main() {
     await tester.tap(find.text('開始設置'));
     await tester.pumpAndSettle();
 
-    // Wait for auto-advance
+    // Wait for auto-advance to termuxPermission
     await tester.pump(const Duration(milliseconds: 1000));
     await tester.pumpAndSettle();
 
-    // Should be on SSH step now (Auto-advanced)
+    // termuxPermission -> dependencies
+    final permBtn = find.text('我已完成設定，繼續');
+    await tester.ensureVisible(permBtn);
+    await tester.pumpAndSettle();
+    await tester.tap(permBtn);
+    await tester.pumpAndSettle();
+
+    // dependencies -> ssh
+    final skipBtn = find.text('略過 (不推薦)');
+    await tester.ensureVisible(skipBtn);
+    await tester.pumpAndSettle();
+    await tester.tap(skipBtn);
+    await tester.pumpAndSettle();
 
     // Verify we are on SSH Step
     final autoConfigButton = find.text('2. 嘗試自動配置 SSH');
@@ -198,7 +224,7 @@ void main() {
     await tester.pump(const Duration(seconds: 4));
     await tester.pumpAndSettle();
 
-    // 7. Verify Diagnostics Dialog
+    // Verify Diagnostics Dialog
     expect(find.text('SSH 服務未啟動'), findsOneWidget);
     expect(find.text('請在 Termux 執行：'), findsOneWidget);
     expect(find.text('開啟 Termux'), findsOneWidget);

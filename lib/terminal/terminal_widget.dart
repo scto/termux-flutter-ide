@@ -148,11 +148,27 @@ class _TerminalWidgetState extends ConsumerState<TerminalWidget> {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(
-                            isActive ? Icons.terminal : Icons.terminal_outlined,
-                            size: 14,
-                            color: isActive ? AppTheme.secondary : Colors.grey,
-                          ),
+                          if (session.state == SessionState.connecting)
+                            const SizedBox(
+                              width: 12,
+                              height: 12,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 1.5,
+                                color: AppTheme.secondary,
+                              ),
+                            )
+                          else if (session.state == SessionState.failed)
+                            const Icon(
+                              Icons.error_outline,
+                              size: 14,
+                              color: AppTheme.error,
+                            )
+                          else
+                            Icon(
+                              isActive ? Icons.terminal : Icons.terminal_outlined,
+                              size: 14,
+                              color: isActive ? AppTheme.secondary : Colors.grey,
+                            ),
                           const SizedBox(width: 8),
                           Text(
                             session.name,
@@ -246,7 +262,7 @@ class _TerminalWidgetState extends ConsumerState<TerminalWidget> {
             child: FloatingActionButton.extended(
               onPressed: () => ref
                   .read(terminalSessionsProvider.notifier)
-                  .connectSession(session),
+                  .reconnectSession(session),
               label: const Text('Retry Connection'),
               icon: const Icon(Icons.refresh),
               backgroundColor: AppTheme.error,

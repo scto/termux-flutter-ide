@@ -6,6 +6,7 @@ import 'package:termux_flutter_ide/run/flutter_runner_service.dart';
 import 'package:termux_flutter_ide/run/launch_config.dart';
 import 'package:termux_flutter_ide/core/providers.dart';
 import 'package:termux_flutter_ide/terminal/terminal_session.dart';
+import 'package:termux_flutter_ide/terminal/native_terminal_service.dart';
 import 'package:termux_flutter_ide/file_manager/file_operations.dart';
 import 'package:termux_flutter_ide/termux/ssh_service.dart';
 import 'package:termux_flutter_ide/termux/termux_bridge.dart';
@@ -13,7 +14,11 @@ import 'package:termux_flutter_ide/termux/termux_bridge.dart';
 // Mock TerminalSessionNotifier
 class MockTerminalSessionNotifier extends TerminalSessionNotifier {
   @override
-  Future<String> createSession({String? name, String? initialDirectory}) async {
+  Future<String> createSession({
+    String? name,
+    String? initialDirectory,
+    NativeTerminalService? nativeServiceOverride,
+  }) async {
     const id = 'test-session-id';
     final session = TerminalSession(
       id: id,
@@ -26,7 +31,10 @@ class MockTerminalSessionNotifier extends TerminalSessionNotifier {
   }
 
   @override
-  Future<void> connectSession(TerminalSession session) async {
+  Future<void> connectSession(
+    TerminalSession session, {
+    NativeTerminalService? nativeServiceOverride,
+  }) async {
     session.state = SessionState.connected;
     // Notify listeners
     state = state.copyWith();

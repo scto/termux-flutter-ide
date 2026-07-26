@@ -6,11 +6,13 @@ import '../theme/app_theme.dart';
 class GitDiffDialog extends ConsumerWidget {
   final String path;
   final String filePath;
+  final bool isStaged;
 
   const GitDiffDialog({
     super.key,
     required this.path,
     required this.filePath,
+    this.isStaged = false,
   });
 
   @override
@@ -30,7 +32,7 @@ class GitDiffDialog extends ConsumerWidget {
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(
-                    filePath,
+                    isStaged ? '$filePath (Staged)' : filePath,
                     style: const TextStyle(
                       color: AppTheme.textPrimary,
                       fontSize: 16,
@@ -48,7 +50,9 @@ class GitDiffDialog extends ConsumerWidget {
             const Divider(color: AppTheme.surfaceVariant),
             Expanded(
               child: FutureBuilder<String>(
-                future: ref.read(gitServiceProvider).diff(path, filePath),
+                future: isStaged
+                    ? ref.read(gitServiceProvider).diffStaged(path, filePath)
+                    : ref.read(gitServiceProvider).diff(path, filePath),
                 builder: (context, snapshot) {
                   if (snapshot.connectionState == ConnectionState.waiting) {
                     return const Center(child: CircularProgressIndicator());
@@ -89,9 +93,11 @@ class GitDiffDialog extends ConsumerWidget {
   }
 }
 
-void showGitDiff(BuildContext context, String path, String filePath) {
+void showGitDiff(BuildContext context, String path, String filePath,
+    {bool isStaged = false}) {
   showDialog(
     context: context,
-    builder: (context) => GitDiffDialog(path: path, filePath: filePath),
+    builder: (context) =>
+        GitDiffDialog(path: path, filePath: filePath, isStaged: isStaged),
   );
 }

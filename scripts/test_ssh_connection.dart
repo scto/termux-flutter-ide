@@ -1,6 +1,6 @@
 #!/usr/bin/env dart
-/// 測試 SSH 連接到 Termux
-/// 運行方式: dart run scripts/test_ssh_connection.dart
+// 測試 SSH 連接到 Termux
+// 運行方式: dart run scripts/test_ssh_connection.dart
 
 import 'dart:io';
 

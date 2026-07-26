@@ -573,7 +573,7 @@ class _FileTreeWidgetState extends ConsumerState<FileTreeWidget> {
         ),
       );
     } catch (e) {
-      print('Error opening project browser: $e');
+      debugPrint('Error opening project browser: $e');
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('Failed to open folder browser: $e'),
@@ -657,7 +657,7 @@ class _DirectoryBrowserState extends ConsumerState<DirectoryBrowser> {
           _isLoading = false;
           _errorMessage = e.toString();
         });
-        print('DirectoryBrowser error: $e');
+        debugPrint('DirectoryBrowser error: $e');
       }
     }
   }
@@ -728,8 +728,7 @@ class _DirectoryBrowserState extends ConsumerState<DirectoryBrowser> {
                   const SizedBox(width: 12),
                   OutlinedButton.icon(
                     onPressed: () {
-                      // TODO: Trigger Termux setup storage or fix permissions
-                      // For now, retry is the best options or guide user
+                      // Retry scanning to re-evaluate storage permissions
                       _retry();
                     },
                     icon: const Icon(Icons.settings),

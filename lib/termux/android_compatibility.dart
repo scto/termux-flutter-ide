@@ -15,24 +15,25 @@ class AndroidCompatibilityService {
   static OemVendor detectOemVendor() {
     final brand = _getBrand().toLowerCase();
     final manufacturer = _getManufacturer().toLowerCase();
+    final vendor = '$brand $manufacturer';
 
-    if (brand.contains('xiaomi') ||
-        brand.contains('redmi') ||
-        brand.contains('poco')) {
+    if (vendor.contains('xiaomi') ||
+        vendor.contains('redmi') ||
+        vendor.contains('poco')) {
       return OemVendor.xiaomi;
-    } else if (brand.contains('huawei') || brand.contains('honor')) {
+    } else if (vendor.contains('huawei') || vendor.contains('honor')) {
       return OemVendor.huawei;
-    } else if (brand.contains('oppo') ||
-        brand.contains('realme') ||
-        brand.contains('oneplus')) {
+    } else if (vendor.contains('oppo') ||
+        vendor.contains('realme') ||
+        vendor.contains('oneplus')) {
       return OemVendor.oppo;
-    } else if (brand.contains('samsung')) {
+    } else if (vendor.contains('samsung')) {
       return OemVendor.samsung;
-    } else if (brand.contains('vivo')) {
+    } else if (vendor.contains('vivo')) {
       return OemVendor.vivo;
-    } else if (brand.contains('asus')) {
+    } else if (vendor.contains('asus')) {
       return OemVendor.asus;
-    } else if (brand.contains('google') || brand.contains('pixel')) {
+    } else if (vendor.contains('google') || vendor.contains('pixel')) {
       return OemVendor.google;
     }
 

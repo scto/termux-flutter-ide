@@ -1,21 +1,88 @@
+import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:termux_flutter_ide/search/search_providers.dart';
+import 'package:termux_flutter_ide/termux/ssh_service.dart';
+
+import 'package:mocktail/mocktail.dart';
+
+class _FakeSSHService extends Mock implements SSHService {}
 
 void main() {
   group('SearchResult Model Tests', () {
-    test('SearchResult constructor sets all fields correctly', () {
+    test('SearchResult constructor sets all fields correctly including column & matchLength', () {
       final result = SearchResult(
         filePath: '/home/user/project/lib/main.dart',
         lineNumber: 42,
         lineContent: 'void main() {',
         matchText: 'main',
+        column: 6,
+        matchLength: 4,
       );
 
       expect(result.filePath, '/home/user/project/lib/main.dart');
       expect(result.lineNumber, 42);
       expect(result.lineContent, 'void main() {');
       expect(result.matchText, 'main');
+      expect(result.column, 6);
+      expect(result.matchLength, 4);
+    });
+
+    test('SearchResult defaults column to 1 and matchLength to matchText.length', () {
+      final result = SearchResult(
+        filePath: '/test.dart',
+        lineNumber: 1,
+        lineContent: 'hello',
+        matchText: 'hello',
+      );
+      expect(result.column, 1);
+      expect(result.matchLength, 5);
+    });
+  });
+
+  group('SearchOptions & Notifier Tests', () {
+    test('SearchOptions copyWith and equality work', () {
+      const options1 = SearchOptions(
+        isCaseSensitive: true,
+        isRegex: false,
+        isWholeWord: true,
+        includePattern: '*.dart',
+        excludePattern: '*.g.dart',
+      );
+
+      final options2 = options1.copyWith(isRegex: true);
+
+      expect(options1 == options2, false);
+      expect(options2.isRegex, true);
+      expect(options2.isCaseSensitive, true);
+      expect(options2.isWholeWord, true);
+      expect(options2.includePattern, '*.dart');
+      expect(options2.excludePattern, '*.g.dart');
+    });
+
+    test('SearchOptionsNotifier toggles options correctly', () {
+      final container = ProviderContainer();
+
+      expect(container.read(searchOptionsProvider).isCaseSensitive, false);
+      container.read(searchOptionsProvider.notifier).toggleCaseSensitive();
+      expect(container.read(searchOptionsProvider).isCaseSensitive, true);
+
+      expect(container.read(searchOptionsProvider).isWholeWord, false);
+      container.read(searchOptionsProvider.notifier).toggleWholeWord();
+      expect(container.read(searchOptionsProvider).isWholeWord, true);
+
+      expect(container.read(searchOptionsProvider).isRegex, false);
+      container.read(searchOptionsProvider.notifier).toggleRegex();
+      expect(container.read(searchOptionsProvider).isRegex, true);
+
+      container.read(searchOptionsProvider.notifier).setIncludePattern('*.dart');
+      expect(container.read(searchOptionsProvider).includePattern, '*.dart');
+
+      container.read(searchOptionsProvider.notifier).setExcludePattern('*.g.dart');
+      expect(container.read(searchOptionsProvider).excludePattern, '*.g.dart');
+
+      container.read(searchOptionsProvider.notifier).reset();
+      expect(container.read(searchOptionsProvider), const SearchOptions());
     });
   });
 
@@ -47,106 +114,145 @@ void main() {
     });
   });
 
-  group('SearchService Logic Tests', () {
-    // Note: We can't easily test SearchService.search() without mocking SSHService
-    // These tests verify the parsing logic by creating mock outputs
+  group('SearchService Local Offline & Remote Tests', () {
+    late Directory tempDir;
+    late _FakeSSHService fakeSSH;
+    late SearchService searchService;
 
-    test('SearchResult parsing handles standard grep output format', () {
-      // Simulate grep output parsing
-      const grepOutput = '/path/to/file.dart:10:  void myFunction() {';
-
-      final firstColon = grepOutput.indexOf(':');
-      final secondColon = grepOutput.indexOf(':', firstColon + 1);
-
-      final filePath = grepOutput.substring(0, firstColon);
-      final lineNumStr = grepOutput.substring(firstColon + 1, secondColon);
-      final lineContent = grepOutput.substring(secondColon + 1);
-      final lineNumber = int.tryParse(lineNumStr);
-
-      expect(filePath, '/path/to/file.dart');
-      expect(lineNumber, 10);
-      expect(lineContent.trim(), 'void myFunction() {');
+    setUp(() {
+      tempDir = Directory.systemTemp.createTempSync('search_test_');
+      fakeSSH = _FakeSSHService();
+      searchService = SearchService(fakeSSH);
     });
 
-    test('SearchResult parsing handles paths with special characters', () {
-      const grepOutput = '/home/user/my project/file.dart:5:content here';
-
-      final firstColon = grepOutput.indexOf(':');
-      final secondColon = grepOutput.indexOf(':', firstColon + 1);
-
-      final filePath = grepOutput.substring(0, firstColon);
-      final lineNumStr = grepOutput.substring(firstColon + 1, secondColon);
-
-      expect(filePath, '/home/user/my project/file.dart');
-      expect(int.tryParse(lineNumStr), 5);
+    tearDown(() {
+      if (tempDir.existsSync()) {
+        tempDir.deleteSync(recursive: true);
+      }
     });
 
-    test('SearchResult parsing handles empty line content', () {
-      const grepOutput = '/path/file.dart:1:';
+    test('Local offline search finds text in files with column coordinates', () async {
+      when(() => fakeSSH.isConnected).thenReturn(false);
 
-      final firstColon = grepOutput.indexOf(':');
-      final secondColon = grepOutput.indexOf(':', firstColon + 1);
+      final file = File('${tempDir.path}/sample.dart');
+      file.writeAsStringSync('void main() {\n  print("Hello Flutter");\n}');
 
-      final lineContent = grepOutput.substring(secondColon + 1);
-
-      expect(lineContent, '');
+      final results = await searchService.search('Hello', tempDir.path);
+      expect(results.length, 1);
+      expect(results[0].lineNumber, 2);
+      expect(results[0].column, 10);
+      expect(results[0].matchText, 'Hello');
     });
 
-    test('Invalid grep output is handled gracefully', () {
-      // Missing line number
-      const invalidOutput1 = '/path/file.dart:content';
-      final firstColon1 = invalidOutput1.indexOf(':');
-      final secondColon1 = invalidOutput1.indexOf(':', firstColon1 + 1);
-      expect(secondColon1, -1); // Should be -1, indicating invalid format
+    test('Local offline search supports regex and whole word options', () async {
+      when(() => fakeSSH.isConnected).thenReturn(false);
 
-      // No colons at all
-      const invalidOutput2 = 'just some text';
-      expect(invalidOutput2.indexOf(':'), -1);
+      final file = File('${tempDir.path}/app.dart');
+      file.writeAsStringSync('int count = 10;\nint counter = 20;');
+
+      const options = SearchOptions(isWholeWord: true);
+      final results = await searchService.search('count', tempDir.path, options);
+      expect(results.length, 1);
+      expect(results[0].lineNumber, 1);
+      expect(results[0].matchText, 'count');
+    });
+
+    test('Local offline search respects include and exclude patterns', () async {
+      when(() => fakeSSH.isConnected).thenReturn(false);
+
+      final file1 = File('${tempDir.path}/a.dart');
+      file1.writeAsStringSync('target string');
+      final file2 = File('${tempDir.path}/b.g.dart');
+      file2.writeAsStringSync('target string');
+
+      const options = SearchOptions(excludePattern: '*.g.dart');
+      final results = await searchService.search('target', tempDir.path, options);
+      expect(results.length, 1);
+      expect(results[0].filePath.endsWith('a.dart'), true);
+    });
+
+    test('Remote SSH search constructs grep command with safe single-quote escaping and flags', () async {
+      when(() => fakeSSH.isConnected).thenReturn(true);
+      when(() => fakeSSH.execute(any())).thenAnswer(
+          (_) async => "/remote/lib/main.dart:10:void main's() {");
+
+      const options = SearchOptions(
+        isCaseSensitive: true,
+        isRegex: true,
+        isWholeWord: true,
+        includePattern: '*.dart',
+        excludePattern: '*.g.dart',
+      );
+
+      final results = await searchService.search("main's", '/remote/dir', options);
+
+      final captured = verify(() => fakeSSH.execute(captureAny())).captured;
+      final executedCommand = captured.last as String;
+
+      expect(executedCommand.contains('-r -n -I'), true);
+      expect(executedCommand.contains('-E'), true);
+      expect(executedCommand.contains('-w'), true);
+      expect(executedCommand.contains("--include='*.dart'"), true);
+      expect(executedCommand.contains("--exclude='*.g.dart'"), true);
+      expect(executedCommand.contains("'main'\\''s'"), true);
+      expect(executedCommand.contains("'/remote/dir'"), true);
+
+      expect(results.length, 1);
+      expect(results[0].filePath, '/remote/lib/main.dart');
+      expect(results[0].lineNumber, 10);
+      expect(results[0].column, 6);
+    });
+
+    test('Remote SSH search uses -e flag to prevent option flag injection for queries starting with dash', () async {
+      when(() => fakeSSH.isConnected).thenReturn(true);
+      when(() => fakeSSH.execute(any())).thenAnswer(
+          (_) async => "/remote/lib/main.dart:1:final v = -v;");
+
+      final results = await searchService.search("-v", '/remote/dir');
+
+      final captured = verify(() => fakeSSH.execute(captureAny())).captured;
+      final executedCommand = captured.last as String;
+
+      expect(executedCommand.contains("-e '-v'"), true);
+      expect(results.length, 1);
+    });
+
+    test('findFiles uses escapeShellArg for directory and pattern in SSH find command', () async {
+      when(() => fakeSSH.execute(any())).thenAnswer(
+          (_) async => "/remote/dir's/main.dart\n/remote/dir's/app.dart");
+
+      final files = await searchService.findFiles("main's", "/remote/dir's");
+
+      final captured = verify(() => fakeSSH.execute(captureAny())).captured;
+      final executedCommand = captured.last as String;
+
+      expect(executedCommand.contains("find '/remote/dir'\\''s' -name '*main'\\''s*'"), true);
+      expect(files.length, 2);
     });
   });
 
-  group('Multiple Results Parsing Tests', () {
-    test('Multiple grep results can be parsed correctly', () {
-      const grepMultilineOutput = '''
-/path/file1.dart:10:first match
-/path/file2.dart:20:second match
-/path/subdir/file3.dart:30:third match''';
+  group('Shell String Escaping Tests', () {
+    test('escapeShellArg handles empty string', () {
+      expect(escapeShellArg(''), "''");
+    });
 
-      final lines = grepMultilineOutput.split('\n');
-      expect(lines.length, 3);
+    test('escapeShellArg wraps normal strings in single quotes', () {
+      expect(escapeShellArg('hello'), "'hello'");
+      expect(escapeShellArg('hello world'), "'hello world'");
+    });
 
-      final results = <SearchResult>[];
-      for (final line in lines) {
-        if (line.isEmpty) continue;
+    test('escapeShellArg safely escapes single quotes', () {
+      expect(escapeShellArg("don't"), "'don'\\''t'");
+      expect(escapeShellArg("a'b'c"), "'a'\\''b'\\''c'");
+    });
 
-        final firstColon = line.indexOf(':');
-        if (firstColon == -1) continue;
-
-        final secondColon = line.indexOf(':', firstColon + 1);
-        if (secondColon == -1) continue;
-
-        final filePath = line.substring(0, firstColon);
-        final lineNumStr = line.substring(firstColon + 1, secondColon);
-        final lineContent = line.substring(secondColon + 1);
-        final lineNumber = int.tryParse(lineNumStr);
-
-        if (lineNumber == null) continue;
-
-        results.add(SearchResult(
-          filePath: filePath,
-          lineNumber: lineNumber,
-          lineContent: lineContent.trim(),
-          matchText: 'match',
-        ));
-      }
-
-      expect(results.length, 3);
-      expect(results[0].filePath, '/path/file1.dart');
-      expect(results[0].lineNumber, 10);
-      expect(results[1].filePath, '/path/file2.dart');
-      expect(results[1].lineNumber, 20);
-      expect(results[2].filePath, '/path/subdir/file3.dart');
-      expect(results[2].lineNumber, 30);
+    test('escapeShellArg safely escapes shell special characters and quotes', () {
+      expect(escapeShellArg(r'"$VAR"'), '\'"\$VAR"\'');
+      expect(escapeShellArg('`id`'), '\'`id`\'');
+      expect(escapeShellArg('foo; bar && baz | qux'), '\'foo; bar && baz | qux\'');
+      expect(escapeShellArg(r'path\to\file'), '\'path\\to\\file\'');
     });
   });
 }
+
+

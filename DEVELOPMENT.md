@@ -18,7 +18,7 @@ termux-flutter-ide/
 │   │   └── file_tree_widget.dart
 │   ├── terminal/
 │   │   └── terminal_widget.dart
-│   └── analyzer/              # TODO: Dart 分析器
+│   └── analyzer/              # Dart 分析器 & LSP 整合
 │       └── ...
 ├── pubspec.yaml
 └── .fvm/                      # FVM 配置
@@ -45,28 +45,33 @@ termux-flutter-ide/
 ### Dart 分析器整合
 
 ```dart
-// 使用 dart analysis_server
-// 位置: $DART_SDK/bin/snapshots/analysis_server.dart.snapshot
+// 使用 dart analysis_server --lsp
 ```
 
 ---
 
-## 代辦任務
+## 開發與功能進度 (Completed)
 
 ### 高優先級
-- [ ] Termux Intent 通訊實作
-- [ ] 真實檔案系統讀寫
-- [ ] flutter run 整合
+- [x] Termux Intent 通訊實作 (`TermuxBridge` & Intent IPC)
+- [x] 真實檔案系統讀寫 (`FileSystemService`)
+- [x] flutter run 整合 (`FlutterRunner` & SSH 串流)
 
 ### 中優先級
-- [ ] Dart Analysis Server 整合
-- [ ] 自動完成增強
-- [ ] 搜尋功能
+- [x] Dart Analysis Server 整合 (`LspService`, Diagnostics, Hover, Definition)
+- [x] 自動完成增強 (`LspCompletionItem`, Editor Gutter Markers)
+- [x] 搜尋功能 (全專案/檔案內搜尋, 替換, `SearchProviders`)
 
 ### 低優先級
-- [ ] Git 整合
-- [ ] 多主題支援
-- [ ] 鍵盤快捷鍵
+- [x] Git 整合 (Status, Commit, Branch, Push/Pull, Graph, History)
+- [x] 多主題支援 (`AppTheme`, Dark, Light, Cyberpunk 至少 3 主題)
+- [x] 鍵盤快捷鍵 (Save, Find, Run, Build 等快捷鍵綁定)
+
+### 品質與建置驗證
+- [x] Zero TODO/FIXME 代碼打磨
+- [x] Zero `fvm flutter analyze` issues
+- [x] 100% Unit/Widget test suite 通過
+- [x] `fvm flutter build apk` 乾淨產出 APK
 
 ---
 

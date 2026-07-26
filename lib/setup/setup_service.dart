@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../termux/ssh_service.dart';
 import '../termux/x11_service.dart';
@@ -78,12 +79,12 @@ class SetupService extends Notifier<SetupState> {
         await sshService.connect();
 
         if (!sshService.isConnected) {
-          print('SetupService: SSH check failed. Bootstrapping...');
+          debugPrint('SetupService: SSH check failed. Bootstrapping...');
           await sshService.ensureBootstrapped();
           await sshService.connect();
         }
       } catch (e) {
-        print('SetupService: Auto-reconnect failed: $e');
+        debugPrint('SetupService: Auto-reconnect failed: $e');
       }
     }
 
@@ -105,28 +106,28 @@ class SetupService extends Notifier<SetupState> {
 
         final result =
             await sshService.executeWithDetails('source /data/data/com.termux/files/usr/etc/profile.d/flutter.sh 2>/dev/null; flutter --version 2>&1');
-        print(
+        debugPrint(
             'TERMUX_IDE_SETUP: flutter --version -> ${result.exitCode}, val: ${result.stdout}');
         isFlutter = result.exitCode == 0 && result.stdout.contains('Flutter');
 
         if (isFlutter) {
-          print('TERMUX_IDE_SETUP: Flutter FOUND and WORKING!');
+          debugPrint('TERMUX_IDE_SETUP: Flutter FOUND and WORKING!');
         } else {
-          print('TERMUX_IDE_SETUP: Flutter NOT found or BROKEN.');
+          debugPrint('TERMUX_IDE_SETUP: Flutter NOT found or BROKEN.');
         }
         isX11 = await x11Service.isInstalled();
       } catch (e) {
-        print('TERMUX_IDE_SETUP: Error checking environment: $e');
+        debugPrint('TERMUX_IDE_SETUP: Error checking environment: $e');
         // Ignore errors during check
       }
     } else {
       // If SSH not connected, try checking via bridge (Intent)
-      print('TERMUX_IDE_SETUP: SSH not connected. Checking via bridge...');
+      debugPrint('TERMUX_IDE_SETUP: SSH not connected. Checking via bridge...');
       // Limited check via bridge if SSH down
       isFlutter = await termuxBridge.isFlutterInstalled();
     }
 
-    print(
+    debugPrint(
         'TERMUX_IDE_SETUP: Final Check -> isFlutter: $isFlutter, isGit: $isGit, isTermux: $isTermux, isSSH: $isConnected');
 
     state = state.copyWith(

@@ -1,7 +1,7 @@
+import 'package:flutter/foundation.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:dartssh2/dartssh2.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -63,13 +63,13 @@ class SSHService {
     final username = await _connectionFactory.resolveUsername();
     _lastAttemptedUsername = username;
 
-    print('SSHService: Connecting to 127.0.0.1:8022 as $username...');
+    debugPrint('SSHService: Connecting to 127.0.0.1:8022 as $username...');
     try {
       final socket = await SSHSocket.connect('127.0.0.1', 8022);
       _client = await _connectionFactory.createClient(socket);
       await _client!.authenticated;
     } catch (e) {
-      print('SSHService: Connection/Auth failed: $e');
+      debugPrint('SSHService: Connection/Auth failed: $e');
       if (e.toString().contains('SSHAuthFailError') ||
           e.toString().contains('authentication')) {
         throw 'SSHAuthFailError: Failed to authenticate as "$username".\nOriginal: $e';
@@ -82,44 +82,44 @@ class SSHService {
   static Future<void> saveUsername(String username) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(kTermuxUsernameKey, username);
-    print('SSHService: Saved username: $username');
+    debugPrint('SSHService: Saved username: $username');
   }
 
   /// Clear stored username
   static Future<void> clearUsername() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(kTermuxUsernameKey);
-    print('SSHService: Cleared stored username');
+    debugPrint('SSHService: Cleared stored username');
   }
 
   /// Ensure Termux SSH environment is bootstrapped (password set, sshd running)
   /// Returns true if bootstrap was triggered
   Future<bool> ensureBootstrapped({bool background = true}) async {
-    print('SSHService: Ensuring Termux SSH is bootstrapped...');
+    debugPrint('SSHService: Ensuring Termux SSH is bootstrapped...');
     _updateStatus(SSHStatus.bootstrapping);
 
     try {
       if (!background) {
         // Step 1: Wake up Termux (only if not background)
-        print('SSHService: [Bootstrap] Opening Termux...');
+        debugPrint('SSHService: [Bootstrap] Opening Termux...');
         await _bridge.openTermux();
         await Future.delayed(const Duration(seconds: 2));
       }
 
       // Step 2: Setup SSH (install openssh, set password, start sshd)
       // setupTermuxSSH now runs in background by default if configured in TermuxBridge
-      print('SSHService: [Bootstrap] Setting up SSH environment...');
+      debugPrint('SSHService: [Bootstrap] Setting up SSH environment...');
       final result = await _bridge.setupTermuxSSH();
-      print(
+      debugPrint(
           'SSHService: [Bootstrap] Setup result: ${result.success ? "OK" : result.stderr}');
 
       // Step 3: Wait for sshd to be ready
-      print('SSHService: [Bootstrap] Waiting for sshd (5s)...');
+      debugPrint('SSHService: [Bootstrap] Waiting for sshd (5s)...');
       await Future.delayed(const Duration(seconds: 5));
 
       return true;
     } catch (e) {
-      print('SSHService: [Bootstrap] Failed: $e');
+      debugPrint('SSHService: [Bootstrap] Failed: $e');
       return false;
     }
   }
@@ -137,7 +137,7 @@ class SSHService {
       // Retry connection
       connect();
     } catch (e) {
-      print('SSHService: Fix failed: $e');
+      debugPrint('SSHService: Fix failed: $e');
       _updateStatus(SSHStatus.failed);
     }
   }
@@ -161,14 +161,14 @@ class SSHService {
 
     for (int attempt = 1; attempt <= maxRetries; attempt++) {
       try {
-        print('SSHService: Connection attempt $attempt/$maxRetries...');
+        debugPrint('SSHService: Connection attempt $attempt/$maxRetries...');
         await _attemptConnection().timeout(const Duration(seconds: 8));
         _updateStatus(SSHStatus.connected);
         _lastDiagnostics = null; // Clear diagnostics on success
-        print('SSHService: Connected on attempt $attempt');
+        debugPrint('SSHService: Connected on attempt $attempt');
         return;
       } catch (e) {
-        print('SSHService: Attempt $attempt failed: $e');
+        debugPrint('SSHService: Attempt $attempt failed: $e');
         lastError = e;
 
         if (attempt < maxRetries) {
@@ -186,7 +186,7 @@ class SSHService {
       _lastDiagnostics = _diagnosticsService.fromError(lastError);
     }
     _updateStatus(SSHStatus.failed);
-    print('SSHService: All connection attempts failed.');
+    debugPrint('SSHService: All connection attempts failed.');
   }
 
   /// Execute a command and return output (stdout + stderr)
@@ -313,7 +313,7 @@ class SSHService {
           onError: (_) => socket.close(),
         );
       } catch (e) {
-        print('SSHService: Forwarding failed: $e');
+        debugPrint('SSHService: Forwarding failed: $e');
         socket.close();
       }
     });

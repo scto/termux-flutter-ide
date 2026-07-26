@@ -122,8 +122,9 @@ class _FlutterCreateDialogState extends ConsumerState<FlutterCreateDialog> {
                 ),
               ),
               validator: (value) {
-                if (value == null || value.isEmpty)
+                if (value == null || value.isEmpty) {
                   return '請輸入 Organization ID';
+                }
                 return null;
               },
             ),

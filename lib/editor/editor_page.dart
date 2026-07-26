@@ -10,8 +10,6 @@ import '../file_manager/file_operations.dart';
 import '../terminal/terminal_widget.dart';
 import '../termux/termux_providers.dart';
 import '../termux/termux_bridge.dart';
-import '../termux/ssh_service.dart';
-import '../termux/ssh_error_dialog.dart';
 import '../ai/ai_chat_widget.dart';
 import '../ai/ai_providers.dart';
 import '../search/search_widget.dart';
@@ -19,7 +17,6 @@ import '../analyzer/analysis_dashboard.dart';
 import 'activity_bar.dart';
 import 'command_palette.dart';
 import 'debug_panel_widget.dart';
-import 'package:flutter/services.dart'; // For LogicalKeyboardKey
 import '../git/git_widget.dart';
 import 'editor_providers.dart';
 import '../settings/settings_page.dart';
@@ -210,6 +207,26 @@ class _EditorPageState extends ConsumerState<EditorPage>
 
     registry.register(
       Command(
+        id: 'editor.replace',
+        title: 'Replace in File',
+        category: 'Editor',
+        icon: Icons.find_replace,
+        action: _openFindReplaceWithReplace,
+      ),
+    );
+
+    registry.register(
+      Command(
+        id: 'editor.projectSearch',
+        title: 'Search in Workspace',
+        category: 'Search',
+        icon: Icons.search,
+        action: _openProjectSearch,
+      ),
+    );
+
+    registry.register(
+      Command(
         id: 'editor.rename',
         title: 'Rename Symbol',
         category: 'Editor',
@@ -261,6 +278,26 @@ class _EditorPageState extends ConsumerState<EditorPage>
 
   @override
   Widget build(BuildContext context) {
+    // Register active keyboard shortcut callbacks
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        ref.read(keyboardCallbacksProvider.notifier).set(
+              KeyboardShortcutCallbacks(
+                onSave: () => ref.read(saveTriggerProvider.notifier).trigger(),
+                onCommandPalette: () => showCommandPalette(context, ref),
+                onFind: _openFindReplace,
+                onReplace: _openFindReplaceWithReplace,
+                onProjectSearch: _openProjectSearch,
+                onFormatDocument: _formatDocument,
+                onGoToDefinition: _goToDefinition,
+                onFindReferences: _findReferences,
+                onRun: _runFlutter,
+                onBuild: _buildApk,
+              ),
+            );
+      }
+    });
+
     // Setup keyboard actions mapping
     final actions = buildActions(ref);
 
@@ -509,41 +546,14 @@ class _EditorPageState extends ConsumerState<EditorPage>
       ),
       body: Row(
         children: [
-          // Left Pane: Sidebar
-          SizedBox(
-            width: leftPaneWidth,
-            child: Column(
-              children: [
-                // Activity Bar (simplified horizontal for foldable)
-                Container(
-                  color: const Color(0xFF11111B),
-                  padding: const EdgeInsets.symmetric(vertical: 8),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                    children: [
-                      _buildFoldableActivityIcon(ActivityItem.explorer,
-                          Icons.folder_outlined, 'Explorer'),
-                      _buildFoldableActivityIcon(
-                          ActivityItem.search, Icons.search, 'Search'),
-                      _buildFoldableActivityIcon(ActivityItem.sourceControl,
-                          Icons.source_outlined, 'Git'),
-                      _buildFoldableActivityIcon(ActivityItem.debug,
-                          Icons.bug_report_outlined, 'Debug'),
-                      _buildFoldableActivityIcon(ActivityItem.analyzer,
-                          Icons.analytics_outlined, 'Health'),
-                    ],
-                  ),
-                ),
-                const Divider(height: 1),
-                // Sidebar Content
-                Expanded(
-                  child:
-                      _buildSidebarContent(ref.watch(selectedActivityProvider)),
-                ),
-              ],
+          // Left Pane: Sidebar with ActivityBar
+          const ActivityBar(),
+          if (ref.watch(selectedActivityProvider) != ActivityItem.none)
+            SizedBox(
+              width: leftPaneWidth > 48 ? leftPaneWidth - 48 : leftPaneWidth,
+              child:
+                  _buildSidebarContent(ref.watch(selectedActivityProvider)),
             ),
-          ),
-
           // Hinge Spacing (avoid fold crease)
           if (hingeWidth > 0) SizedBox(width: hingeWidth + 8),
 
@@ -590,21 +600,6 @@ class _EditorPageState extends ConsumerState<EditorPage>
           ),
         ],
       ),
-    );
-  }
-
-  /// Helper for foldable activity bar icons
-  Widget _buildFoldableActivityIcon(
-      ActivityItem item, IconData icon, String tooltip) {
-    final isSelected = ref.watch(selectedActivityProvider) == item;
-    return IconButton(
-      icon: Icon(
-        icon,
-        color: isSelected ? const Color(0xFFCBA6F7) : Colors.grey,
-        size: 22,
-      ),
-      onPressed: () => ref.read(selectedActivityProvider.notifier).toggle(item),
-      tooltip: tooltip,
     );
   }
 
@@ -1187,7 +1182,6 @@ class _EditorPageState extends ConsumerState<EditorPage>
   void _runFlutter() {
     final projectPath = ref.read(projectPathProvider);
     if (projectPath == null) {
-    if (projectPath == null) {
       showDialog(
         context: context,
         builder: (context) => AlertDialog(
@@ -1232,7 +1226,6 @@ class _EditorPageState extends ConsumerState<EditorPage>
         ),
       );
       return;
-    }
     }
 
     showModalBottomSheet(
@@ -1333,6 +1326,20 @@ class _EditorPageState extends ConsumerState<EditorPage>
 
   void _openFindReplace() {
     ref.read(editorRequestProvider.notifier).request(FindReplaceRequest());
+  }
+
+  void _openFindReplaceWithReplace() {
+    ref
+        .read(editorRequestProvider.notifier)
+        .request(FindReplaceRequest(showReplace: true));
+  }
+
+  void _openProjectSearch() {
+    if (Responsive.isDesktop(context) || Responsive.isTablet(context)) {
+      ref.read(selectedActivityProvider.notifier).select(ActivityItem.search);
+    } else {
+      _showSearchMobile();
+    }
   }
 
   void _renameSymbol() {

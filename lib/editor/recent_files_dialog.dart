@@ -91,36 +91,39 @@ Future<void> showRecentFilesDialog(BuildContext context, WidgetRef ref) async {
                         .reversed
                         .join('/');
 
-                    return ListTile(
-                      leading: Icon(
-                        _getFileIcon(fileName),
-                        color: _getFileColor(fileName),
-                        size: 20,
-                      ),
-                      title: Text(
-                        fileName,
-                        style: const TextStyle(fontFamily: 'JetBrains Mono'),
-                      ),
-                      subtitle: Text(
-                        directory,
-                        style: TextStyle(
-                          fontSize: 11,
-                          color: Colors.grey[500],
+                    return Material(
+                      color: Colors.transparent,
+                      child: ListTile(
+                        leading: Icon(
+                          _getFileIcon(fileName),
+                          color: _getFileColor(fileName),
+                          size: 20,
                         ),
-                      ),
-                      trailing: IconButton(
-                        icon: const Icon(Icons.close, size: 16),
-                        onPressed: () {
-                          ref
-                              .read(recentFilesProvider.notifier)
-                              .remove(filePath);
+                        title: Text(
+                          fileName,
+                          style: const TextStyle(fontFamily: 'JetBrains Mono'),
+                        ),
+                        subtitle: Text(
+                          directory,
+                          style: TextStyle(
+                            fontSize: 11,
+                            color: Colors.grey[500],
+                          ),
+                        ),
+                        trailing: IconButton(
+                          icon: const Icon(Icons.close, size: 16),
+                          onPressed: () {
+                            ref
+                                .read(recentFilesProvider.notifier)
+                                .remove(filePath);
+                          },
+                        ),
+                        onTap: () {
+                          Navigator.pop(context);
+                          ref.read(openFilesProvider.notifier).add(filePath);
+                          ref.read(currentFileProvider.notifier).select(filePath);
                         },
                       ),
-                      onTap: () {
-                        Navigator.pop(context);
-                        ref.read(openFilesProvider.notifier).add(filePath);
-                        ref.read(currentFileProvider.notifier).select(filePath);
-                      },
                     );
                   },
                 );

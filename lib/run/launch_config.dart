@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -138,7 +139,7 @@ final launchConfigurationsProvider =
       ));
     }
   } catch (e) {
-    print('Error loading specific launch configs: $e');
+    debugPrint('Error loading specific launch configs: $e');
     // Fallthrough to add default config
   }
 

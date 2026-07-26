@@ -1,10 +1,10 @@
 #!/usr/bin/env dart
-/// 使用實際的 SSHService 測試連接
-/// 運行方式: dart run scripts/test_with_ssh_service.dart
+// 使用實際的 SSHService 測試連接
+// 運行方式: dart run scripts/test_with_ssh_service.dart
 
 import 'dart:io';
-import '../lib/termux/ssh_service.dart';
-import '../lib/termux/termux_bridge.dart';
+import 'package:termux_flutter_ide/termux/ssh_service.dart';
+import 'package:termux_flutter_ide/termux/termux_bridge.dart';
 
 void main() async {
   print('\n🔐 使用 SSHService 測試 Termux 連接\n');

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'package:dartssh2/dartssh2.dart';
@@ -5,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../termux/ssh_service.dart';
 import '../editor/diagnostics_provider.dart';
 import '../termux/termux_paths.dart';
+import '../core/providers.dart';
 
 class LspService {
   final Ref ref;
@@ -21,8 +23,17 @@ class LspService {
 
   LspService(this.ref);
 
-  Future<bool> start() async {
+  String _pathToUri(String path) {
+    if (path.startsWith('file://')) return path;
+    return Uri.file(path).toString();
+  }
+
+  Future<bool> start({String? rootPath}) async {
     if (_isStarted) return true;
+
+    final effectiveRootPath =
+        rootPath ?? ref.read(projectPathProvider) ?? TermuxPaths.home;
+    final rootUri = _pathToUri(effectiveRootPath);
 
     final ssh = ref.read(sshServiceProvider);
     if (!ssh.isConnected) {
@@ -37,22 +48,37 @@ class LspService {
           '${TermuxPaths.dartExecutable} ${TermuxPaths.analysisServerSnapshot} --lsp');
       _isStarted = true;
     } catch (e) {
-      print('LSP Start Error: $e');
+      debugPrint('LSP Start Error: $e');
       return false;
     }
 
     // Listen to output
     _listenToOutput();
 
+    final folderName = effectiveRootPath
+        .split('/')
+        .where((s) => s.isNotEmpty)
+        .lastOrNull ??
+        'root';
+
     // Send initialize
     await sendRequest('initialize', {
       'processId': null,
-      'rootPath': TermuxPaths.home,
-      'rootUri': 'file://${TermuxPaths.home}',
+      'rootPath': effectiveRootPath,
+      'rootUri': rootUri,
+      'workspaceFolders': [
+        {
+          'name': folderName,
+          'uri': rootUri,
+        }
+      ],
       'capabilities': {
         'textDocument': {
           'completion': {
             'completionItem': {'snippetSupport': true}
+          },
+          'hover': {
+            'contentFormat': ['markdown', 'plaintext']
           }
         }
       },
@@ -63,36 +89,86 @@ class LspService {
     return true;
   }
 
-  void _listenToOutput() {
-    String buffer = '';
-    _session?.stdout.cast<List<int>>().transform(utf8.decoder).listen((data) {
-      buffer += data;
-      _processBuffer(buffer);
-    });
-  }
-
-  void _processBuffer(String data) {
-    // Basic LSP framing:
-    // Content-Length: XXX\r\n\r\n{...}
-
-    final regex = RegExp(r'Content-Length: (\d+)\r\n\r\n');
-    final match = regex.firstMatch(data);
-
-    if (match != null) {
-      final length = int.parse(match.group(1)!);
-      final startIndex = match.end;
-      if (data.length >= startIndex + length) {
-        final content = data.substring(startIndex, startIndex + length);
-        try {
-          final json = jsonDecode(content);
-          _handleMessage(json);
-        } catch (e) {
-          print('LSP Decode Error: $e');
-        }
-        // Recursively process remaining data
-        _processBuffer(data.substring(startIndex + length));
+  void _resetState([String? reason]) {
+    _isStarted = false;
+    _session = null;
+    _client = null;
+    final pending =
+        Map<int, Completer<Map<String, dynamic>>>.from(_pendingRequests);
+    _pendingRequests.clear();
+    for (final completer in pending.values) {
+      if (!completer.isCompleted) {
+        completer.complete({
+          'error': {'message': reason ?? 'LSP connection closed'}
+        });
       }
     }
+  }
+
+  void _listenToOutput() {
+    final List<int> buffer = [];
+    _session?.stdout.cast<List<int>>().listen(
+      (data) {
+        buffer.addAll(data);
+        _processByteBuffer(buffer);
+      },
+      onError: (e) {
+        debugPrint('LSP Output Error: $e');
+        _resetState('LSP Output Error: $e');
+      },
+      onDone: () {
+        debugPrint('LSP Output Stream Closed');
+        _resetState('LSP Stream Closed');
+      },
+    );
+  }
+
+  void _processByteBuffer(List<int> buffer) {
+    while (true) {
+      final delimiterIndex = _indexOfSequence(buffer, [13, 10, 13, 10]);
+      if (delimiterIndex == -1) break;
+
+      final headerBytes = buffer.sublist(0, delimiterIndex);
+      final headerStr = ascii.decode(headerBytes, allowInvalid: true);
+      final match = RegExp(r'Content-Length:\s*(\d+)', caseSensitive: false)
+          .firstMatch(headerStr);
+      if (match == null) {
+        buffer.removeRange(0, delimiterIndex + 4);
+        continue;
+      }
+
+      final length = int.parse(match.group(1)!);
+      final startIndex = delimiterIndex + 4;
+      if (buffer.length < startIndex + length) {
+        break;
+      }
+
+      final bodyBytes = buffer.sublist(startIndex, startIndex + length);
+      try {
+        final jsonStr = utf8.decode(bodyBytes);
+        final json = jsonDecode(jsonStr);
+        if (json is Map<String, dynamic>) {
+          _handleMessage(json);
+        }
+      } catch (e) {
+        debugPrint('LSP Decode Error: $e');
+      }
+      buffer.removeRange(0, startIndex + length);
+    }
+  }
+
+  int _indexOfSequence(List<int> data, List<int> seq) {
+    for (int i = 0; i <= data.length - seq.length; i++) {
+      bool match = true;
+      for (int j = 0; j < seq.length; j++) {
+        if (data[i + j] != seq[j]) {
+          match = false;
+          break;
+        }
+      }
+      if (match) return i;
+    }
+    return -1;
   }
 
   void _handleMessage(Map<String, dynamic> json) {
@@ -138,8 +214,11 @@ class LspService {
       'params': params,
     });
 
-    final header = 'Content-Length: ${request.length}\r\n\r\n';
-    _session?.stdin.add(utf8.encode(header + request));
+    final bodyBytes = utf8.encode(request);
+    final contentLength = utf8.encode(request).length;
+    final header = 'Content-Length: $contentLength\r\n\r\n';
+    final payload = Uint8List.fromList([...utf8.encode(header), ...bodyBytes]);
+    _session?.stdin.add(payload);
 
     // Special case for notifications (no response expected)
     if (method == 'initialized' || method.startsWith(r'$/')) {
@@ -158,7 +237,7 @@ class LspService {
   Future<void> notifyDidOpen(String filePath, String content) async {
     await sendNotification('textDocument/didOpen', {
       'textDocument': {
-        'uri': 'file://$filePath',
+        'uri': _pathToUri(filePath),
         'languageId': 'dart',
         'version': 1,
         'text': content,
@@ -169,7 +248,7 @@ class LspService {
   Future<void> notifyDidChange(String filePath, String content) async {
     await sendNotification('textDocument/didChange', {
       'textDocument': {
-        'uri': 'file://$filePath',
+        'uri': _pathToUri(filePath),
         'version': DateTime.now().millisecondsSinceEpoch,
       },
       'contentChanges': [
@@ -186,14 +265,34 @@ class LspService {
       'params': params,
     });
 
-    final header = 'Content-Length: ${request.length}\r\n\r\n';
-    _session?.stdin.add(utf8.encode(header + request));
+    final bodyBytes = utf8.encode(request);
+    final contentLength = utf8.encode(request).length;
+    final header = 'Content-Length: $contentLength\r\n\r\n';
+    final payload = Uint8List.fromList([...utf8.encode(header), ...bodyBytes]);
+    _session?.stdin.add(payload);
     return {};
+  }
+
+  Future<Map<String, dynamic>?> getHover(
+      String filePath, int line, int column) async {
+    final uri = _pathToUri(filePath);
+    final response = await sendRequest('textDocument/hover', {
+      'textDocument': {'uri': uri},
+      'position': {'line': line, 'character': column},
+    });
+
+    if (response.containsKey('result')) {
+      final result = response['result'];
+      if (result is Map) {
+        return result as Map<String, dynamic>;
+      }
+    }
+    return null;
   }
 
   Future<Map<String, dynamic>?> getDefinition(
       String filePath, int line, int column) async {
-    final uri = 'file://$filePath';
+    final uri = _pathToUri(filePath);
     final response = await sendRequest('textDocument/definition', {
       'textDocument': {'uri': uri},
       'position': {'line': line, 'character': column},
@@ -203,11 +302,26 @@ class LspService {
       final result = response['result'];
       if (result == null) return null;
 
-      // result can be Location | List<Location> | List<LocationLink>
+      Map<String, dynamic>? rawLoc;
       if (result is List && result.isNotEmpty) {
-        return result.first as Map<String, dynamic>;
+        rawLoc = result.first as Map<String, dynamic>;
       } else if (result is Map) {
-        return result as Map<String, dynamic>;
+        rawLoc = result as Map<String, dynamic>;
+      }
+
+      if (rawLoc != null) {
+        final targetUri = (rawLoc['targetUri'] ?? rawLoc['uri']) as String?;
+        final targetRange = (rawLoc['targetSelectionRange'] ??
+            rawLoc['targetRange'] ??
+            rawLoc['range']) as Map<String, dynamic>?;
+
+        if (targetUri != null && targetRange != null) {
+          return {
+            ...rawLoc,
+            'uri': targetUri,
+            'range': targetRange,
+          };
+        }
       }
     }
     return null;
@@ -215,7 +329,7 @@ class LspService {
 
   Future<List<Map<String, dynamic>>> getReferences(
       String filePath, int line, int column) async {
-    final uri = 'file://$filePath';
+    final uri = _pathToUri(filePath);
     final response = await sendRequest('textDocument/references', {
       'textDocument': {'uri': uri},
       'position': {'line': line, 'character': column},
@@ -233,7 +347,7 @@ class LspService {
 
   Future<List<Map<String, dynamic>>> getCompletions(
       String filePath, int line, int column) async {
-    final uri = 'file://$filePath';
+    final uri = _pathToUri(filePath);
     final response = await sendRequest('textDocument/completion', {
       'textDocument': {'uri': uri},
       'position': {'line': line, 'character': column},
@@ -251,7 +365,7 @@ class LspService {
   }
 
   Future<String?> formatDocument(String filePath) async {
-    final uri = 'file://$filePath';
+    final uri = _pathToUri(filePath);
     final response = await sendRequest('textDocument/formatting', {
       'textDocument': {'uri': uri},
       'options': {
@@ -263,11 +377,6 @@ class LspService {
     if (response.containsKey('result')) {
       final result = response['result'];
       if (result is List && result.isNotEmpty) {
-        // Result is a list of TextEdit
-        // For simplicity, we assume it's one large edit or we'd need to apply them in order
-        // Dart formatting usually returns one large edit replacing the whole file.
-        // Actually, let's just return the first one's newText if it covers the whole document.
-        // Better: just use the results.
         return result.first['newText'] as String;
       }
     }
@@ -276,7 +385,7 @@ class LspService {
 
   Future<List<Map<String, dynamic>>> getCodeActions(String filePath, int line,
       int column, List<LspDiagnostic> diagnostics) async {
-    final uri = 'file://$filePath';
+    final uri = _pathToUri(filePath);
     final response = await sendRequest('textDocument/codeAction', {
       'textDocument': {'uri': uri},
       'range': {
@@ -330,7 +439,7 @@ class LspService {
   /// Rename Symbol
   Future<Map<String, dynamic>?> renameSymbol(
       String filePath, int line, int column, String newName) async {
-    final uri = 'file://$filePath';
+    final uri = _pathToUri(filePath);
     final response = await sendRequest('textDocument/rename', {
       'textDocument': {'uri': uri},
       'position': {'line': line, 'character': column},
@@ -360,7 +469,7 @@ class LspService {
 
   void stop() {
     _session?.close();
-    _session = null;
+    _resetState('LSP Stopped');
   }
 }
 

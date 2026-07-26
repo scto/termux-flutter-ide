@@ -82,7 +82,7 @@ void main() {
     );
 
     // Use pump instead of pumpAndSettle to avoid timeouts with blinking cursors
-    await tester.pumpAndSettle();
+    await tester.pump();
 
     // Verify TabBar with 4 specific tabs (Terminal, Problems, Debug, Runner)
     expect(find.byIcon(Icons.terminal), findsAtLeastNWidgets(1));

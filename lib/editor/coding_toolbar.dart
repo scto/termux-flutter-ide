@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_code_editor/flutter_code_editor.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'completion/completion_service.dart';
+import 'completion/snippet_parser.dart';
+import 'hover_tooltip_widget.dart';
 import 'command_palette.dart';
 import 'editor_providers.dart';
 import 'diagnostics_provider.dart';
@@ -94,7 +96,7 @@ class CodingToolbar extends ConsumerWidget {
             height: 48,
             child: ListView.builder(
               scrollDirection: Axis.horizontal,
-              itemCount: _symbols.length + 2,
+              itemCount: _symbols.length + 6,
               padding: const EdgeInsets.symmetric(horizontal: 8),
               itemBuilder: (context, index) {
                 if (index == 0) {
@@ -119,13 +121,23 @@ class CodingToolbar extends ConsumerWidget {
                   });
                 }
                 if (index == 4) {
+                  return _buildButton('Hvr', () {
+                    final currentFilePath = ref.read(currentFileProvider);
+                    final cursor = ref.read(cursorPositionProvider);
+                    if (currentFilePath != null && cursor != null) {
+                      showHoverTooltip(context, ref, currentFilePath,
+                          cursor.line, cursor.column);
+                    }
+                  });
+                }
+                if (index == 5) {
                   return _buildButton('🔍', onSearch);
                 }
-                if (index == _symbols.length + 5) {
+                if (index == _symbols.length + 6) {
                   return const SizedBox(width: 8);
                 }
 
-                final symbol = _symbols[index - 5];
+                final symbol = _symbols[index - 6];
                 return _buildButton(symbol, () => _insertText(symbol));
               },
             ),
@@ -352,8 +364,6 @@ class CodingToolbar extends ConsumerWidget {
     final selection = controller.selection;
     if (!selection.isValid) return;
 
-    // We need to figure out what part of text to replace (the current word being typed)
-    // For MVP, we'll naive replace the current word left of cursor
     final text = controller.text;
     final cursor = selection.baseOffset;
 
@@ -368,14 +378,14 @@ class CodingToolbar extends ConsumerWidget {
     }
     start++; // Move back to first char of word
 
-    final newText = text.replaceRange(start, cursor, suggestion.insertText);
+    final expansion = SnippetParser.expand(suggestion.insertText);
+    final newText = text.replaceRange(start, cursor, expansion.cleanText);
     controller.text = newText;
 
-    // Find where the cursor should be (handle ${1:placeholder} logic if needed)
-    // For MVP, just place cursor at end
-    // Advanced: Handle snippet tab stops (future work)
-    controller.selection =
-        TextSelection.collapsed(offset: start + suggestion.insertText.length);
+    controller.selection = TextSelection(
+      baseOffset: start + expansion.selectionStart,
+      extentOffset: start + expansion.selectionEnd,
+    );
 
     // Clear suggestions
     ref.read(completionProvider.notifier).clear();

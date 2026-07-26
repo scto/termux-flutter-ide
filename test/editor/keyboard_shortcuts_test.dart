@@ -28,7 +28,7 @@ void main() {
     expect(find.text('Keyboard Shortcuts'), findsOneWidget);
 
     // Check visible content (First category)
-    expect(find.text('編輯器'), findsOneWidget);
+    expect(find.text('檔案'), findsOneWidget);
     expect(find.text('Ctrl + F'), findsOneWidget);
     expect(find.text('搜尋'), findsOneWidget);
 

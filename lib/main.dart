@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:termux_flutter_ide/theme/app_theme.dart';
 import 'package:termux_flutter_ide/editor/editor_page.dart';
 import 'package:termux_flutter_ide/settings/settings_page.dart';
+import 'package:termux_flutter_ide/settings/settings_providers.dart';
 import 'package:termux_flutter_ide/core/snackbar_service.dart';
 
 import 'package:termux_flutter_ide/setup/setup_wizard.dart';
@@ -52,10 +53,11 @@ class _TermuxFlutterIDEState extends ConsumerState<TermuxFlutterIDE> {
   @override
   Widget build(BuildContext context) {
     final messengerKey = ref.watch(scaffoldMessengerKeyProvider);
+    final appThemeMode = ref.watch(appThemeProvider);
 
     return MaterialApp.router(
       title: 'Termux Flutter IDE',
-      theme: AppTheme.darkTheme,
+      theme: AppTheme.getThemeData(appThemeMode),
       routerConfig: _router,
       debugShowCheckedModeBanner: false,
       scaffoldMessengerKey: messengerKey,

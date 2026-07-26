@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'dart:io';
 import 'package:yaml_edit/yaml_edit.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -32,7 +33,7 @@ class PubspecService {
 
       return true;
     } catch (e) {
-      print('PubspecService error: $e');
+      debugPrint('PubspecService error: $e');
       return false;
     }
   }

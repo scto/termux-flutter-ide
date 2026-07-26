@@ -1,13 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/providers.dart';
 import 'git_service.dart';
-import '../termux/ssh_service.dart';
-
-/// Provider for GitService
-final gitServiceProvider = Provider<GitService>((ref) {
-  final ssh = ref.watch(sshServiceProvider);
-  return GitService(ssh);
-});
 
 /// Represents a Git branch
 class GitBranch {
@@ -61,37 +54,21 @@ class BranchState {
 class BranchNotifier extends AsyncNotifier<BranchState> {
   @override
   Future<BranchState> build() async {
-    return const BranchState();
-  }
-
-  /// Load branches for the current project
-  Future<void> loadBranches() async {
-    final projectPath = ref.read(projectPathProvider);
+    final projectPath = ref.watch(projectPathProvider);
     if (projectPath == null) {
-      state = AsyncValue.data(
-        const BranchState(error: 'No project open'),
-      );
-      return;
+      return const BranchState(error: 'No project open');
     }
 
-    state = const AsyncValue.loading();
-
     try {
-      final gitService = ref.read(gitServiceProvider);
+      final gitService = ref.watch(gitServiceProvider);
 
-      // Check if it's a git repo
       final isRepo = await gitService.isGitRepository(projectPath);
       if (!isRepo) {
-        state = AsyncValue.data(
-          const BranchState(error: 'Not a Git repository'),
-        );
-        return;
+        return const BranchState(error: 'Not a Git repository');
       }
 
-      // Get current branch
       final currentBranch = await gitService.getCurrentBranch(projectPath);
 
-      // Get local branches
       final localBranchNames = await gitService.listBranches(projectPath);
       final localBranches = localBranchNames.map((name) {
         return GitBranch(
@@ -101,7 +78,6 @@ class BranchNotifier extends AsyncNotifier<BranchState> {
         );
       }).toList();
 
-      // Get remote branches
       final remoteBranchNames =
           await gitService.listRemoteBranches(projectPath);
       final remoteBranches = remoteBranchNames.map((name) {
@@ -112,19 +88,20 @@ class BranchNotifier extends AsyncNotifier<BranchState> {
         );
       }).toList();
 
-      state = AsyncValue.data(
-        BranchState(
-          localBranches: localBranches,
-          remoteBranches: remoteBranches,
-          currentBranch: currentBranch,
-          isLoading: false,
-        ),
+      return BranchState(
+        localBranches: localBranches,
+        remoteBranches: remoteBranches,
+        currentBranch: currentBranch,
+        isLoading: false,
       );
     } catch (e) {
-      state = AsyncValue.data(
-        BranchState(error: e.toString()),
-      );
+      return BranchState(error: e.toString());
     }
+  }
+
+  /// Load branches for the current project
+  Future<void> loadBranches() async {
+    ref.invalidateSelf();
   }
 
   /// Checkout to a branch
@@ -136,7 +113,7 @@ class BranchNotifier extends AsyncNotifier<BranchState> {
     final result = await gitService.checkout(projectPath, branchName);
 
     if (result.success) {
-      await loadBranches(); // Refresh
+      ref.invalidateSelf();
       return true;
     }
     return false;
@@ -151,7 +128,7 @@ class BranchNotifier extends AsyncNotifier<BranchState> {
     final result = await gitService.createBranch(projectPath, branchName);
 
     if (result.success) {
-      await loadBranches(); // Refresh
+      ref.invalidateSelf();
       return true;
     }
     return false;
@@ -167,7 +144,7 @@ class BranchNotifier extends AsyncNotifier<BranchState> {
         await gitService.deleteBranch(projectPath, branchName, force: force);
 
     if (result.success) {
-      await loadBranches(); // Refresh
+      ref.invalidateSelf();
       return true;
     }
     return false;

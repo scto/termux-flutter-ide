@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'dart:io';
 import 'dart:convert';
 
@@ -7,7 +8,7 @@ import 'dart:convert';
 
 void main(List<String> args) {
   if (args.isEmpty) {
-    print(jsonEncode({'error': 'No path provided'}));
+    debugPrint(jsonEncode({'error': 'No path provided'}));
     return;
   }
 
@@ -15,7 +16,7 @@ void main(List<String> args) {
   final directory = Directory(rootPath);
 
   if (!directory.existsSync()) {
-    print(jsonEncode({'error': 'Directory does not exist'}));
+    debugPrint(jsonEncode({'error': 'Directory does not exist'}));
     return;
   }
 
@@ -31,8 +32,9 @@ void main(List<String> args) {
 
   for (final file in dartFiles) {
     // Skip generated files
-    if (file.path.contains('.g.dart') || file.path.contains('.freezed.dart'))
+    if (file.path.contains('.g.dart') || file.path.contains('.freezed.dart')) {
       continue;
+    }
 
     final lines = file.readAsLinesSync();
     totalLoc += lines.length;
@@ -101,7 +103,7 @@ void main(List<String> args) {
     'totalTodos': totalTodos,
   };
 
-  print(jsonEncode(report));
+  debugPrint(jsonEncode(report));
 }
 
 double _calculateScore(int loc, int complexity, int methods) {

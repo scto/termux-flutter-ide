@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'dart:io';
 import 'dart:async';
@@ -111,7 +112,7 @@ class TermuxBridge {
       final String? prefix = await _channel.invokeMethod('getTermuxPrefix');
       return prefix;
     } on PlatformException catch (e) {
-      print("Failed to get Termux prefix: '${e.message}'.");
+      debugPrint("Failed to get Termux prefix: '${e.message}'.");
       return null;
     }
   }
@@ -121,7 +122,7 @@ class TermuxBridge {
       final int? uid = await _channel.invokeMethod('getTermuxUid');
       return uid;
     } on PlatformException catch (e) {
-      print("Failed to get Termux UID: '${e.message}'.");
+      debugPrint("Failed to get Termux UID: '${e.message}'.");
       return null;
     }
   }
@@ -162,11 +163,11 @@ class TermuxBridge {
         return ExternalAppsStatus.unknown;
       }
     } on PlatformException catch (e) {
-      print('Failed to check allow-external-apps: $e');
+      debugPrint('Failed to check allow-external-apps: $e');
       // PlatformException 通常表示 Termux 未安裝或權限問題
       return ExternalAppsStatus.unknown;
     } catch (e) {
-      print('Failed to check allow-external-apps: $e');
+      debugPrint('Failed to check allow-external-apps: $e');
       return ExternalAppsStatus.unknown;
     }
   }
@@ -225,7 +226,7 @@ class TermuxBridge {
       final result = await _channel.invokeMethod<bool>('openTermux');
       return result ?? false;
     } on PlatformException catch (e) {
-      print('Failed to open Termux: ${e.message}');
+      debugPrint('Failed to open Termux: ${e.message}');
       return false;
     }
   }
@@ -236,7 +237,7 @@ class TermuxBridge {
       final result = await _channel.invokeMethod<bool>('openTermuxSettings');
       return result ?? false;
     } on PlatformException catch (e) {
-      print('Failed to open Termux settings: ${e.message}');
+      debugPrint('Failed to open Termux settings: ${e.message}');
       return false;
     }
   }
@@ -248,7 +249,7 @@ class TermuxBridge {
     try {
       return await _channel.invokeMethod<String>('getTermuxPackageInstaller');
     } on PlatformException catch (e) {
-      print('Failed to get Termux installer: ${e.message}');
+      debugPrint('Failed to get Termux installer: ${e.message}');
       return null;
     }
   }
@@ -273,7 +274,7 @@ class TermuxBridge {
       final bool success = await _channel.invokeMethod('openTermux');
       return success;
     } on PlatformException catch (e) {
-      print('Failed to launch Termux: ${e.message}');
+      debugPrint('Failed to launch Termux: ${e.message}');
       return false;
     }
   }
@@ -288,7 +289,7 @@ class TermuxBridge {
           await _channel.invokeMethod<bool>('openBatteryOptimizationSettings');
       return result ?? false;
     } on PlatformException catch (e) {
-      print('Failed to open battery optimization settings: ${e.message}');
+      debugPrint('Failed to open battery optimization settings: ${e.message}');
       return false;
     }
   }
@@ -301,7 +302,7 @@ class TermuxBridge {
       final result = await _channel.invokeMethod<bool>('canDrawOverlays');
       return result ?? false;
     } on PlatformException catch (e) {
-      print('Failed to check draw overlays permission: ${e.message}');
+      debugPrint('Failed to check draw overlays permission: ${e.message}');
       return false;
     }
   }
@@ -380,7 +381,7 @@ class TermuxBridge {
     // We redirect stderr to stdout to catch "not found" or other execution errors as well.
     final result =
         await executeCommand('flutter --version 2>&1', background: true);
-    print(
+    debugPrint(
         'TERMUX_BRIDGE_DEBUG: flutter check -> code=${result.exitCode}, out=${result.stdout}, err=${result.stderr}');
     return result.exitCode == 0 && result.stdout.contains('Flutter');
   }
@@ -433,7 +434,7 @@ class TermuxBridge {
   /// 修復 Termux 環境 (Mirrors, Pkg, Shebang)
   /// 此過程可能需要一些時間
   Future<void> fixTermuxEnvironment() async {
-    print('Starting Termux Environment Fix...');
+    debugPrint('Starting Termux Environment Fix...');
     try {
       // 1. Fix Mirrors
       await executeCommand(
@@ -450,9 +451,9 @@ class TermuxBridge {
           background: true);
       await executeCommand("termux-fix-shebang \$PREFIX/opt/flutter/bin/dart",
           background: true);
-      print('Termux Environment Fix Completed.');
+      debugPrint('Termux Environment Fix Completed.');
     } catch (e) {
-      print('Error during Termux fix: $e');
+      debugPrint('Error during Termux fix: $e');
     }
   }
 }

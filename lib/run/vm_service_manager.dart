@@ -74,7 +74,7 @@ class VMServiceManager {
         _handleBreakpointChanges(previous?.breakpoints ?? [], next.breakpoints);
       });
     } catch (e) {
-      print('VMServiceManager: Connection failed: $e');
+      debugPrint('VMServiceManager: Connection failed: $e');
       _updateStatus(VMServiceStatus.error);
     }
   }
@@ -92,6 +92,51 @@ class VMServiceManager {
     final vmData = await _service!.getVM();
     for (final isolateRef in vmData.isolates!) {
       await _service!.resume(isolateRef.id!);
+    }
+  }
+
+  /// Trigger hot reload via VM Service RPC
+  Future<bool> reloadSources() async {
+    if (_service == null) return false;
+    try {
+      final vmData = await _service!.getVM();
+      if (vmData.isolates == null || vmData.isolates!.isEmpty) return false;
+
+      bool success = true;
+      for (final isolateRef in vmData.isolates!) {
+        final result = await _service!.reloadSources(isolateRef.id!);
+        if (result.success != true) {
+          success = false;
+        }
+      }
+      return success;
+    } catch (e) {
+      debugPrint('VMServiceManager: reloadSources failed: $e');
+      return false;
+    }
+  }
+
+  /// Trigger hot restart via VM Service RPC extension
+  Future<bool> hotRestart() async {
+    if (_service == null) return false;
+    try {
+      final vmData = await _service!.getVM();
+      if (vmData.isolates == null || vmData.isolates!.isEmpty) return false;
+
+      for (final isolateRef in vmData.isolates!) {
+        try {
+          await _service!.callServiceExtension(
+            'ext.flutter.hotRestart',
+            isolateId: isolateRef.id!,
+          );
+        } catch (_) {
+          await _service!.callMethod('_flutter.hotRestart', isolateId: isolateRef.id!);
+        }
+      }
+      return true;
+    } catch (e) {
+      debugPrint('VMServiceManager: hotRestart failed: $e');
+      return false;
     }
   }
 
@@ -141,7 +186,7 @@ class VMServiceManager {
           .read(breakpointsProvider.notifier)
           .updateVmId(bp.path, bp.line, result.id);
     } catch (e) {
-      print('VMServiceManager: Failed to add breakpoint: $e');
+      debugPrint('VMServiceManager: Failed to add breakpoint: $e');
     }
   }
 
@@ -152,7 +197,7 @@ class VMServiceManager {
       final isolateId = vmData.isolates!.first.id!;
       await _service!.removeBreakpoint(isolateId, bp.id!);
     } catch (e) {
-      print('VMServiceManager: Failed to remove breakpoint: $e');
+      debugPrint('VMServiceManager: Failed to remove breakpoint: $e');
     }
   }
 
@@ -162,7 +207,6 @@ class VMServiceManager {
 
   // State tracking for context-aware operations
   String? _currentIsolateId;
-  // ignore: unused_field
   int? _currentFrameIndex;
 
   // Execution Control
@@ -176,7 +220,7 @@ class VMServiceManager {
       }
       _updateStatus(VMServiceStatus.connected); // Briefly resume to connected
     } catch (e) {
-      print('VMServiceManager: Failed to Step Over: $e');
+      debugPrint('VMServiceManager: Failed to Step Over: $e');
     }
   }
 
@@ -189,7 +233,7 @@ class VMServiceManager {
       }
       _updateStatus(VMServiceStatus.connected);
     } catch (e) {
-      print('VMServiceManager: Failed to Step Into: $e');
+      debugPrint('VMServiceManager: Failed to Step Into: $e');
     }
   }
 
@@ -202,15 +246,16 @@ class VMServiceManager {
       }
       _updateStatus(VMServiceStatus.connected);
     } catch (e) {
-      print('VMServiceManager: Failed to Step Out: $e');
+      debugPrint('VMServiceManager: Failed to Step Out: $e');
     }
   }
 
   // Expression Evaluation
   Future<String> evaluateExpression(String expression) async {
     if (_service == null) return 'Error: Not connected';
-    if (_currentIsolateId == null)
+    if (_currentIsolateId == null) {
       return 'Error: No active execution context (not paused?)';
+    }
 
     try {
       // Evaluate in the context of the current isolate's top frame (or library if no frame?)
@@ -256,7 +301,7 @@ class VMServiceManager {
         _variablesController.add(vars);
       }
     } catch (e) {
-      print('VMServiceManager: Failed to fetch variables and stack: $e');
+      debugPrint('VMServiceManager: Failed to fetch variables and stack: $e');
     }
   }
 }

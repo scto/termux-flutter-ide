@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../services/lsp_service.dart';
 
@@ -128,7 +129,7 @@ class _\${1:MyWidget}State extends State<\${1:MyWidget}> {
   try {
     \${0}
   } catch (e) {
-    print('Error: \$e');
+    debugPrint('Error: \$e');
   }
 }''',
       type: SuggestionType.snippet,
@@ -136,7 +137,7 @@ class _\${1:MyWidget}State extends State<\${1:MyWidget}> {
     ),
     Suggestion(
       label: 'printd',
-      insertText: "print('DEBUG: \${1:message}');",
+      insertText: "debugPrint('DEBUG: \${1:message}');",
       type: SuggestionType.snippet,
       detail: 'Debug Print',
     ),
@@ -246,17 +247,19 @@ class _\${1:MyWidget}State extends State<\${1:MyWidget}> {
           final label = item['label'] as String;
           final insertText = (item['insertText'] ?? label) as String;
           final detail = item['detail'] as String?;
+          final insertTextFormat = item['insertTextFormat'] as int?;
 
           results.add(Suggestion(
             label: label,
             insertText: insertText,
-            type: SuggestionType
-                .keyword, // Could map LSP kinds to SuggestionType later
+            type: insertTextFormat == 2
+                ? SuggestionType.snippet
+                : SuggestionType.keyword,
             detail: detail,
           ));
         }
       } catch (e) {
-        print('Completion LSP Error: $e');
+        debugPrint('Completion LSP Error: $e');
       }
     }
 

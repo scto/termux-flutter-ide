@@ -1,15 +1,18 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_code_editor/flutter_code_editor.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class FindReplaceBar extends ConsumerStatefulWidget {
   final CodeController controller;
   final VoidCallback onClose;
+  final bool initialShowReplace;
 
   const FindReplaceBar({
     super.key,
     required this.controller,
     required this.onClose,
+    this.initialShowReplace = false,
   });
 
   @override
@@ -21,15 +24,28 @@ class _FindReplaceBarState extends ConsumerState<FindReplaceBar> {
   final TextEditingController _replaceController = TextEditingController();
   final FocusNode _findFocusNode = FocusNode();
 
-  List<int> _matchOffsets = [];
+  List<Match> _matches = [];
   int _currentMatchIndex = -1;
-  bool _showReplace = false;
+  late bool _showReplace;
   bool _caseSensitive = false;
+  bool _isWholeWord = false;
+  bool _isRegex = false;
 
   @override
   void initState() {
     super.initState();
+    _showReplace = widget.initialShowReplace;
     _findFocusNode.requestFocus();
+  }
+
+  @override
+  void didUpdateWidget(FindReplaceBar oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.initialShowReplace != widget.initialShowReplace) {
+      setState(() {
+        _showReplace = widget.initialShowReplace;
+      });
+    }
   }
 
   @override
@@ -44,44 +60,49 @@ class _FindReplaceBarState extends ConsumerState<FindReplaceBar> {
     final query = _findController.text;
     if (query.isEmpty) {
       setState(() {
-        _matchOffsets = [];
+        _matches = [];
+        _currentMatchIndex = -1;
+      });
+      return;
+    }
+
+    RegExp? regExp;
+    try {
+      final pattern = _isRegex
+          ? (_isWholeWord ? r'\b(' + query + r')\b' : query)
+          : (_isWholeWord
+              ? r'\b' + RegExp.escape(query) + r'\b'
+              : RegExp.escape(query));
+      regExp = RegExp(pattern, caseSensitive: _caseSensitive);
+    } catch (_) {
+      setState(() {
+        _matches = [];
         _currentMatchIndex = -1;
       });
       return;
     }
 
     final text = widget.controller.text;
-    final pattern = _caseSensitive ? query : query.toLowerCase();
-    final searchText = _caseSensitive ? text : text.toLowerCase();
-
-    final List<int> offsets = [];
-    int start = 0;
-    while (true) {
-      final index = searchText.indexOf(pattern, start);
-      if (index == -1) break;
-      offsets.add(index);
-      start = index + 1;
-    }
+    final matches = regExp.allMatches(text).toList();
 
     setState(() {
-      _matchOffsets = offsets;
-      _currentMatchIndex = offsets.isEmpty ? -1 : 0;
+      _matches = matches;
+      _currentMatchIndex = matches.isEmpty ? -1 : 0;
     });
 
-    if (_matchOffsets.isNotEmpty) {
+    if (matches.isNotEmpty) {
       _goToMatch(_currentMatchIndex);
     }
   }
 
   void _goToMatch(int index) {
-    if (index < 0 || index >= _matchOffsets.length) return;
+    if (index < 0 || index >= _matches.length) return;
 
-    final offset = _matchOffsets[index];
-    final query = _findController.text;
+    final match = _matches[index];
 
     widget.controller.selection = TextSelection(
-      baseOffset: offset,
-      extentOffset: offset + query.length,
+      baseOffset: match.start,
+      extentOffset: match.end,
     );
 
     setState(() {
@@ -90,189 +111,270 @@ class _FindReplaceBarState extends ConsumerState<FindReplaceBar> {
   }
 
   void _findNext() {
-    if (_matchOffsets.isEmpty) return;
-    final nextIndex = (_currentMatchIndex + 1) % _matchOffsets.length;
+    if (_matches.isEmpty) return;
+    final nextIndex = (_currentMatchIndex + 1) % _matches.length;
     _goToMatch(nextIndex);
   }
 
   void _findPrevious() {
-    if (_matchOffsets.isEmpty) return;
+    if (_matches.isEmpty) return;
     final prevIndex =
-        (_currentMatchIndex - 1 + _matchOffsets.length) % _matchOffsets.length;
+        (_currentMatchIndex - 1 + _matches.length) % _matches.length;
     _goToMatch(prevIndex);
   }
 
   void _replaceCurrent() {
-    if (_currentMatchIndex < 0 || _currentMatchIndex >= _matchOffsets.length) {
+    if (_currentMatchIndex < 0 || _currentMatchIndex >= _matches.length) {
       return;
     }
 
-    final offset = _matchOffsets[_currentMatchIndex];
-    final query = _findController.text;
+    final match = _matches[_currentMatchIndex];
     final replacement = _replaceController.text;
 
     final text = widget.controller.text;
-    final newText =
-        text.replaceRange(offset, offset + query.length, replacement);
+    final newText = text.replaceRange(match.start, match.end, replacement);
     widget.controller.text = newText;
 
-    // Re-search to update offsets
     _search();
   }
 
   void _replaceAll() {
     final query = _findController.text;
-    final replacement = _replaceController.text;
     if (query.isEmpty) return;
 
+    RegExp? regExp;
+    try {
+      final pattern = _isRegex
+          ? (_isWholeWord ? r'\b(' + query + r')\b' : query)
+          : (_isWholeWord
+              ? r'\b' + RegExp.escape(query) + r'\b'
+              : RegExp.escape(query));
+      regExp = RegExp(pattern, caseSensitive: _caseSensitive);
+    } catch (_) {
+      return;
+    }
+
+    final replacement = _replaceController.text;
     final text = widget.controller.text;
-    final pattern = _caseSensitive
-        ? query
-        : RegExp(RegExp.escape(query), caseSensitive: false);
-    final newText = text.replaceAll(pattern, replacement);
+    final newText = text.replaceAll(regExp, replacement);
     widget.controller.text = newText;
 
-    setState(() {
-      _matchOffsets = [];
-      _currentMatchIndex = -1;
-    });
+    _search();
   }
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      color: const Color(0xFF1E1E2E),
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          // Find Row
-          Row(
-            children: [
-              // Toggle Replace
-              IconButton(
-                icon: Icon(
-                  _showReplace ? Icons.expand_less : Icons.expand_more,
-                  size: 20,
-                ),
-                onPressed: () => setState(() => _showReplace = !_showReplace),
-                tooltip: 'Toggle Replace',
-              ),
-              // Find Input
-              Expanded(
-                child: SizedBox(
-                  height: 36,
-                  child: TextField(
-                    controller: _findController,
-                    focusNode: _findFocusNode,
-                    decoration: InputDecoration(
-                      hintText: '搜尋...',
-                      hintStyle:
-                          const TextStyle(color: Colors.grey, fontSize: 14),
-                      contentPadding:
-                          const EdgeInsets.symmetric(horizontal: 12),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(4),
-                        borderSide: const BorderSide(color: Color(0xFF45475A)),
-                      ),
-                      filled: true,
-                      fillColor: const Color(0xFF313244),
-                    ),
-                    style: const TextStyle(fontSize: 14),
-                    onChanged: (_) => _search(),
-                    onSubmitted: (_) => _findNext(),
+    return Focus(
+      autofocus: false,
+      onKeyEvent: (node, event) {
+        if (event is KeyDownEvent) {
+          if (event.logicalKey == LogicalKeyboardKey.escape) {
+            widget.onClose();
+            return KeyEventResult.handled;
+          }
+          if (event.logicalKey == LogicalKeyboardKey.enter) {
+            if (HardwareKeyboard.instance.isShiftPressed) {
+              _findPrevious();
+            } else {
+              _findNext();
+            }
+            return KeyEventResult.handled;
+          }
+        }
+        return KeyEventResult.ignored;
+      },
+      child: Container(
+        color: const Color(0xFF1E1E2E),
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // Find Row
+            Row(
+              children: [
+                // Toggle Replace
+                IconButton(
+                  icon: Icon(
+                    _showReplace ? Icons.expand_less : Icons.expand_more,
+                    size: 20,
                   ),
+                  onPressed: () => setState(() => _showReplace = !_showReplace),
+                  tooltip: 'Toggle Replace',
                 ),
-              ),
-              const SizedBox(width: 4),
-              // Match Count
-              if (_matchOffsets.isNotEmpty)
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 8),
-                  child: Text(
-                    '${_currentMatchIndex + 1}/${_matchOffsets.length}',
-                    style: const TextStyle(fontSize: 12, color: Colors.grey),
-                  ),
-                ),
-              // Previous
-              IconButton(
-                icon: const Icon(Icons.keyboard_arrow_up, size: 20),
-                onPressed: _findPrevious,
-                tooltip: '上一個',
-              ),
-              // Next
-              IconButton(
-                icon: const Icon(Icons.keyboard_arrow_down, size: 20),
-                onPressed: _findNext,
-                tooltip: '下一個',
-              ),
-              // Case Sensitive Toggle
-              IconButton(
-                icon: Icon(
-                  Icons.text_fields,
-                  size: 20,
-                  color: _caseSensitive ? const Color(0xFFCBA6F7) : Colors.grey,
-                ),
-                onPressed: () {
-                  setState(() => _caseSensitive = !_caseSensitive);
-                  _search();
-                },
-                tooltip: '區分大小寫',
-              ),
-              // Close
-              IconButton(
-                icon: const Icon(Icons.close, size: 20),
-                onPressed: widget.onClose,
-                tooltip: '關閉',
-              ),
-            ],
-          ),
-          // Replace Row
-          if (_showReplace)
-            Padding(
-              padding: const EdgeInsets.only(top: 4),
-              child: Row(
-                children: [
-                  const SizedBox(width: 40), // Align with find input
-                  Expanded(
-                    child: SizedBox(
-                      height: 36,
-                      child: TextField(
-                        controller: _replaceController,
-                        decoration: InputDecoration(
-                          hintText: '取代...',
-                          hintStyle:
-                              const TextStyle(color: Colors.grey, fontSize: 14),
-                          contentPadding:
-                              const EdgeInsets.symmetric(horizontal: 12),
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(4),
-                            borderSide:
-                                const BorderSide(color: Color(0xFF45475A)),
-                          ),
-                          filled: true,
-                          fillColor: const Color(0xFF313244),
+                // Find Input
+                Expanded(
+                  child: SizedBox(
+                    height: 36,
+                    child: TextField(
+                      controller: _findController,
+                      focusNode: _findFocusNode,
+                      decoration: InputDecoration(
+                        hintText: '搜尋...',
+                        hintStyle:
+                            const TextStyle(color: Colors.grey, fontSize: 14),
+                        contentPadding:
+                            const EdgeInsets.symmetric(horizontal: 12),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(4),
+                          borderSide:
+                              const BorderSide(color: Color(0xFF45475A)),
                         ),
-                        style: const TextStyle(fontSize: 14),
+                        filled: true,
+                        fillColor: const Color(0xFF313244),
                       ),
+                      style: const TextStyle(fontSize: 14),
+                      onChanged: (_) => _search(),
+                      onSubmitted: (_) => _findNext(),
                     ),
                   ),
-                  const SizedBox(width: 4),
-                  // Replace Single
-                  TextButton(
-                    onPressed: _replaceCurrent,
-                    child: const Text('取代', style: TextStyle(fontSize: 12)),
+                ),
+                const SizedBox(width: 4),
+                // Match Count
+                if (_matches.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    child: Text(
+                      '${_currentMatchIndex + 1}/${_matches.length}',
+                      style: const TextStyle(fontSize: 12, color: Colors.grey),
+                    ),
                   ),
-                  // Replace All
-                  TextButton(
-                    onPressed: _replaceAll,
-                    child: const Text('全部取代', style: TextStyle(fontSize: 12)),
-                  ),
-                ],
-              ),
+                // Previous
+                IconButton(
+                  icon: const Icon(Icons.keyboard_arrow_up, size: 20),
+                  onPressed: _findPrevious,
+                  tooltip: '上一個',
+                ),
+                // Next
+                IconButton(
+                  icon: const Icon(Icons.keyboard_arrow_down, size: 20),
+                  onPressed: _findNext,
+                  tooltip: '下一個',
+                ),
+                // Case Sensitive Toggle
+                _buildToggleButton(
+                  label: 'Aa',
+                  isSelected: _caseSensitive,
+                  tooltip: '區分大小寫',
+                  onTap: () {
+                    setState(() => _caseSensitive = !_caseSensitive);
+                    _search();
+                  },
+                ),
+                const SizedBox(width: 2),
+                // Whole Word Toggle
+                _buildToggleButton(
+                  label: r'\b',
+                  isSelected: _isWholeWord,
+                  tooltip: '全字匹配',
+                  onTap: () {
+                    setState(() => _isWholeWord = !_isWholeWord);
+                    _search();
+                  },
+                ),
+                const SizedBox(width: 2),
+                // Regex Toggle
+                _buildToggleButton(
+                  label: '.*',
+                  isSelected: _isRegex,
+                  tooltip: '正則表達式',
+                  onTap: () {
+                    setState(() => _isRegex = !_isRegex);
+                    _search();
+                  },
+                ),
+                const SizedBox(width: 4),
+                // Close
+                IconButton(
+                  icon: const Icon(Icons.close, size: 20),
+                  onPressed: widget.onClose,
+                  tooltip: '關閉',
+                ),
+              ],
             ),
-        ],
+            // Replace Row
+            if (_showReplace)
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Row(
+                  children: [
+                    const SizedBox(width: 40), // Align with find input
+                    Expanded(
+                      child: SizedBox(
+                        height: 36,
+                        child: TextField(
+                          controller: _replaceController,
+                          decoration: InputDecoration(
+                            hintText: '取代...',
+                            hintStyle:
+                                const TextStyle(color: Colors.grey, fontSize: 14),
+                            contentPadding:
+                                const EdgeInsets.symmetric(horizontal: 12),
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(4),
+                              borderSide:
+                                  const BorderSide(color: Color(0xFF45475A)),
+                            ),
+                            filled: true,
+                            fillColor: const Color(0xFF313244),
+                          ),
+                          style: const TextStyle(fontSize: 14),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 4),
+                    // Replace Single
+                    TextButton(
+                      onPressed: _replaceCurrent,
+                      child: const Text('取代', style: TextStyle(fontSize: 12)),
+                    ),
+                    // Replace All
+                    TextButton(
+                      onPressed: _replaceAll,
+                      child: const Text('全部取代', style: TextStyle(fontSize: 12)),
+                    ),
+                  ],
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildToggleButton({
+    required String label,
+    required bool isSelected,
+    required String tooltip,
+    required VoidCallback onTap,
+  }) {
+    return Tooltip(
+      message: tooltip,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(4),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+          decoration: BoxDecoration(
+            color: isSelected
+                ? const Color(0xFFCBA6F7).withValues(alpha: 0.3)
+                : Colors.transparent,
+            borderRadius: BorderRadius.circular(4),
+            border: Border.all(
+              color: isSelected ? const Color(0xFFCBA6F7) : Colors.transparent,
+              width: 1,
+            ),
+          ),
+          child: Text(
+            label,
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.bold,
+              color: isSelected ? const Color(0xFFCBA6F7) : Colors.grey,
+            ),
+          ),
+        ),
       ),
     );
   }
 }
+

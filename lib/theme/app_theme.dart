@@ -1,18 +1,45 @@
 import 'package:flutter/material.dart';
 
+/// App theme modes
+enum AppThemeMode {
+  catppuccinMocha('Catppuccin Mocha', 'catppuccin_mocha'),
+  lightLatte('Light (Catppuccin Latte)', 'light_latte'),
+  highContrast('High Contrast Dark', 'high_contrast');
+
+  const AppThemeMode(this.displayName, this.id);
+  final String displayName;
+  final String id;
+}
+
 class AppTheme {
-  static ThemeData get darkTheme {
+  static ThemeData getThemeData(AppThemeMode mode) {
+    switch (mode) {
+      case AppThemeMode.catppuccinMocha:
+        return _buildMochaTheme();
+      case AppThemeMode.lightLatte:
+        return _buildLatteTheme();
+      case AppThemeMode.highContrast:
+        return _buildHighContrastTheme();
+    }
+  }
+
+  static ThemeData get darkTheme => getThemeData(AppThemeMode.catppuccinMocha);
+
+  static ThemeData _buildMochaTheme() {
     return ThemeData(
       useMaterial3: true,
       brightness: Brightness.dark,
       colorScheme: ColorScheme.fromSeed(
-        seedColor: const Color(0xFF00D4AA),
+        seedColor: const Color(0xFFCBA6F7),
         brightness: Brightness.dark,
+        surface: const Color(0xFF181825),
+        surfaceContainer: const Color(0xFF313244),
       ),
       scaffoldBackgroundColor: const Color(0xFF1E1E2E),
       appBarTheme: const AppBarTheme(
         backgroundColor: Color(0xFF181825),
         elevation: 0,
+        iconTheme: IconThemeData(color: Colors.white),
         titleTextStyle: TextStyle(
           color: Colors.white,
           fontSize: 16,
@@ -25,6 +52,75 @@ class AppTheme {
       ),
       dividerTheme: const DividerThemeData(
         color: Color(0xFF313244),
+        thickness: 1,
+      ),
+      fontFamily: 'JetBrains Mono',
+    );
+  }
+
+  static ThemeData _buildLatteTheme() {
+    return ThemeData(
+      useMaterial3: true,
+      brightness: Brightness.light,
+      colorScheme: ColorScheme.fromSeed(
+        seedColor: const Color(0xFF8839EF),
+        brightness: Brightness.light,
+        surface: const Color(0xFFE6E9EF),
+        surfaceContainer: const Color(0xFFCCD0DA),
+      ),
+      scaffoldBackgroundColor: const Color(0xFFEFF1F5),
+      appBarTheme: const AppBarTheme(
+        backgroundColor: Color(0xFFE6E9EF),
+        elevation: 0,
+        iconTheme: IconThemeData(color: Color(0xFF4C4F69)),
+        titleTextStyle: TextStyle(
+          color: Color(0xFF4C4F69),
+          fontSize: 16,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+      cardTheme: CardThemeData(
+        color: const Color(0xFFE6E9EF),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+      ),
+      dividerTheme: const DividerThemeData(
+        color: Color(0xFFCCD0DA),
+        thickness: 1,
+      ),
+      fontFamily: 'JetBrains Mono',
+    );
+  }
+
+  static ThemeData _buildHighContrastTheme() {
+    return ThemeData(
+      useMaterial3: true,
+      brightness: Brightness.dark,
+      colorScheme: ColorScheme.fromSeed(
+        seedColor: const Color(0xFF00FFFF),
+        brightness: Brightness.dark,
+        surface: const Color(0xFF121212),
+        surfaceContainer: const Color(0xFF1E1E1E),
+      ),
+      scaffoldBackgroundColor: Colors.black,
+      appBarTheme: const AppBarTheme(
+        backgroundColor: Color(0xFF121212),
+        elevation: 0,
+        iconTheme: IconThemeData(color: Colors.white),
+        titleTextStyle: TextStyle(
+          color: Colors.white,
+          fontSize: 16,
+          fontWeight: FontWeight.bold,
+        ),
+      ),
+      cardTheme: CardThemeData(
+        color: const Color(0xFF121212),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(8),
+          side: const BorderSide(color: Colors.white24),
+        ),
+      ),
+      dividerTheme: const DividerThemeData(
+        color: Colors.white,
         thickness: 1,
       ),
       fontFamily: 'JetBrains Mono',
@@ -65,3 +161,4 @@ class AppTheme {
   static const Color syntaxVariable = Color(0xFFF5E0DC);
   static const Color syntaxType = Color(0xFFF9E2AF);
 }
+

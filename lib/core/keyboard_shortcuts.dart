@@ -58,6 +58,26 @@ class FormatDocumentIntent extends Intent {
   const FormatDocumentIntent();
 }
 
+class BuildApkIntent extends Intent {
+  const BuildApkIntent();
+}
+
+class ProjectSearchIntent extends Intent {
+  const ProjectSearchIntent();
+}
+
+class ReplaceIntent extends Intent {
+  const ReplaceIntent();
+}
+
+class UndoIntent extends Intent {
+  const UndoIntent();
+}
+
+class RedoIntent extends Intent {
+  const RedoIntent();
+}
+
 /// Action callbacks that will be set by the EditorPage
 class KeyboardShortcutCallbacks {
   final VoidCallback? onSave;
@@ -72,8 +92,13 @@ class KeyboardShortcutCallbacks {
   final VoidCallback? onRun;
   final VoidCallback? onToggleBreakpoint;
   final VoidCallback? onFind;
+  final VoidCallback? onProjectSearch;
   final VoidCallback? onEscape;
   final VoidCallback? onFormatDocument;
+  final VoidCallback? onBuild;
+  final VoidCallback? onReplace;
+  final VoidCallback? onUndo;
+  final VoidCallback? onRedo;
 
   const KeyboardShortcutCallbacks({
     this.onSave,
@@ -87,8 +112,13 @@ class KeyboardShortcutCallbacks {
     this.onRun,
     this.onToggleBreakpoint,
     this.onFind,
+    this.onProjectSearch,
     this.onEscape,
     this.onFormatDocument,
+    this.onBuild,
+    this.onReplace,
+    this.onUndo,
+    this.onRedo,
   });
 }
 
@@ -141,8 +171,14 @@ Map<ShortcutActivator, Intent> buildShortcuts() {
     const SingleActivator(LogicalKeyboardKey.f12, shift: true):
         const FindReferencesIntent(),
 
-    // Run: F5
+    // Run: Ctrl+R & F5
+    const SingleActivator(LogicalKeyboardKey.keyR, control: true):
+        const RunIntent(),
     const SingleActivator(LogicalKeyboardKey.f5): const RunIntent(),
+
+    // Build: Ctrl+Shift+B
+    const SingleActivator(LogicalKeyboardKey.keyB, control: true, shift: true):
+        const BuildApkIntent(),
 
     // Toggle Breakpoint: F9
     const SingleActivator(LogicalKeyboardKey.f9):
@@ -151,6 +187,24 @@ Map<ShortcutActivator, Intent> buildShortcuts() {
     // Find: Ctrl+F
     const SingleActivator(LogicalKeyboardKey.keyF, control: true):
         const FindIntent(),
+
+    // Project Search: Ctrl+Shift+F
+    const SingleActivator(LogicalKeyboardKey.keyF, control: true, shift: true):
+        const ProjectSearchIntent(),
+
+    // Replace: Ctrl+H
+    const SingleActivator(LogicalKeyboardKey.keyH, control: true):
+        const ReplaceIntent(),
+
+    // Undo: Ctrl+Z
+    const SingleActivator(LogicalKeyboardKey.keyZ, control: true):
+        const UndoIntent(),
+
+    // Redo: Ctrl+Y & Ctrl+Shift+Z
+    const SingleActivator(LogicalKeyboardKey.keyY, control: true):
+        const RedoIntent(),
+    const SingleActivator(LogicalKeyboardKey.keyZ, control: true, shift: true):
+        const RedoIntent(),
 
     // Escape: Cancel/Close
     const SingleActivator(LogicalKeyboardKey.escape): const EscapeIntent(),
@@ -223,6 +277,12 @@ Map<Type, Action<Intent>> buildActions(WidgetRef ref) {
         return null;
       },
     ),
+    BuildApkIntent: CallbackAction<BuildApkIntent>(
+      onInvoke: (_) {
+        callbacks.onBuild?.call();
+        return null;
+      },
+    ),
     ToggleBreakpointIntent: CallbackAction<ToggleBreakpointIntent>(
       onInvoke: (_) {
         callbacks.onToggleBreakpoint?.call();
@@ -232,6 +292,30 @@ Map<Type, Action<Intent>> buildActions(WidgetRef ref) {
     FindIntent: CallbackAction<FindIntent>(
       onInvoke: (_) {
         callbacks.onFind?.call();
+        return null;
+      },
+    ),
+    ProjectSearchIntent: CallbackAction<ProjectSearchIntent>(
+      onInvoke: (_) {
+        callbacks.onProjectSearch?.call();
+        return null;
+      },
+    ),
+    ReplaceIntent: CallbackAction<ReplaceIntent>(
+      onInvoke: (_) {
+        callbacks.onReplace?.call();
+        return null;
+      },
+    ),
+    UndoIntent: CallbackAction<UndoIntent>(
+      onInvoke: (_) {
+        callbacks.onUndo?.call();
+        return null;
+      },
+    ),
+    RedoIntent: CallbackAction<RedoIntent>(
+      onInvoke: (_) {
+        callbacks.onRedo?.call();
         return null;
       },
     ),

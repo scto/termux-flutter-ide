@@ -1,7 +1,9 @@
+import 'package:flutter/foundation.dart';
 import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:xterm/xterm.dart';
 import '../termux/termux_bridge.dart';
+import 'native_terminal_service.dart';
 
 enum SessionState { connecting, connected, disconnected, failed }
 
@@ -14,6 +16,10 @@ class TerminalSession {
   SessionState state = SessionState.disconnected;
   String? lastError;
 
+  String? nativeSessionId;
+  NativeTerminalService? nativeService;
+  final List<StreamSubscription> _subscriptions = [];
+
   String _receivedBuffer = '';
   final List<String> _logHistory = [];
   String? _filter;
@@ -24,14 +30,19 @@ class TerminalSession {
   final _dataController = StreamController<String>.broadcast();
   Stream<String> get dataStream => _dataController.stream;
 
-  // Reference to TermuxBridge for command execution
+  // Reference to TermuxBridge for command execution fallback
   TermuxBridge? bridge;
 
-  // Input buffer for command line
+  // Input buffer for command line (legacy bridge fallback)
   String _inputBuffer = '';
   bool _isProcessingInput = false;
 
   Future<void> write(String data) async {
+    if (nativeSessionId != null && nativeService != null) {
+      await nativeService!.writeToSession(nativeSessionId!, data);
+      return;
+    }
+
     if (state != SessionState.connected || bridge == null) {
       _pendingCommands.add(data);
       terminal.write('\x1B[1;30m[IDE] Command queued: $data\x1B[0m\r\n');
@@ -39,7 +50,6 @@ class TerminalSession {
     }
 
     if (_isProcessingInput) {
-      // Very basic queueing - in real app we'd use a more robust queue
       await Future.delayed(const Duration(milliseconds: 50));
       return write(data);
     }
@@ -47,13 +57,11 @@ class TerminalSession {
     _isProcessingInput = true;
 
     try {
-      // Process each character
       for (int i = 0; i < data.length; i++) {
         final char = data[i];
         final codeUnit = char.codeUnitAt(0);
 
         if (char == '\r' || char == '\n') {
-          // Deduplicate \r\n or \n\r within the same batch
           if (i + 1 < data.length &&
               (data[i + 1] == '\r' || data[i + 1] == '\n') &&
               data[i] != data[i + 1]) {
@@ -68,25 +76,20 @@ class TerminalSession {
             await _executeCommand(cmd);
             _showPrompt();
           } else {
-            // Just showed a new line for empty enter, show prompt again
             _showPrompt();
           }
         } else if (codeUnit == 127 || codeUnit == 8) {
-          // Backspace (127 = DEL, 8 = BS)
           if (_inputBuffer.isNotEmpty) {
             _inputBuffer = _inputBuffer.substring(0, _inputBuffer.length - 1);
-            terminal.write('\b \b'); // Move back, clear, move back
+            terminal.write('\b \b');
           }
         } else if (codeUnit == 9) {
-          // Tab - add spaces (basic tab support)
           _inputBuffer += '    ';
           terminal.write('    ');
         } else if (codeUnit >= 32) {
-          // Printable character (including space which is 32)
           _inputBuffer += char;
           terminal.write(char);
         }
-        // Ignore other control characters
       }
     } finally {
       _isProcessingInput = false;
@@ -100,30 +103,11 @@ class TerminalSession {
   Future<void> _executeCommand(String command) async {
     if (bridge == null) return;
 
-    // Echo local command immediately? No, we already typed it.
-    // terminal.write(command + '\r\n');
-
-    // Run via bridge
     try {
-      // If we have an initial directory, we might want to prepend "cd <dir> &&"
-      // BUT for a persistent session simulation, we should track CWD.
-      // For now, let's just attempt global execution.
-      // If we are implementing a 'shell', we need to track state.
-      // Since TermuxBridge is stateless individually, each command runs in fresh shell.
-      // To simulate session, we might need a complex wrapper.
-      // simple approach: just run it. directory won't persist between commands unless we chain them.
-      // This is a known limitation of 'run command' intent vs SSH.
-      // But we can improve by maintaining a CWD variable in Dart and prepending it.
-
-      // Attempt to leverage CWD if we have one
-      String finalCmd = command;
-      // Note: Updating CWD based on 'cd' command is tricky without shell feedback.
-      // Let's keep it simple: execute.
-
       var workingDir = initialDirectory;
 
       await for (final output in bridge!
-          .executeCommandStream(finalCmd, workingDirectory: workingDir)) {
+          .executeCommandStream(command, workingDirectory: workingDir)) {
         onDataReceived(output);
       }
     } catch (e) {
@@ -134,7 +118,7 @@ class TerminalSession {
   void _flushPending() {
     if (_pendingCommands.isNotEmpty) {
       for (final cmd in _pendingCommands) {
-        _executeCommand(cmd.trim());
+        write(cmd);
       }
       _pendingCommands.clear();
     }
@@ -150,14 +134,11 @@ class TerminalSession {
     terminal.buffer.clear();
     terminal.setCursor(0, 0);
 
-    // Replay logs with filter
-    // We treat log history as lines for filtering purposes
     for (final line in _logHistory) {
       if (_matchesFilter(line)) {
         terminal.write('$line\r\n');
       }
     }
-    // Re-add partial line if it matches
     if (_partialLine.isNotEmpty && _matchesFilter(_partialLine)) {
       terminal.write(_partialLine);
     }
@@ -177,37 +158,22 @@ class TerminalSession {
 
   /// Custom write that handles logging and filtering
   void onDataReceived(String data) {
-    // Debug print to ensure data is flowing
-    // print('TerminalSession ${id} received: ${data.length} bytes');
-
-    // Always append to log history for filtering/search
-    // We append raw data to a buffer and split by lines
     _receivedBuffer += data;
     if (_receivedBuffer.contains('\n')) {
       final lines = _receivedBuffer.split('\n');
-      // Keep the last part in buffer (it might be incomplete)
       _receivedBuffer = lines.last;
-      // Add all complete lines to history
       for (var i = 0; i < lines.length - 1; i++) {
         _logHistory.add(lines[i]);
       }
     }
 
-    // If no filter, write directly to terminal (FAST PATH)
     if (_filter == null || _filter!.isEmpty) {
-      // Safely ensure \r\n for xterm.dart
       final normalized = data.replaceAll('\r\n', '\n').replaceAll('\n', '\r\n');
       terminal.write(normalized);
-      return;
+    } else {
+      _refreshTerminal();
     }
 
-    // If filter is active, we need to re-process the display
-    // This is expensive, but necessary for filtering.
-    // For now, if we are filtering, we only update based on lines.
-    // Real-time filtering of partial lines is complex.
-    _refreshTerminal();
-
-    // Notify listeners
     _dataController.add(data);
   }
 
@@ -218,6 +184,16 @@ class TerminalSession {
   final TerminalController controller;
 
   void dispose() {
+    for (final sub in _subscriptions) {
+      sub.cancel();
+    }
+    _subscriptions.clear();
+
+    if (nativeSessionId != null && nativeService != null) {
+      nativeService!.closeSession(nativeSessionId!);
+      nativeSessionId = null;
+    }
+
     bridge = null;
     isConnected = false;
     state = SessionState.disconnected;
@@ -233,7 +209,10 @@ class TerminalSessionsState {
 
   TerminalSession? get activeSession {
     if (activeSessionId == null) return null;
-    return sessions.firstWhere((s) => s.id == activeSessionId);
+    return sessions.firstWhere(
+      (s) => s.id == activeSessionId,
+      orElse: () => sessions.first,
+    );
   }
 
   TerminalSessionsState copyWith({
@@ -250,7 +229,6 @@ class TerminalSessionsState {
 class TerminalSessionNotifier extends Notifier<TerminalSessionsState> {
   @override
   TerminalSessionsState build() {
-    // Start with one session
     return TerminalSessionsState();
   }
 
@@ -261,7 +239,11 @@ class TerminalSessionNotifier extends Notifier<TerminalSessionsState> {
     );
   }
 
-  Future<String> createSession({String? name, String? initialDirectory}) async {
+  Future<String> createSession({
+    String? name,
+    String? initialDirectory,
+    NativeTerminalService? nativeServiceOverride,
+  }) async {
     final id = DateTime.now().millisecondsSinceEpoch.toString();
     final session = TerminalSession(
       id: id,
@@ -271,7 +253,7 @@ class TerminalSessionNotifier extends Notifier<TerminalSessionsState> {
 
     addSession(session);
 
-    await connectSession(session);
+    await connectSession(session, nativeServiceOverride: nativeServiceOverride);
     return id;
   }
 
@@ -279,8 +261,22 @@ class TerminalSessionNotifier extends Notifier<TerminalSessionsState> {
     state = state.copyWith(activeSessionId: id);
   }
 
-  void closeSession(String id) {
-    final session = state.sessions.firstWhere((s) => s.id == id);
+  Future<void> closeSession(String id) async {
+    final sessionIndex = state.sessions.indexWhere((s) => s.id == id);
+    if (sessionIndex == -1) return;
+    final session = state.sessions[sessionIndex];
+
+    if (session.nativeSessionId != null && session.nativeService != null) {
+      final nativeId = session.nativeSessionId!;
+      final nativeService = session.nativeService!;
+      session.nativeSessionId = null;
+      try {
+        await nativeService.closeSession(nativeId);
+      } catch (e) {
+        debugPrint('Error closing native session: $e');
+      }
+    }
+
     session.dispose();
 
     final newSessions = state.sessions.where((s) => s.id != id).toList();
@@ -293,47 +289,107 @@ class TerminalSessionNotifier extends Notifier<TerminalSessionsState> {
     state = state.copyWith(sessions: newSessions, activeSessionId: newActiveId);
   }
 
-  Future<void> connectSession(TerminalSession session) async {
+  Future<void> connectSession(
+    TerminalSession session, {
+    NativeTerminalService? nativeServiceOverride,
+  }) async {
     session.state = SessionState.connecting;
-    state = state.copyWith(); // Trigger rebuild
+    state = state.copyWith();
 
-    // Small delay to ensure UI is ready to show the terminal
-    await Future.delayed(const Duration(milliseconds: 100));
-    session.onDataReceived(
-        '\x1B[1;36mConnecting to Termux via Bridge...\x1B[0m\r\n');
+    final NativeTerminalService nativeService =
+        nativeServiceOverride ?? ref.read(nativeTerminalServiceProvider);
 
     try {
-      // Create TermuxBridge instance
-      final bridge = TermuxBridge();
-      session.bridge = bridge;
+      final sessionId = await nativeService.createSession(
+        cwd: session.initialDirectory,
+      );
+      session.nativeSessionId = sessionId;
+      session.nativeService = nativeService;
+      await nativeService.initializeSession(sessionId, columns: 80, rows: 24);
 
-      session.onDataReceived(
-          '\x1B[32m✔ Connected to Termux (via RUN_COMMAND)\x1B[0m\r\n');
+      final outputSub = nativeService.onOutput.listen((event) {
+        if (event.sessionId == sessionId) {
+          session.onDataReceived(event.output);
+        }
+      });
+      session._subscriptions.add(outputSub);
 
-      // Show initial directory
-      final homeDir =
-          session.initialDirectory ?? '/data/data/com.termux/files/home';
-      session
-          .onDataReceived('\x1B[1;34mWorking directory: $homeDir\x1B[0m\r\n');
-      session.onDataReceived('\r\n\x1B[1;33m\$ \x1B[0m');
+      final finishSub = nativeService.onSessionFinished.listen((event) {
+        if (event.sessionId == sessionId) {
+          session.isConnected = false;
+          session.state = SessionState.disconnected;
+          state = state.copyWith();
+        }
+      });
+      session._subscriptions.add(finishSub);
 
-      // Wire up terminal input - execute commands when user presses Enter
       session.terminal.onOutput = (data) {
         session.write(data);
       };
 
-      // Flush any pending commands
       session._flushPending();
 
       session.isConnected = true;
       session.state = SessionState.connected;
       state = state.copyWith();
     } catch (e) {
-      session.terminal.write('\x1B[31mBridge Error: $e\x1B[0m\r\n');
-      session.state = SessionState.failed;
-      session.lastError = e.toString();
-      state = state.copyWith();
+      // Fallback to TermuxBridge if native PTY fails
+      try {
+        final bridge = TermuxBridge();
+        session.bridge = bridge;
+        session.onDataReceived(
+            '\x1B[32m✔ Connected to Termux (via Bridge fallback)\x1B[0m\r\n');
+
+        session.terminal.onOutput = (data) {
+          session.write(data);
+        };
+
+        session._flushPending();
+
+        session.isConnected = true;
+        session.state = SessionState.connected;
+        state = state.copyWith();
+      } catch (bridgeErr) {
+        session.terminal.write('\x1B[31mTerminal Connection Error: $e\x1B[0m\r\n');
+        session.state = SessionState.failed;
+        session.lastError = e.toString();
+        state = state.copyWith();
+      }
     }
+  }
+
+  Future<void> reconnectSession(
+    TerminalSession session, {
+    NativeTerminalService? nativeServiceOverride,
+  }) async {
+    if (session.nativeSessionId != null && session.nativeService != null) {
+      try {
+        await session.nativeService!.closeSession(session.nativeSessionId!);
+      } catch (_) {}
+      session.nativeSessionId = null;
+    }
+    for (final sub in session._subscriptions) {
+      sub.cancel();
+    }
+    session._subscriptions.clear();
+    session.isConnected = false;
+    session.state = SessionState.disconnected;
+    session.lastError = null;
+    state = state.copyWith();
+
+    await connectSession(session, nativeServiceOverride: nativeServiceOverride);
+  }
+
+  Future<void> closeAllSessions() async {
+    for (final session in state.sessions) {
+      if (session.nativeSessionId != null && session.nativeService != null) {
+        try {
+          await session.nativeService!.closeSession(session.nativeSessionId!);
+        } catch (_) {}
+      }
+      session.dispose();
+    }
+    state = TerminalSessionsState();
   }
 }
 

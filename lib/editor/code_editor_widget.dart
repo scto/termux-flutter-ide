@@ -45,6 +45,7 @@ class _CodeEditorWidgetState extends ConsumerState<CodeEditorWidget> {
   Timer? _autoSaveTimer;
   final FocusNode _focusNode = FocusNode();
   bool _showFindReplace = false;
+  bool _showReplaceInFindBar = false;
   final ScrollController _verticalScrollController = ScrollController();
 
   @override
@@ -133,7 +134,7 @@ class _CodeEditorWidgetState extends ConsumerState<CodeEditorWidget> {
         if (next.filePath == currentFile) {
           // We might need to wait for controller to be ready if file just switched
           if (_controller != null) {
-            _jumpToLine(next.lineNumber);
+            _jumpToLine(next.lineNumber, next.column);
           }
         }
       } else if (next is FormatRequest) {
@@ -144,7 +145,10 @@ class _CodeEditorWidgetState extends ConsumerState<CodeEditorWidget> {
         }
       } else if (next is FindReplaceRequest) {
         if (_controller != null) {
-          setState(() => _showFindReplace = true);
+          setState(() {
+            _showFindReplace = true;
+            _showReplaceInFindBar = next.showReplace;
+          });
         }
       }
     });
@@ -230,6 +234,7 @@ class _CodeEditorWidgetState extends ConsumerState<CodeEditorWidget> {
         if (_showFindReplace && _controller != null)
           FindReplaceBar(
             controller: _controller!,
+            initialShowReplace: _showReplaceInFindBar,
             onClose: () => setState(() => _showFindReplace = false),
           ),
         // Breadcrumb Bar
@@ -488,7 +493,7 @@ class _CodeEditorWidgetState extends ConsumerState<CodeEditorWidget> {
     }
   }
 
-  void _jumpToLine(int lineNumber) {
+  void _jumpToLine(int lineNumber, [int? column]) {
     if (_controller == null) return;
 
     // Line is 1-based, convert to 0-based index
@@ -498,28 +503,48 @@ class _CodeEditorWidgetState extends ConsumerState<CodeEditorWidget> {
 
     if (lineIndex < 0 || lineIndex >= lines.length) return;
 
-    // Calculate offset
-    int offset = 0;
+    // Calculate line start offset
+    int lineStartOffset = 0;
     for (int i = 0; i < lineIndex; i++) {
-      offset += lines[i].length + 1; // +1 for newline
+      lineStartOffset += lines[i].length + 1; // +1 for newline
     }
 
-    _controller!.selection = TextSelection.collapsed(offset: offset);
+    final currentLineLength = lines[lineIndex].length;
+    int targetOffset = lineStartOffset;
+
+    if (column != null && column > 0) {
+      final colOffset = column - 1; // 1-based to 0-based offset
+      if (colOffset > currentLineLength) {
+        targetOffset = lineStartOffset + currentLineLength;
+      } else {
+        targetOffset = lineStartOffset + colOffset;
+      }
+    }
+
+    _controller!.selection = TextSelection.collapsed(offset: targetOffset);
     _focusNode.requestFocus();
 
-    // Scroll to make sure it's visible is tricky with SingleChildScrollView + CodeField
-    // CodeField might not expose ScrollController easily or might handle it via selection,
-    // but standard TextField doesn't auto-scroll to center selection always.
-    // However, focusing and setting selection usually brings it into view.
-    // For better scrolling, we might need Scrollable.ensureVisible or similar if we had keys.
-    // But let's rely on selection behavior for now.
-    // However, for the gutter to update correctly, we should force a rebuild if needed.
+    if (_verticalScrollController.hasClients) {
+      final fontSize = ref.read(fontSizeProvider);
+      final lineHeight = fontSize * 1.5;
+      final targetY = (lineIndex * lineHeight).clamp(
+        0.0,
+        _verticalScrollController.position.maxScrollExtent,
+      );
+      _verticalScrollController.animateTo(
+        targetY,
+        duration: const Duration(milliseconds: 200),
+        curve: Curves.easeOut,
+      );
+    }
+
     setState(() {});
   }
 
   Future<void> _formatDocument() async {
-    if (_currentFilePath == null || !_currentFilePath!.endsWith('.dart'))
+    if (_currentFilePath == null || !_currentFilePath!.endsWith('.dart')) {
       return;
+    }
 
     final lsp = ref.read(lspServiceProvider);
     final formatted = await lsp.formatDocument(_currentFilePath!);
@@ -542,6 +567,88 @@ class _DiagnosticGutterLayer extends ConsumerWidget {
     required this.scrollController,
   });
 
+  void _showDiagnosticDetails(
+      BuildContext context, List<LspDiagnostic> diagnostics, int line) {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: const Color(0xFF1E1E2E),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(12)),
+      ),
+      builder: (context) {
+        return Container(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  const Icon(Icons.bug_report, color: Colors.amber, size: 20),
+                  const SizedBox(width: 8),
+                  Text(
+                    'Diagnostics on Line $line',
+                    style: const TextStyle(
+                      color: Color(0xFFCDD6F4),
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ],
+              ),
+              const Divider(color: Color(0xFF313244), height: 20),
+              Flexible(
+                child: ListView.separated(
+                  shrinkWrap: true,
+                  itemCount: diagnostics.length,
+                  separatorBuilder: (context, index) =>
+                      const Divider(color: Color(0xFF313244)),
+                  itemBuilder: (context, index) {
+                    final d = diagnostics[index];
+                    Color color;
+                    IconData icon;
+                    switch (d.severity) {
+                      case DiagnosticSeverity.error:
+                        color = Colors.redAccent;
+                        icon = Icons.error_outline;
+                        break;
+                      case DiagnosticSeverity.warning:
+                        color = Colors.amber;
+                        icon = Icons.warning_amber_outlined;
+                        break;
+                      case DiagnosticSeverity.information:
+                        color = Colors.blue;
+                        icon = Icons.info_outline;
+                        break;
+                      case DiagnosticSeverity.hint:
+                        color = Colors.grey;
+                        icon = Icons.lightbulb_outline;
+                        break;
+                    }
+
+                    return ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      leading: Icon(icon, color: color),
+                      title: Text(
+                        d.message,
+                        style: const TextStyle(color: Color(0xFFCDD6F4)),
+                      ),
+                      subtitle: Text(
+                        '${d.severity.name.toUpperCase()}${d.code != null ? ' [${d.code}]' : ''} (Line ${d.range.startLine + 1}, Col ${d.range.startColumn + 1})',
+                        style: TextStyle(
+                            color: color.withValues(alpha: 0.8), fontSize: 12),
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final diagnosticsState = ref.watch(diagnosticsProvider);
@@ -555,7 +662,27 @@ class _DiagnosticGutterLayer extends ConsumerWidget {
     return AnimatedBuilder(
       animation: scrollController,
       builder: (context, _) {
-        return IgnorePointer(
+        return GestureDetector(
+          behavior: HitTestBehavior.translucent,
+          onTapUp: (details) {
+            if (details.localPosition.dx <= gutterWidth) {
+              final effectiveTapY = details.localPosition.dy +
+                  (scrollController.hasClients ? scrollController.offset : 0);
+              final line = (effectiveTapY / lineHeight).floor() + 1;
+
+              final lineDiagnostics = diagnostics
+                  .where((d) => d.range.startLine + 1 == line)
+                  .toList();
+
+              if (lineDiagnostics.isNotEmpty) {
+                _showDiagnosticDetails(context, lineDiagnostics, line);
+              } else {
+                ref
+                    .read(breakpointsProvider.notifier)
+                    .toggleBreakpoint(filePath, line);
+              }
+            }
+          },
           child: SizedBox.expand(
             child: CustomPaint(
               painter: _DiagnosticGutterPainter(

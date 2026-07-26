@@ -52,9 +52,7 @@ class _GitCommitRow extends StatelessWidget {
     final dateStr = DateFormat('yyyy-MM-dd HH:mm').format(date);
 
     return InkWell(
-      onTap: () {
-        // TODO: Show commit details
-      },
+      onTap: () => _showContextMenu(context, commit),
       onLongPress: () => _showContextMenu(context, commit),
       onSecondaryTap: () => _showContextMenu(context, commit),
       child: Container(
@@ -149,6 +147,7 @@ class _GitCommitRow extends StatelessWidget {
       Offset.zero & overlay.size,
     );
 
+    final messenger = ScaffoldMessenger.of(context);
     showMenu(
       context: context,
       position: position,
@@ -187,7 +186,7 @@ class _GitCommitRow extends StatelessWidget {
     ).then((value) {
       if (value == 'copy_hash') {
         Clipboard.setData(ClipboardData(text: commit.hash));
-        ScaffoldMessenger.of(context).showSnackBar(
+        messenger.showSnackBar(
           SnackBar(content: Text('Copied hash: ${commit.shortHash}')),
         );
       }
@@ -199,8 +198,8 @@ class _GitCommitRow extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
       decoration: BoxDecoration(
-        color: Colors.yellow.withOpacity(0.2),
-        border: Border.all(color: Colors.yellow.withOpacity(0.5)),
+        color: Colors.yellow.withValues(alpha: 0.2),
+        border: Border.all(color: Colors.yellow.withValues(alpha: 0.5)),
         borderRadius: BorderRadius.circular(4),
       ),
       child: Text(

@@ -49,7 +49,7 @@ class SSHErrorDialog extends ConsumerWidget {
           decoration: BoxDecoration(
             color: const Color(0xFF313244),
             borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: const Color(0xFFA6E3A1).withOpacity(0.5)),
+            border: Border.all(color: const Color(0xFFA6E3A1).withValues(alpha: 0.5)),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -281,7 +281,7 @@ class SSHErrorDialog extends ConsumerWidget {
         // Settings Button (Optional)
         OutlinedButton.icon(
           onPressed: () {
-            // TODO: Navigate to settings to change port/user if needed
+            ref.read(termuxBridgeProvider).openTermux();
           },
           icon: const Icon(Icons.settings),
           label: const Text('權限設定'),
@@ -369,7 +369,7 @@ class SSHErrorDialog extends ConsumerWidget {
       decoration: BoxDecoration(
         color: const Color(0xFF313244),
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: const Color(0xFF89B4FA).withOpacity(0.5)),
+        border: Border.all(color: const Color(0xFF89B4FA).withValues(alpha: 0.5)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

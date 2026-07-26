@@ -53,10 +53,10 @@ class FlutterRunnerWidget extends ConsumerWidget {
 
     // Listen for actions from Service
     ref.listen(runnerActionProvider, (previous, next) {
-      print('FlutterRunnerWidget: Action received: ${next?.type}');
+      debugPrint('FlutterRunnerWidget: Action received: ${next?.type}');
       if (next != null) {
         if (next.type == RunnerActionType.missingX11) {
-          print('FlutterRunnerWidget: Showing Dialog...');
+          debugPrint('FlutterRunnerWidget: Showing Dialog...');
           showDialog(
             context: context,
             builder: (context) => const X11MissingDialog(),
@@ -103,7 +103,7 @@ class FlutterRunnerWidget extends ConsumerWidget {
           Container(
             width: double.infinity,
             padding: const EdgeInsets.all(8),
-            color: Colors.red.withOpacity(0.2),
+            color: Colors.red.withValues(alpha: 0.2),
             child: Row(
               children: [
                 const Icon(Icons.error_outline, color: Colors.red, size: 16),
@@ -202,9 +202,8 @@ class FlutterRunnerWidget extends ConsumerWidget {
                             .createDirectory('$projectPath/.termux-ide');
                         await fileOps.writeFile(
                             configPath, defaultLaunchJsonTemplate);
-                        // Force refresh providers (result intentionally ignored)
-                        // ignore: unused_result
-                        ref.refresh(launchConfigurationsProvider);
+                        // Force refresh providers
+                        ref.invalidate(launchConfigurationsProvider);
                       }
 
                       ref.read(openFilesProvider.notifier).add(configPath);
@@ -283,7 +282,7 @@ class FlutterRunnerWidget extends ConsumerWidget {
 
               // Run / Stop Controls
               if (runnerState != RunnerState.running &&
-                  runnerState != RunnerState.connecting)
+                  runnerState != RunnerState.connecting) ...[
                 IconButton(
                   icon: const Icon(Icons.play_arrow, color: Colors.green),
                   onPressed: selectedConfig != null
@@ -295,7 +294,16 @@ class FlutterRunnerWidget extends ConsumerWidget {
                       : null,
                   tooltip: 'Run',
                   key: const Key('run_app_button'),
-                )
+                ),
+                IconButton(
+                  icon: const Icon(Icons.android, color: Colors.greenAccent),
+                  onPressed: () {
+                    ref.read(flutterRunnerServiceProvider).buildApk();
+                  },
+                  tooltip: 'Build APK',
+                  key: const Key('build_apk_button'),
+                ),
+              ]
               else if (runnerState == RunnerState.connecting)
                 const SizedBox(
                   width: 32,
@@ -431,7 +439,7 @@ class FlutterRunnerWidget extends ConsumerWidget {
                               key: const Key('run_app_center_button'),
                               size: 48,
                               color: selectedConfig != null
-                                  ? Colors.green.withOpacity(0.8)
+                                  ? Colors.green.withValues(alpha: 0.8)
                                   : Colors.white24),
                           const SizedBox(height: 16),
                           Text(

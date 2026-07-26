@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'dart:async';
 import 'package:dartssh2/dartssh2.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -68,7 +69,7 @@ echo "TERMUX_IDE_PUBKEY_END"
       ).firstMatch(output);
 
       if (privateKeyMatch == null || publicKeyMatch == null) {
-        print('SSHKeyManager: Failed to parse keys from output');
+        debugPrint('SSHKeyManager: Failed to parse keys from output');
         return false;
       }
 
@@ -78,7 +79,7 @@ echo "TERMUX_IDE_PUBKEY_END"
       // Validate private key format
       if (!privateKey.contains('-----BEGIN') ||
           !privateKey.contains('-----END')) {
-        print('SSHKeyManager: Invalid private key format');
+        debugPrint('SSHKeyManager: Invalid private key format');
         return false;
       }
 
@@ -91,22 +92,22 @@ echo "TERMUX_IDE_PUBKEY_END"
       _cachedKeyPairs = null;
       _cachedPublicKey = null;
 
-      print('SSHKeyManager: Keys stored successfully');
+      debugPrint('SSHKeyManager: Keys stored successfully');
       return true;
     } catch (e) {
-      print('SSHKeyManager: Error parsing/storing keys: $e');
+      debugPrint('SSHKeyManager: Error parsing/storing keys: $e');
       return false;
     }
   }
 
   /// Get the key pairs for SSH authentication
-  /// Returns a list since SSHClient.identities expects List<SSHKeyPair>
+  /// Returns a list since SSHClient.identities expects `List<SSHKeyPair>`
   Future<List<SSHKeyPair>> getKeyPairs() async {
     if (_cachedKeyPairs != null) return _cachedKeyPairs!;
 
     final privatePem = await _storage.read(key: _privateKeyKey);
     if (privatePem == null || privatePem.isEmpty) {
-      print('SSHKeyManager: No private key found');
+      debugPrint('SSHKeyManager: No private key found');
       return [];
     }
 
@@ -115,7 +116,7 @@ echo "TERMUX_IDE_PUBKEY_END"
       _cachedKeyPairs = keyPairs;
       return _cachedKeyPairs!;
     } catch (e) {
-      print('SSHKeyManager: Failed to parse private key: $e');
+      debugPrint('SSHKeyManager: Failed to parse private key: $e');
       return [];
     }
   }
@@ -135,7 +136,7 @@ echo "TERMUX_IDE_PUBKEY_END"
     await _storage.delete(key: _keyGenerated);
     _cachedKeyPairs = null;
     _cachedPublicKey = null;
-    print('SSHKeyManager: Keys deleted');
+    debugPrint('SSHKeyManager: Keys deleted');
   }
 
   /// Check if key generation was previously attempted

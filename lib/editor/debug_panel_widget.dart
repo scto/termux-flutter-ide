@@ -290,20 +290,23 @@ class _CallStackList extends ConsumerWidget {
             final fileName = uri.split('/').last;
             final line = frame.location?.line ?? '?';
 
-            return ListTile(
-              dense: true,
-              contentPadding:
-                  const EdgeInsets.symmetric(horizontal: 12, vertical: 0),
-              title: Text(name,
-                  style:
-                      const TextStyle(color: Color(0xFFCDD6F4), fontSize: 13)),
-              subtitle: Text('$fileName:$line',
-                  style:
-                      const TextStyle(color: Color(0xFF7F849C), fontSize: 11)),
-              onTap: () {
-                // Future: Navigate to file/line
-                print('Navigate to $uri:$line');
-              },
+            return Material(
+              color: Colors.transparent,
+              child: ListTile(
+                dense: true,
+                contentPadding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 0),
+                title: Text(name,
+                    style:
+                        const TextStyle(color: Color(0xFFCDD6F4), fontSize: 13)),
+                subtitle: Text('$fileName:$line',
+                    style:
+                        const TextStyle(color: Color(0xFF7F849C), fontSize: 11)),
+                onTap: () {
+                  // Future: Navigate to file/line
+                  debugPrint('Navigate to $uri:$line');
+                },
+              ),
             );
           },
         );
@@ -336,7 +339,9 @@ class _BreakpointsList extends ConsumerWidget {
         final filename = bp.path.split('/').last;
         final hasCondition = bp.condition != null && bp.condition!.isNotEmpty;
 
-        return ListTile(
+        return Material(
+          color: Colors.transparent,
+          child: ListTile(
           dense: true,
           contentPadding:
               const EdgeInsets.symmetric(horizontal: 12, vertical: 0),
@@ -369,8 +374,9 @@ class _BreakpointsList extends ConsumerWidget {
                 .read(breakpointsProvider.notifier)
                 .toggleBreakpoint(bp.path, bp.line),
           ),
-        );
-      },
+        ),
+      );
+    },
     );
   }
 }
@@ -432,7 +438,9 @@ class _WatchList extends ConsumerWidget {
                       .read(watchExpressionsProvider.notifier)
                       .remove(watch.expression);
                 },
-                child: ListTile(
+                child: Material(
+                  color: Colors.transparent,
+                  child: ListTile(
                   dense: true,
                   contentPadding: const EdgeInsets.symmetric(horizontal: 8),
                   title: Text(
@@ -456,8 +464,9 @@ class _WatchList extends ConsumerWidget {
                         )
                       : null,
                 ),
-              );
-            },
+              ),
+            );
+          },
           ),
         ),
         // Add button at bottom

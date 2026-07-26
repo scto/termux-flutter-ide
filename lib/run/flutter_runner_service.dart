@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:installed_apps/installed_apps.dart';
@@ -6,7 +7,6 @@ import 'package:android_intent_plus/flag.dart'; // Import Flag
 import 'launch_config.dart';
 import 'runner_actions.dart'; // Import RunnerAction
 import '../terminal/terminal_session.dart';
-import '../termux/termux_bridge.dart';
 import 'vm_service_manager.dart';
 import '../core/providers.dart';
 import '../file_manager/file_operations.dart';
@@ -86,10 +86,10 @@ class FlutterRunnerService {
     try {
       final pubspecPath = '$projectPath/pubspec.yaml';
       final exists = await fileOps.exists(pubspecPath);
-      print('isValidFlutterProject: check result for $pubspecPath: "$exists"');
+      debugPrint('isValidFlutterProject: check result for $pubspecPath: "$exists"');
       return exists;
     } catch (e) {
-      print('isValidFlutterProject: File check failed: $e');
+      debugPrint('isValidFlutterProject: File check failed: $e');
       return false;
     }
   }
@@ -104,7 +104,7 @@ class FlutterRunnerService {
     final currentState = _ref.read(runnerStateProvider);
     if (currentState == RunnerState.connecting ||
         currentState == RunnerState.running) {
-      print('FlutterRunnerService: Run already in progress, ignoring request.');
+      debugPrint('FlutterRunnerService: Run already in progress, ignoring request.');
       return;
     }
 
@@ -128,7 +128,7 @@ class FlutterRunnerService {
 
     // 3. Set connecting state
     stateNotifier.setState(RunnerState.connecting);
-    print('FlutterRunnerService: Starting run for ${config.name}');
+    debugPrint('FlutterRunnerService: Starting run for ${config.name}');
 
     // Note: We now use TermuxBridge, no SSH connection needed
 
@@ -260,7 +260,7 @@ class FlutterRunnerService {
       // Env vars
       if (config.env.isNotEmpty) {
         config.env.forEach((key, value) {
-          cmdBuffer.write('export $key="${value}" && ');
+          cmdBuffer.write('export $key="$value" && ');
         });
       }
 
@@ -302,21 +302,187 @@ class FlutterRunnerService {
 
   /// Listen for session state changes to update runner state
   void _listenForSessionEnd(TerminalSession session) {
-    // Since we're using Bridge now, we don't have shell.done.
-    // The session state is managed differently with Bridge.
-    // For now, we rely on explicit stop() calls.
+    if (session.nativeSessionId != null && session.nativeService != null) {
+      session.nativeService!.onSessionFinished.listen((event) {
+        if (event.sessionId == session.nativeSessionId) {
+          _ref.read(runnerStateProvider.notifier).setState(RunnerState.stopped);
+        }
+      });
+    }
   }
 
-  void hotReload() {
-    final state = _ref.read(runnerStateProvider);
-    if (state != RunnerState.running) return;
-    _sendKey('r');
+  /// Dedicated Flutter Build APK orchestration with progress tracking and output path reporting
+  Future<String?> buildApk({
+    bool release = true,
+    String? target,
+    Map<String, String>? env,
+    String? cwd,
+  }) async {
+    final stateNotifier = _ref.read(runnerStateProvider.notifier);
+    final errorNotifier = _ref.read(runnerErrorProvider.notifier);
+    final sessionIdNotifier = _ref.read(activeRunnerSessionIdProvider.notifier);
+
+    final currentState = _ref.read(runnerStateProvider);
+    if (currentState == RunnerState.connecting ||
+        currentState == RunnerState.running) {
+      debugPrint('FlutterRunnerService: Operation already in progress.');
+      return null;
+    }
+
+    errorNotifier.setError(null);
+
+    final projectPath = _ref.read(projectPathProvider);
+    final workingDir = cwd ?? projectPath;
+    if (workingDir == null) {
+      stateNotifier.setState(RunnerState.error);
+      errorNotifier.setError('請先開啟 Flutter 專案');
+      return null;
+    }
+
+    stateNotifier.setState(RunnerState.connecting);
+
+    final notifier = _ref.read(terminalSessionsProvider.notifier);
+    final id = DateTime.now().millisecondsSinceEpoch.toString();
+    final session = TerminalSession(
+      id: id,
+      name: 'Build: APK',
+      initialDirectory: workingDir,
+    );
+
+    notifier.addSession(session);
+    sessionIdNotifier.set(id);
+
+    session.onDataReceived(
+        '\x1B[1;33m[IDE] 🔨 Starting Flutter Build APK...\x1B[0m\r\n');
+    session.onDataReceived('\x1B[1;30m[IDE] Mode: ${release ? "release" : "debug"}\x1B[0m\r\n');
+
+    await notifier.connectSession(session);
+
+    if (session.state == SessionState.failed) {
+      stateNotifier.setState(RunnerState.error);
+      final err = session.lastError ?? "Terminal connection failed";
+      errorNotifier.setError('Build failed: $err');
+      return null;
+    }
+
+    stateNotifier.setState(RunnerState.running);
+    _listenForSessionEnd(session);
+
+    final modeFlag = release ? '--release' : '--debug';
+    final targetFlag = target != null ? ' -t $target' : '';
+    final cmdBuffer = StringBuffer();
+
+    cmdBuffer.write(
+        'export TMPDIR=/data/data/com.termux/files/usr/tmp && '
+        'export PKG_CONFIG_PATH=/data/data/com.termux/files/usr/lib/pkgconfig && '
+        'source \$HOME/.bashrc 2>/dev/null; cd "$workingDir" && '
+        'export PATH=/data/data/com.termux/files/usr/bin:/data/data/com.termux/files/usr/opt/flutter/bin:/data/data/com.termux/files/home/flutter/bin:\$PATH && ');
+
+    if (env != null && env.isNotEmpty) {
+      env.forEach((key, value) {
+        cmdBuffer.write('export $key="$value" && ');
+      });
+    }
+
+    cmdBuffer.write('flutter build apk $modeFlag$targetFlag');
+
+    final cmd = cmdBuffer.toString();
+    session.onDataReceived('\x1B[1;36m[IDE] 🚀 Executing build command...\x1B[0m\r\n');
+    _sendToSession(session, cmd);
+
+    final defaultApkPath = release
+        ? 'build/app/outputs/flutter-apk/app-release.apk'
+        : 'build/app/outputs/flutter-apk/app-debug.apk';
+    String? detectedApkPath;
+
+    final completer = Completer<String?>();
+
+    StreamSubscription? sub;
+    sub = session.dataStream.listen((data) {
+      final match =
+          RegExp(r'Built (build/app/outputs/[^\s]+\.apk)').firstMatch(data);
+      if (match != null) {
+        detectedApkPath = match.group(1);
+      }
+
+      if (data.contains('Built ') ||
+          data.contains('app-release.apk') ||
+          data.contains('app-debug.apk')) {
+        session.onDataReceived('\x1B[1;32m[IDE] ✔ APK Built successfully!\x1B[0m\r\n');
+      }
+
+      if (data.contains('BUILD SUCCESSFUL') ||
+          data.contains('Built build/app/outputs') ||
+          data.contains('app-release.apk') ||
+          data.contains('app-debug.apk')) {
+        if (!completer.isCompleted) {
+          final finalPath = detectedApkPath ?? defaultApkPath;
+          session.onDataReceived('\x1B[1;32m[IDE] 📦 Output APK: $finalPath\x1B[0m\r\n');
+          stateNotifier.setState(RunnerState.stopped);
+          completer.complete(finalPath);
+        }
+      } else if (data.contains('Build failed') ||
+          data.contains('FAILURE: Build failed')) {
+        if (!completer.isCompleted) {
+          stateNotifier.setState(RunnerState.error);
+          errorNotifier.setError('Flutter build apk 執行失敗');
+          completer.complete(null);
+        }
+      }
+    });
+
+    StreamSubscription? finishSub;
+    if (session.nativeSessionId != null && session.nativeService != null) {
+      finishSub = session.nativeService!.onSessionFinished.listen((event) {
+        if (event.sessionId == session.nativeSessionId) {
+          if (!completer.isCompleted) {
+            if (detectedApkPath != null) {
+              stateNotifier.setState(RunnerState.stopped);
+              completer.complete(detectedApkPath);
+            } else if (event.exitCode == 0) {
+              final finalPath = defaultApkPath;
+              stateNotifier.setState(RunnerState.stopped);
+              completer.complete(finalPath);
+            } else {
+              stateNotifier.setState(RunnerState.error);
+              errorNotifier.setError('Flutter build apk 執行失敗');
+              completer.complete(null);
+            }
+          }
+        }
+      });
+    }
+
+    final result = await completer.future;
+    sub.cancel();
+    finishSub?.cancel();
+    return result;
   }
 
-  void hotRestart() {
+  Future<void> hotReload() async {
     final state = _ref.read(runnerStateProvider);
     if (state != RunnerState.running) return;
-    _sendKey('R');
+
+    final vmManager = _ref.read(vmServiceManagerProvider);
+    if (vmManager.status == VMServiceStatus.connected ||
+        vmManager.status == VMServiceStatus.paused) {
+      await vmManager.reloadSources();
+    } else {
+      _sendKey('r');
+    }
+  }
+
+  Future<void> hotRestart() async {
+    final state = _ref.read(runnerStateProvider);
+    if (state != RunnerState.running) return;
+
+    final vmManager = _ref.read(vmServiceManagerProvider);
+    if (vmManager.status == VMServiceStatus.connected ||
+        vmManager.status == VMServiceStatus.paused) {
+      await vmManager.hotRestart();
+    } else {
+      _sendKey('R');
+    }
   }
 
   void stop() {

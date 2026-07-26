@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../termux/ssh_service.dart';
 import '../core/providers.dart';
@@ -40,7 +41,7 @@ class AnalyzerService {
 
       return AnalysisReport.fromJson(result);
     } catch (e) {
-      print('Analysis failed: $e');
+      debugPrint('Analysis failed: $e');
       return null;
     }
   }
@@ -53,7 +54,7 @@ import 'dart:convert';
 
 void main(List<String> args) {
   if (args.isEmpty) {
-    print(jsonEncode({'error': 'No path provided'}));
+    debugPrint(jsonEncode({'error': 'No path provided'}));
     return;
   }
 
@@ -61,7 +62,7 @@ void main(List<String> args) {
   final directory = Directory(rootPath);
 
   if (!directory.existsSync()) {
-    print(jsonEncode({'error': 'Directory does not exist'}));
+    debugPrint(jsonEncode({'error': 'Directory does not exist'}));
     return;
   }
 
@@ -125,7 +126,7 @@ void main(List<String> args) {
     'totalTodos': totalTodos,
   };
 
-  print(jsonEncode(report));
+  debugPrint(jsonEncode(report));
 }
 
 double _calculateScore(int loc, int complexity, int methods) {

@@ -311,6 +311,7 @@ class _EnvironmentCheckStepState extends ConsumerState<EnvironmentCheckStep>
       await launchUrl(uri, mode: LaunchMode.externalApplication);
     } else {
       // Fallback to copy if launch fails
+      if (!mounted) return;
       await ClipboardService.copyToClipboard(context, uri.toString(),
           message: '無法開啟瀏覽器，已複製 GitHub 下載連結');
     }

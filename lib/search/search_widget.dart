@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/providers.dart';
 import '../theme/app_theme.dart';
 import 'search_providers.dart';
-import '../editor/editor_request_provider.dart'; // Import Request Provider
+import '../editor/editor_request_provider.dart';
 
 class SearchWidget extends ConsumerStatefulWidget {
   const SearchWidget({super.key});
@@ -14,11 +14,18 @@ class SearchWidget extends ConsumerStatefulWidget {
 
 class _SearchWidgetState extends ConsumerState<SearchWidget> {
   final _controller = TextEditingController();
+  final _includeController = TextEditingController();
+  final _excludeController = TextEditingController();
   final _focusNode = FocusNode();
+
+  final Set<String> _collapsedFiles = {};
+  bool _showFilter = false;
 
   @override
   void dispose() {
     _controller.dispose();
+    _includeController.dispose();
+    _excludeController.dispose();
     _focusNode.dispose();
     super.dispose();
   }
@@ -26,9 +33,10 @@ class _SearchWidgetState extends ConsumerState<SearchWidget> {
   @override
   Widget build(BuildContext context) {
     final resultsAsync = ref.watch(searchResultsProvider);
+    final options = ref.watch(searchOptionsProvider);
 
     return Container(
-      color: AppTheme.surface, // Themed
+      color: AppTheme.surface,
       child: Column(
         children: [
           // Header
@@ -40,64 +48,176 @@ class _SearchWidgetState extends ConsumerState<SearchWidget> {
                   Icons.search,
                   size: 16,
                   color: AppTheme.secondary,
-                ), // Themed
+                ),
                 const SizedBox(width: 8),
                 const Text(
                   'SEARCH',
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w600,
-                    color: AppTheme.textSecondary, // Themed
+                    color: AppTheme.textSecondary,
                     letterSpacing: 1,
                   ),
+                ),
+                const Spacer(),
+                IconButton(
+                  icon: Icon(
+                    _showFilter ? Icons.filter_alt : Icons.filter_alt_outlined,
+                    size: 16,
+                    color: _showFilter ? AppTheme.secondary : Colors.grey,
+                  ),
+                  onPressed: () => setState(() => _showFilter = !_showFilter),
+                  tooltip: 'Include/Exclude Filter',
+                  padding: EdgeInsets.zero,
+                  constraints: const BoxConstraints(),
                 ),
               ],
             ),
           ),
           const Divider(height: 1),
 
-          // Search Input
+          // Search Input & Options Bar
           Padding(
             padding: const EdgeInsets.all(8.0),
-            child: TextField(
-              controller: _controller,
-              focusNode: _focusNode,
-              style: const TextStyle(fontSize: 13),
-              decoration: InputDecoration(
-                hintText: 'Search in files...',
-                prefixIcon: const Icon(Icons.search, size: 18),
-                suffixIcon: _controller.text.isNotEmpty
-                    ? IconButton(
-                        icon: const Icon(Icons.clear, size: 18),
-                        onPressed: () {
-                          _controller.clear();
-                          ref.read(searchQueryProvider.notifier).setQuery('');
+            child: Column(
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: TextField(
+                        controller: _controller,
+                        focusNode: _focusNode,
+                        style: const TextStyle(fontSize: 13),
+                        decoration: InputDecoration(
+                          hintText: 'Search in files...',
+                          prefixIcon: const Icon(Icons.search, size: 18),
+                          suffixIcon: _controller.text.isNotEmpty
+                              ? IconButton(
+                                  icon: const Icon(Icons.clear, size: 18),
+                                  onPressed: () {
+                                    _controller.clear();
+                                    ref
+                                        .read(searchQueryProvider.notifier)
+                                        .setQuery('');
+                                  },
+                                )
+                              : null,
+                          filled: true,
+                          fillColor: AppTheme.surfaceVariant,
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(6),
+                            borderSide: BorderSide.none,
+                          ),
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 8,
+                          ),
+                          isDense: true,
+                        ),
+                        onChanged: (value) {
+                          Future.delayed(const Duration(milliseconds: 300), () {
+                            if (_controller.text == value) {
+                              ref
+                                  .read(searchQueryProvider.notifier)
+                                  .setQuery(value);
+                            }
+                          });
                         },
-                      )
-                    : null,
-                filled: true,
-                fillColor: AppTheme.surfaceVariant, // Themed
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(6),
-                  borderSide: BorderSide.none,
+                        onSubmitted: (value) {
+                          ref
+                              .read(searchQueryProvider.notifier)
+                              .setQuery(value);
+                        },
+                      ),
+                    ),
+                  ],
                 ),
-                contentPadding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 8,
+                const SizedBox(height: 6),
+
+                // Option Toggles Row
+                Row(
+                  children: [
+                    _buildOptionButton(
+                      label: 'Aa',
+                      isSelected: options.isCaseSensitive,
+                      tooltip: 'Match Case (Case Sensitive)',
+                      onTap: () => ref
+                          .read(searchOptionsProvider.notifier)
+                          .toggleCaseSensitive(),
+                    ),
+                    const SizedBox(width: 4),
+                    _buildOptionButton(
+                      label: r'\b',
+                      isSelected: options.isWholeWord,
+                      tooltip: 'Match Whole Word',
+                      onTap: () => ref
+                          .read(searchOptionsProvider.notifier)
+                          .toggleWholeWord(),
+                    ),
+                    const SizedBox(width: 4),
+                    _buildOptionButton(
+                      label: '.*',
+                      isSelected: options.isRegex,
+                      tooltip: 'Use Regular Expression',
+                      onTap: () => ref
+                          .read(searchOptionsProvider.notifier)
+                          .toggleRegex(),
+                    ),
+                  ],
                 ),
-                isDense: true,
-              ),
-              onChanged: (value) {
-                // Debounce search
-                Future.delayed(const Duration(milliseconds: 300), () {
-                  if (_controller.text == value) {
-                    ref.read(searchQueryProvider.notifier).setQuery(value);
-                  }
-                });
-              },
-              onSubmitted: (value) {
-                ref.read(searchQueryProvider.notifier).setQuery(value);
-              },
+
+                // Expandable Include / Exclude Filters
+                if (_showFilter) ...[
+                  const SizedBox(height: 8),
+                  SizedBox(
+                    height: 32,
+                    child: TextField(
+                      controller: _includeController,
+                      style: const TextStyle(fontSize: 12),
+                      decoration: InputDecoration(
+                        hintText: 'files to include (e.g. *.dart)',
+                        hintStyle: const TextStyle(fontSize: 11),
+                        filled: true,
+                        fillColor: AppTheme.surfaceVariant,
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(4),
+                          borderSide: BorderSide.none,
+                        ),
+                        contentPadding:
+                            const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                        isDense: true,
+                      ),
+                      onChanged: (val) => ref
+                          .read(searchOptionsProvider.notifier)
+                          .setIncludePattern(val),
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  SizedBox(
+                    height: 32,
+                    child: TextField(
+                      controller: _excludeController,
+                      style: const TextStyle(fontSize: 12),
+                      decoration: InputDecoration(
+                        hintText: 'files to exclude (e.g. *.g.dart)',
+                        hintStyle: const TextStyle(fontSize: 11),
+                        filled: true,
+                        fillColor: AppTheme.surfaceVariant,
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(4),
+                          borderSide: BorderSide.none,
+                        ),
+                        contentPadding:
+                            const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                        isDense: true,
+                      ),
+                      onChanged: (val) => ref
+                          .read(searchOptionsProvider.notifier)
+                          .setExcludePattern(val),
+                    ),
+                  ),
+                ],
+              ],
             ),
           ),
 
@@ -114,8 +234,45 @@ class _SearchWidgetState extends ConsumerState<SearchWidget> {
     );
   }
 
+  Widget _buildOptionButton({
+    required String label,
+    required bool isSelected,
+    required String tooltip,
+    required VoidCallback onTap,
+  }) {
+    return Tooltip(
+      message: tooltip,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(4),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+          decoration: BoxDecoration(
+            color: isSelected
+                ? AppTheme.secondary.withValues(alpha: 0.3)
+                : Colors.transparent,
+            borderRadius: BorderRadius.circular(4),
+            border: Border.all(
+              color: isSelected ? AppTheme.secondary : Colors.grey.shade700,
+              width: 1,
+            ),
+          ),
+          child: Text(
+            label,
+            style: TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.bold,
+              color: isSelected ? AppTheme.secondary : AppTheme.textDisabled,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _buildResults(List<SearchResult> results) {
-    if (_controller.text.isEmpty) {
+    final query = ref.watch(searchQueryProvider);
+    if (query.isEmpty) {
       return const Center(
         child: Text(
           'Type to search in files',
@@ -152,47 +309,70 @@ class _SearchWidgetState extends ConsumerState<SearchWidget> {
 
   Widget _buildFileResultGroup(String filePath, List<SearchResult> results) {
     final fileName = filePath.split('/').last;
+    final isCollapsed = _collapsedFiles.contains(filePath);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // File header
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-          child: Row(
-            children: [
-              Icon(
-                _getFileIcon(fileName),
-                size: 14,
-                color: _getFileColor(fileName),
-              ),
-              const SizedBox(width: 6),
-              Expanded(
-                child: Text(
-                  fileName,
-                  style: const TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
+        // File header (collapsible)
+        InkWell(
+          onTap: () {
+            setState(() {
+              if (isCollapsed) {
+                _collapsedFiles.remove(filePath);
+              } else {
+                _collapsedFiles.add(filePath);
+              }
+            });
+          },
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+            child: Row(
+              children: [
+                Icon(
+                  isCollapsed
+                      ? Icons.keyboard_arrow_right
+                      : Icons.keyboard_arrow_down,
+                  size: 16,
+                  color: Colors.grey,
+                ),
+                const SizedBox(width: 4),
+                Icon(
+                  _getFileIcon(fileName),
+                  size: 14,
+                  color: _getFileColor(fileName),
+                ),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    fileName,
+                    style: const TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                    ),
+                    overflow: TextOverflow.ellipsis,
                   ),
-                  overflow: TextOverflow.ellipsis,
                 ),
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                decoration: BoxDecoration(
-                  color: AppTheme.surfaceVariant, // Themed
-                  borderRadius: BorderRadius.circular(10),
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                  decoration: BoxDecoration(
+                    color: AppTheme.surfaceVariant,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Text(
+                    '${results.length}',
+                    style: const TextStyle(fontSize: 10),
+                  ),
                 ),
-                child: Text(
-                  '${results.length}',
-                  style: const TextStyle(fontSize: 10),
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
-        // Results
-        ...results.map((result) => _buildResultItem(result)),
+
+        // Results list (if not collapsed)
+        if (!isCollapsed)
+          ...results.map((result) => _buildResultItem(result)),
         const SizedBox(height: 8),
       ],
     );
@@ -202,24 +382,21 @@ class _SearchWidgetState extends ConsumerState<SearchWidget> {
     return InkWell(
       onTap: () => _openResult(result),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Line number
+            // Line and Column badge
             SizedBox(
-              width: 40,
+              width: 65,
               child: Text(
-                '${result.lineNumber}',
-                style: const TextStyle(fontSize: 11, color: Colors.grey),
+                'L${result.lineNumber}, C${result.column}',
+                style: const TextStyle(fontSize: 10, color: Colors.grey),
               ),
             ),
             // Line content with highlighted match
             Expanded(
-              child: _buildHighlightedText(
-                result.lineContent,
-                result.matchText,
-              ),
+              child: _buildHighlightedText(result),
             ),
           ],
         ),
@@ -227,15 +404,22 @@ class _SearchWidgetState extends ConsumerState<SearchWidget> {
     );
   }
 
-  Widget _buildHighlightedText(String text, String match) {
-    final lowerText = text.toLowerCase();
-    final lowerMatch = match.toLowerCase();
-    final matchIndex = lowerText.indexOf(lowerMatch);
+  Widget _buildHighlightedText(SearchResult result) {
+    final text = result.lineContent;
+    int matchIndex = result.column - 1;
+    int matchLength = result.matchLength;
 
-    if (matchIndex == -1) {
+    if (matchIndex < 0 || matchIndex >= text.length) {
+      final lowerText = text.toLowerCase();
+      final lowerMatch = result.matchText.toLowerCase();
+      matchIndex = lowerText.indexOf(lowerMatch);
+      matchLength = result.matchText.length;
+    }
+
+    if (matchIndex == -1 || matchLength <= 0 || matchIndex + matchLength > text.length) {
       return Text(
         text,
-        style: const TextStyle(fontSize: 12),
+        style: const TextStyle(fontSize: 12, color: Colors.white70),
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
       );
@@ -249,13 +433,14 @@ class _SearchWidgetState extends ConsumerState<SearchWidget> {
         children: [
           TextSpan(text: text.substring(0, matchIndex)),
           TextSpan(
-            text: text.substring(matchIndex, matchIndex + match.length),
+            text: text.substring(matchIndex, matchIndex + matchLength),
             style: const TextStyle(
               backgroundColor: Color(0xFFF9E2AF),
               color: Colors.black,
+              fontWeight: FontWeight.bold,
             ),
           ),
-          TextSpan(text: text.substring(matchIndex + match.length)),
+          TextSpan(text: text.substring(matchIndex + matchLength)),
         ],
       ),
     );
@@ -265,11 +450,11 @@ class _SearchWidgetState extends ConsumerState<SearchWidget> {
     ref.read(openFilesProvider.notifier).add(result.filePath);
     ref.read(currentFileProvider.notifier).select(result.filePath);
 
-    // Request jump to line
-    // We delay slightly to allow file to open/load if it wasn't already
     Future.delayed(const Duration(milliseconds: 100), () {
-      ref.read(editorRequestProvider.notifier).request(
-            JumpToLineRequest(result.filePath, result.lineNumber),
+      ref.read(editorRequestProvider.notifier).jumpToLine(
+            result.filePath,
+            result.lineNumber,
+            result.column,
           );
     });
   }
@@ -288,3 +473,4 @@ class _SearchWidgetState extends ConsumerState<SearchWidget> {
     return Colors.grey;
   }
 }
+

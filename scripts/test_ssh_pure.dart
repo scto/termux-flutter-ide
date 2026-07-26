@@ -1,6 +1,6 @@
 #!/usr/bin/env dart
-/// 純 Dart SSH 測試 - 不依賴 Flutter
-/// 運行方式: dart run scripts/test_ssh_pure.dart
+// 純 Dart SSH 測試 - 不依賴 Flutter
+// 運行方式: dart run scripts/test_ssh_pure.dart
 
 import 'dart:io';
 import 'dart:async';

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 
@@ -33,7 +34,7 @@ class PubDevService {
         return packages.map((p) => p['package'] as String).toList();
       }
     } catch (e) {
-      print('PubDevService: Search error: $e');
+      debugPrint('PubDevService: Search error: $e');
     }
     return [];
   }
@@ -47,7 +48,7 @@ class PubDevService {
         return PubPackage.fromJson(latest);
       }
     } catch (e) {
-      print('PubDevService: Detail error: $e');
+      debugPrint('PubDevService: Detail error: $e');
     }
     return null;
   }

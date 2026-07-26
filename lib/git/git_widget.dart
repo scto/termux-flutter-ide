@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/providers.dart';
 import '../theme/app_theme.dart';
 import 'git_service.dart';
+import 'git_branch_provider.dart';
 import 'git_history_widget.dart';
 import 'git_diff_dialog.dart';
 
@@ -49,7 +50,7 @@ class _GitWidgetState extends ConsumerState<GitWidget> {
 
     return DefaultTabController(
       length: 2,
-      child: Container(
+      child: Material(
         color: AppTheme.surface,
         child: Column(
           children: [
@@ -64,8 +65,11 @@ class _GitWidgetState extends ConsumerState<GitWidget> {
                   Expanded(
                     child: Consumer(
                       builder: (context, ref, _) {
-                        final branchList = ref.watch(gitBranchListProvider);
-                        final currentBranch = branchAsync.asData?.value ?? '';
+                        final branchStateAsync = ref.watch(branchProvider);
+                        final currentBranch =
+                            branchStateAsync.asData?.value.currentBranch ??
+                                branchAsync.asData?.value ??
+                                '';
 
                         return PopupMenuButton<String>(
                           child: Row(
@@ -92,35 +96,102 @@ class _GitWidgetState extends ConsumerState<GitWidget> {
                             }
                           },
                           itemBuilder: (context) {
-                            final branches = branchList.asData?.value ?? [];
-                            return [
-                              ...branches.map((b) => PopupMenuItem(
-                                    value: b,
-                                    child: Row(
-                                      children: [
-                                        if (b == currentBranch)
-                                          const Icon(Icons.check,
-                                              size: 14, color: Colors.green)
-                                        else
-                                          const SizedBox(width: 14),
-                                        const SizedBox(width: 8),
-                                        Text(b),
-                                      ],
-                                    ),
-                                  )),
-                              const PopupMenuDivider(),
-                              const PopupMenuItem(
-                                value: '__new__',
-                                child: Row(
-                                  children: [
-                                    Icon(Icons.add,
-                                        size: 14, color: Color(0xFF89B4FA)),
-                                    SizedBox(width: 8),
-                                    Text('New Branch...'),
-                                  ],
+                            final branchState = branchStateAsync.asData?.value;
+                            final localBranches = branchState?.localBranches ?? [];
+                            final remoteBranches =
+                                branchState?.remoteBranches ?? [];
+
+                            final items = <PopupMenuEntry<String>>[];
+
+                            if (localBranches.isNotEmpty) {
+                              items.add(const PopupMenuItem<String>(
+                                enabled: false,
+                                height: 24,
+                                child: Text(
+                                  'LOCAL BRANCHES',
+                                  style: TextStyle(
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.bold,
+                                    color: AppTheme.textDisabled,
+                                  ),
                                 ),
+                              ));
+                              for (final b in localBranches) {
+                                items.add(PopupMenuItem<String>(
+                                  value: b.name,
+                                  child: Row(
+                                    children: [
+                                      if (b.name == currentBranch)
+                                        const Icon(Icons.check,
+                                            size: 14, color: Colors.green)
+                                      else
+                                        const SizedBox(width: 14),
+                                      const SizedBox(width: 8),
+                                      Expanded(
+                                        child: Text(
+                                          b.name,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ));
+                              }
+                            }
+
+                            if (remoteBranches.isNotEmpty) {
+                              if (items.isNotEmpty) {
+                                items.add(const PopupMenuDivider());
+                              }
+                              items.add(const PopupMenuItem<String>(
+                                enabled: false,
+                                height: 24,
+                                child: Text(
+                                  'REMOTE BRANCHES',
+                                  style: TextStyle(
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.bold,
+                                    color: AppTheme.textDisabled,
+                                  ),
+                                ),
+                              ));
+                              for (final b in remoteBranches) {
+                                items.add(PopupMenuItem<String>(
+                                  value: b.name,
+                                  child: Row(
+                                    children: [
+                                      const Icon(Icons.cloud_queue,
+                                          size: 14,
+                                          color: AppTheme.textSecondary),
+                                      const SizedBox(width: 8),
+                                      Expanded(
+                                        child: Text(
+                                          b.name,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ));
+                              }
+                            }
+
+                            if (items.isNotEmpty) {
+                              items.add(const PopupMenuDivider());
+                            }
+                            items.add(const PopupMenuItem<String>(
+                              value: '__new__',
+                              child: Row(
+                                children: [
+                                  Icon(Icons.add,
+                                      size: 14, color: Color(0xFF89B4FA)),
+                                  SizedBox(width: 8),
+                                  Text('New Branch...'),
+                                ],
                               ),
-                            ];
+                            ));
+
+                            return items;
                           },
                         );
                       },
@@ -148,6 +219,9 @@ class _GitWidgetState extends ConsumerState<GitWidget> {
                     onPressed: () {
                       ref.invalidate(gitStatusProvider);
                       ref.invalidate(gitBranchProvider);
+                      ref.invalidate(gitBranchListProvider);
+                      ref.invalidate(branchProvider);
+                      ref.invalidate(gitHistoryProvider);
                     },
                     constraints:
                         const BoxConstraints(minWidth: 28, minHeight: 28),
@@ -256,6 +330,7 @@ class _GitWidgetState extends ConsumerState<GitWidget> {
       }
       ref.invalidate(gitBranchProvider);
       ref.invalidate(gitBranchListProvider);
+      ref.invalidate(branchProvider);
       ref.invalidate(gitStatusProvider);
     } catch (e) {
       scaffold.showSnackBar(SnackBar(content: Text('Error: $e')));
@@ -303,6 +378,7 @@ class _GitWidgetState extends ConsumerState<GitWidget> {
                 }
                 ref.invalidate(gitBranchProvider);
                 ref.invalidate(gitBranchListProvider);
+                ref.invalidate(branchProvider);
               } catch (e) {
                 scaffold.showSnackBar(SnackBar(content: Text('Error: $e')));
               }
@@ -367,26 +443,50 @@ class _GitWidgetState extends ConsumerState<GitWidget> {
     String currentDir,
   ) {
     final staged = changes.where((c) => c.isStaged).toList();
-    final unstaged = changes.where((c) => !c.isStaged).toList();
+    final unstaged = changes.where((c) => c.hasUnstagedChanges).toList();
 
     return ListView(
       padding: const EdgeInsets.all(8),
       children: [
         if (staged.isNotEmpty) ...[
-          _buildSectionHeader('STAGED CHANGES', staged.length),
-          ...staged.map((c) => _buildChangeItem(c, currentDir)),
+          _buildSectionHeader(
+            'STAGED CHANGES',
+            staged.length,
+            onAction: () async {
+              await ref.read(gitFilesNotifierProvider.notifier).unstageAll();
+            },
+            actionIcon: Icons.remove,
+            actionTooltip: 'Unstage All',
+          ),
+          ...staged.map(
+              (c) => _buildChangeItem(c, currentDir, isStagedSection: true)),
         ],
         if (staged.isNotEmpty && unstaged.isNotEmpty)
           const SizedBox(height: 16),
         if (unstaged.isNotEmpty) ...[
-          _buildSectionHeader('CHANGES', unstaged.length),
-          ...unstaged.map((c) => _buildChangeItem(c, currentDir)),
+          _buildSectionHeader(
+            'CHANGES',
+            unstaged.length,
+            onAction: () async {
+              await ref.read(gitFilesNotifierProvider.notifier).stageAll();
+            },
+            actionIcon: Icons.add,
+            actionTooltip: 'Stage All',
+          ),
+          ...unstaged.map(
+              (c) => _buildChangeItem(c, currentDir, isStagedSection: false)),
         ],
       ],
     );
   }
 
-  Widget _buildSectionHeader(String title, int count) {
+  Widget _buildSectionHeader(
+    String title,
+    int count, {
+    VoidCallback? onAction,
+    IconData? actionIcon,
+    String? actionTooltip,
+  }) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Row(
@@ -413,47 +513,99 @@ class _GitWidgetState extends ConsumerState<GitWidget> {
               style: const TextStyle(fontSize: 10, color: Colors.white),
             ),
           ),
+          const Spacer(),
+          if (onAction != null && actionIcon != null)
+            IconButton(
+              icon: Icon(actionIcon, size: 16, color: AppTheme.textSecondary),
+              tooltip: actionTooltip,
+              onPressed: onAction,
+              constraints: const BoxConstraints(minWidth: 24, minHeight: 24),
+              padding: EdgeInsets.zero,
+            ),
         ],
       ),
     );
   }
 
-  Widget _buildChangeItem(GitFileChange change, String currentDir) {
+  Widget _buildChangeItem(
+    GitFileChange change,
+    String currentDir, {
+    required bool isStagedSection,
+  }) {
     return ListTile(
       dense: true,
       contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-      leading: _getStatusIcon(change),
+      leading: _getStatusIcon(change, isStagedSection: isStagedSection),
       title: Text(
         change.path,
         style: const TextStyle(fontSize: 14, color: AppTheme.textPrimary),
       ),
       subtitle: Text(
-        change.isStaged
+        isStagedSection
             ? 'Staged'
             : (change.isUntracked ? 'Untracked' : 'Modified'),
         style: const TextStyle(fontSize: 12, color: AppTheme.textDisabled),
       ),
-      onTap: () => showGitDiff(context, currentDir, change.path),
+      onTap: () => showGitDiff(context, currentDir, change.path,
+          isStaged: isStagedSection),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
+          if (!isStagedSection)
+            IconButton(
+              icon: const Icon(
+                Icons.undo,
+                size: 18,
+                color: AppTheme.textSecondary,
+              ),
+              tooltip: 'Discard Changes',
+              onPressed: () async {
+                final confirm = await showDialog<bool>(
+                  context: context,
+                  builder: (c) => AlertDialog(
+                    title: const Text('Discard Changes'),
+                    content: Text(
+                        'Are you sure you want to discard changes in ${change.path}?'),
+                    actions: [
+                      TextButton(
+                        onPressed: () => Navigator.pop(c, false),
+                        child: const Text('Cancel'),
+                      ),
+                      TextButton(
+                        onPressed: () => Navigator.pop(c, true),
+                        style: TextButton.styleFrom(
+                            foregroundColor: AppTheme.error),
+                        child: const Text('Discard'),
+                      ),
+                    ],
+                  ),
+                );
+                if (confirm == true) {
+                  await ref
+                      .read(gitFilesNotifierProvider.notifier)
+                      .discardFileChanges(change.path);
+                }
+              },
+              padding: EdgeInsets.zero,
+              constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+            ),
           IconButton(
             icon: Icon(
-              change.isStaged
+              isStagedSection
                   ? Icons.remove_circle_outline
                   : Icons.add_circle_outline,
               size: 20,
-              color: change.isStaged ? AppTheme.error : AppTheme.secondary,
+              color: isStagedSection ? AppTheme.error : AppTheme.secondary,
             ),
+            tooltip: isStagedSection ? 'Unstage' : 'Stage',
             onPressed: () async {
-              final service = ref.read(gitServiceProvider);
-              if (change.isStaged) {
-                await service.unstageFile(currentDir, change.path);
+              final notifier = ref.read(gitFilesNotifierProvider.notifier);
+              if (isStagedSection) {
+                await notifier.unstageFile(change.path);
               } else {
-                await service.stageFile(currentDir, change.path);
+                await notifier.stageFile(change.path);
               }
-              ref.invalidate(gitStatusProvider);
             },
             padding: EdgeInsets.zero,
             constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
@@ -463,17 +615,16 @@ class _GitWidgetState extends ConsumerState<GitWidget> {
     );
   }
 
-  Icon _getStatusIcon(GitFileChange change) {
+  Icon _getStatusIcon(GitFileChange change, {bool isStagedSection = false}) {
+    if (isStagedSection) {
+      return const Icon(Icons.check, color: Colors.blue, size: 12);
+    }
     if (change.isUntracked) {
       return const Icon(Icons.adjust, color: Colors.green, size: 12);
     }
     if (change.isModified) {
       return const Icon(Icons.mode_edit, color: Colors.amber, size: 12);
     }
-    if (change.isStaged) {
-      return const Icon(Icons.check, color: Colors.blue, size: 12);
-    }
-    // Deleted, Renamed etc not fully handled visually yet
     return const Icon(Icons.circle, color: Colors.grey, size: 12);
   }
 
@@ -523,20 +674,83 @@ class _GitWidgetState extends ConsumerState<GitWidget> {
   }
 
   Future<void> _commit(String currentDir) async {
-    final message = _commitController.text.trim();
-    if (message.isEmpty) return;
+    final rawMessage = _commitController.text;
+    final scaffold = ScaffoldMessenger.of(context);
 
+    final statusAsync = ref.read(gitStatusProvider);
+    final changes = statusAsync.asData?.value ?? [];
+
+    final validationError = GitCommitValidator.validate(
+      message: rawMessage,
+      changes: changes,
+    );
+
+    if (validationError != null) {
+      if (rawMessage.trim().isEmpty) {
+        scaffold.showSnackBar(
+          SnackBar(content: Text(validationError)),
+        );
+      } else {
+        showDialog(
+          context: context,
+          builder: (c) => AlertDialog(
+            title: const Text('No Staged Changes'),
+            content: Text(validationError),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(c),
+                child: const Text('OK'),
+              ),
+            ],
+          ),
+        );
+      }
+      return;
+    }
+
+    final message = rawMessage.trim();
     setState(() => _isCommitting = true);
 
     try {
-      final success =
+      final result =
           await ref.read(gitServiceProvider).commit(currentDir, message);
-      if (success) {
+      if (result.success) {
         _commitController.clear();
         ref.invalidate(gitStatusProvider);
+        ref.invalidate(gitHistoryProvider);
+        if (mounted) {
+          scaffold.showSnackBar(
+            const SnackBar(content: Text('Commit successful')),
+          );
+        }
+      } else {
+        if (mounted) {
+          showDialog(
+            context: context,
+            builder: (c) => AlertDialog(
+              title: const Text('Commit Failed'),
+              content: Text(result.stderr.isNotEmpty
+                  ? result.stderr
+                  : 'Unknown error during commit.'),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(c),
+                  child: const Text('OK'),
+                ),
+              ],
+            ),
+          );
+        }
+      }
+    } catch (e) {
+      if (mounted) {
+        scaffold.showSnackBar(
+          SnackBar(content: Text('Commit Error: $e')),
+        );
       }
     } finally {
       if (mounted) setState(() => _isCommitting = false);
     }
   }
 }
+

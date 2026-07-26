@@ -1,5 +1,10 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
 import 'package:termux_flutter_ide/editor/completion/completion_service.dart';
+import 'package:termux_flutter_ide/services/lsp_service.dart';
+
+class MockLspService extends Mock implements LspService {}
 
 void main() {
   group('Snippets', () {
@@ -71,5 +76,76 @@ void main() {
       expect(state.isLoading, isTrue);
       expect(state.suggestions[1].type, SuggestionType.snippet);
     });
+
+    test('CompletionNotifier updates file keywords and matches prefix', () async {
+      final mockLsp = MockLspService();
+      when(() => mockLsp.getCompletions(any(), any(), any()))
+          .thenAnswer((_) async => []);
+
+      final container = ProviderContainer(
+        overrides: [
+          lspServiceProvider.overrideWithValue(mockLsp),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      final notifier = container.read(completionProvider.notifier);
+      notifier.updateFileContent(
+          'class CustomWidgetController extends StateNotifier {}');
+
+      await notifier.updateSuggestions('Custom', '  Custom');
+      final state = container.read(completionProvider);
+
+      expect(
+        state.suggestions.any((s) => s.label == 'CustomWidgetController'),
+        isTrue,
+      );
+    });
+
+    test('CompletionNotifier queries LSP completions for .dart files', () async {
+      final mockLsp = MockLspService();
+      when(() => mockLsp.getCompletions('/test/main.dart', 10, 5))
+          .thenAnswer((_) async => [
+                {
+                  'label': 'myLspFunction',
+                  'insertText': 'myLspFunction()',
+                  'detail': 'void myLspFunction()',
+                  'insertTextFormat': 1,
+                }
+              ]);
+
+      final container = ProviderContainer(
+        overrides: [
+          lspServiceProvider.overrideWithValue(mockLsp),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      final notifier = container.read(completionProvider.notifier);
+      await notifier.updateSuggestions(
+        'myLsp',
+        '  myLsp',
+        filePath: '/test/main.dart',
+        line: 10,
+        column: 5,
+      );
+
+      final state = container.read(completionProvider);
+      expect(state.suggestions.any((s) => s.label == 'myLspFunction'), isTrue);
+    });
+
+    test('CompletionNotifier clear resets suggestions state', () async {
+      final container = ProviderContainer();
+      addTearDown(container.dispose);
+
+      final notifier = container.read(completionProvider.notifier);
+      notifier.updateFileContent('class TestFoo {}');
+      await notifier.updateSuggestions('Test', '  Test');
+      expect(container.read(completionProvider).suggestions, isNotEmpty);
+
+      notifier.clear();
+      expect(container.read(completionProvider).suggestions, isEmpty);
+    });
   });
 }
+

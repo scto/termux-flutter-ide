@@ -11,7 +11,7 @@ void main() {
       (tester) async {
     // Set screen size to known Mobile Portrait
     tester.view.physicalSize = const Size(1080, 2400);
-    tester.view.devicePixelRatio = 3.0;
+    tester.view.devicePixelRatio = 2.0;
 
     // Mock termux channel to prevent TermuxBridge timeouts (pending timers)
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
@@ -25,6 +25,22 @@ void main() {
           return {'success': true, 'exitCode': 0, 'stdout': '', 'stderr': ''};
         }
         return null; // Return null for others
+      },
+    );
+
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(
+      const MethodChannel('termux_flutter_ide/native_terminal'),
+      (MethodCall methodCall) async {
+        if (methodCall.method == 'createSession') {
+          return 'mock_smoke_session';
+        }
+        if (methodCall.method == 'initializeSession' ||
+            methodCall.method == 'writeToSession' ||
+            methodCall.method == 'closeSession') {
+          return true;
+        }
+        return null;
       },
     );
 
@@ -55,7 +71,7 @@ void main() {
     // Tap 'Terminal' in BottomNavigationBar
     // Using text because Icon might be used in multiple places
     await tester.tap(find.text('Terminal'));
-    await tester.pumpAndSettle(); // Wait for ModalBottomSheet
+    await tester.pump(const Duration(milliseconds: 300)); // Wait for ModalBottomSheet (xterm has ongoing cursor animation)
 
     // Verify TabBar with 'TERMINAL' and 'PROBLEMS' exists
     expect(find.text('TERMINAL'), findsOneWidget);
@@ -63,11 +79,11 @@ void main() {
 
     // Switch to Problems Tab
     await tester.tap(find.text('PROBLEMS'));
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 300));
 
     // Switch back to Terminal for auto-scroll check
     await tester.tap(find.text('TERMINAL'));
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 300));
 
     // 5. Test Terminal Auto-Scroll Toggle (P9)
     // Should be visible in the Terminal tab content (or header?)

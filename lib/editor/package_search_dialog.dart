@@ -100,14 +100,17 @@ class _PackageSearchDialogState extends ConsumerState<PackageSearchDialog> {
                 itemCount: _searchResults.length,
                 itemBuilder: (context, index) {
                   final name = _searchResults[index];
-                  return ListTile(
-                    title: Text(
-                      name,
-                      style: const TextStyle(color: AppTheme.textPrimary),
+                  return Material(
+                    color: Colors.transparent,
+                    child: ListTile(
+                      title: Text(
+                        name,
+                        style: const TextStyle(color: AppTheme.textPrimary),
+                      ),
+                      trailing: const Icon(Icons.add_circle_outline,
+                          color: AppTheme.primary),
+                      onTap: () => _addPackage(name),
                     ),
-                    trailing: const Icon(Icons.add_circle_outline,
-                        color: AppTheme.primary),
-                    onTap: () => _addPackage(name),
                   );
                 },
               ),

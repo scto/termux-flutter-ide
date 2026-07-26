@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'settings_providers.dart';
+import 'shortcut_viewer.dart';
 import '../theme/app_theme.dart';
 import '../debug/termux_debug_page.dart';
 
@@ -13,9 +14,7 @@ class SettingsPage extends ConsumerWidget {
     final editorTheme = ref.watch(editorThemeProvider);
 
     return Scaffold(
-      backgroundColor: AppTheme.background,
       appBar: AppBar(
-        backgroundColor: AppTheme.surface,
         title: const Text('設定'),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
@@ -26,9 +25,8 @@ class SettingsPage extends ConsumerWidget {
         padding: const EdgeInsets.all(16),
         children: [
           // Font Size Section
-          _buildSectionTitle('字體大小'),
+          _buildSectionTitle(context, '字體大小'),
           Card(
-            color: AppTheme.surfaceVariant,
             child: Padding(
               padding: const EdgeInsets.all(16),
               child: Column(
@@ -82,15 +80,15 @@ class SettingsPage extends ConsumerWidget {
                   Container(
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: AppTheme.background,
+                      color: Theme.of(context).scaffoldBackgroundColor,
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Text(
-                      'void main() {\n  print("Hello, World!");\n}',
+                      'void main() {\n  debugPrint("Hello, World!");\n}',
                       style: TextStyle(
                         fontFamily: 'JetBrains Mono',
                         fontSize: fontSize,
-                        color: Colors.white70,
+                        color: Theme.of(context).colorScheme.onSurface,
                       ),
                     ),
                   ),
@@ -100,31 +98,63 @@ class SettingsPage extends ConsumerWidget {
           ),
           const SizedBox(height: 24),
 
-          // Editor Theme Section
-          _buildSectionTitle('編輯器主題'),
+          // App Theme Section
+          _buildSectionTitle(context, '應用程式主題'),
           Card(
-            color: AppTheme.surfaceVariant,
-            child: Column(
-              children: EditorTheme.values.map((theme) {
-                return RadioListTile<EditorTheme>(
-                  title: Text(theme.displayName),
-                  value: theme,
-                  groupValue: editorTheme,
-                  onChanged: (value) {
-                    if (value != null) {
-                      ref.read(editorThemeProvider.notifier).setTheme(value);
-                    }
-                  },
-                );
-              }).toList(),
+            child: RadioGroup<AppThemeMode>(
+              groupValue: ref.watch(appThemeProvider),
+              onChanged: (value) {
+                if (value != null) {
+                  ref.read(appThemeProvider.notifier).setTheme(value);
+                }
+              },
+              child: Column(
+                children: AppThemeMode.values.map((theme) {
+                  return RadioListTile<AppThemeMode>(
+                    title: Text(theme.displayName),
+                    value: theme,
+                  );
+                }).toList(),
+              ),
+            ),
+          ),
+          const SizedBox(height: 24),
+
+          // Editor Theme Section
+          _buildSectionTitle(context, '編輯器主題'),
+          Card(
+            child: RadioGroup<EditorTheme>(
+              groupValue: editorTheme,
+              onChanged: (value) {
+                if (value != null) {
+                  ref.read(editorThemeProvider.notifier).setTheme(value);
+                }
+              },
+              child: Column(
+                children: EditorTheme.values.map((theme) {
+                  return RadioListTile<EditorTheme>(
+                    title: Text(theme.displayName),
+                    value: theme,
+                  );
+                }).toList(),
+              ),
+            ),
+          ),
+          const SizedBox(height: 24),
+
+          // Keyboard Shortcuts Section
+          _buildSectionTitle(context, '鍵盤快捷鍵'),
+          const Card(
+            child: Padding(
+              padding: EdgeInsets.all(16),
+              child: ShortcutViewer(),
             ),
           ),
           const SizedBox(height: 24),
 
           // Developer Tools Section
-          _buildSectionTitle('開發者工具'),
+          _buildSectionTitle(context, '開發者工具'),
           Card(
-            color: AppTheme.surfaceVariant,
             child: ListTile(
               leading: const Icon(Icons.bug_report_outlined),
               title: const Text('Termux 診斷工具'),
@@ -143,10 +173,9 @@ class SettingsPage extends ConsumerWidget {
           const SizedBox(height: 24),
 
           // About Section
-          _buildSectionTitle('關於'),
-          Card(
-            color: AppTheme.surfaceVariant,
-            child: const ListTile(
+          _buildSectionTitle(context, '關於'),
+          const Card(
+            child: ListTile(
               leading: Icon(Icons.info_outline),
               title: Text('Termux Flutter IDE'),
               subtitle: Text('v0.1.0'),
@@ -157,15 +186,15 @@ class SettingsPage extends ConsumerWidget {
     );
   }
 
-  Widget _buildSectionTitle(String title) {
+  Widget _buildSectionTitle(BuildContext context, String title) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Text(
         title,
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 14,
           fontWeight: FontWeight.bold,
-          color: AppTheme.textSecondary,
+          color: Theme.of(context).colorScheme.primary,
         ),
       ),
     );

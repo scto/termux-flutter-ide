@@ -4,17 +4,26 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:termux_flutter_ide/git/git_widget.dart';
 import 'package:termux_flutter_ide/git/git_service.dart';
 import 'package:termux_flutter_ide/core/providers.dart';
-import 'package:termux_flutter_ide/termux/termux_bridge.dart';
 import 'package:termux_flutter_ide/termux/ssh_service.dart';
 
 // Mock SSHService
-class MockSSHService extends SSHService {
-  MockSSHService() : super(TermuxBridge());
+class MockSSHService implements SSHService {
+  @override
+  bool get isConnected => true;
+
+  @override
+  Future<void> connect() async {}
+
+  @override
+  noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 // Mock GitService
 class MockGitService extends GitService {
   MockGitService() : super(MockSSHService());
+
+  @override
+  Future<bool> isGitRepository(String path) async => true;
 
   @override
   Future<SSHExecResult> pull(String path) async {
@@ -34,6 +43,9 @@ class MockGitService extends GitService {
   Future<List<String>> listBranches(String path) async => ['main', 'dev'];
 
   @override
+  Future<List<String>> listRemoteBranches(String path) async => ['origin/main'];
+
+  @override
   Future<String> getStatus(String path) async => '';
 }
 
@@ -41,6 +53,14 @@ class MockGitService extends GitService {
 class MockProjectPathNotifier extends ProjectPathNotifier {
   @override
   String? build() => '/mock/project';
+}
+
+class MockGitFilesNotifier extends GitFilesNotifier {
+  final List<GitFileChange> initialChanges;
+  MockGitFilesNotifier([this.initialChanges = const []]);
+
+  @override
+  Future<List<GitFileChange>> build() async => initialChanges;
 }
 
 void main() {
@@ -52,7 +72,7 @@ void main() {
         overrides: [
           gitServiceProvider.overrideWithValue(mockGitService),
           projectPathProvider.overrideWith(MockProjectPathNotifier.new),
-          gitStatusProvider.overrideWith((ref) => <GitFileChange>[]),
+          gitStatusProvider.overrideWith(MockGitFilesNotifier.new),
           gitBranchProvider.overrideWith(
             (ref) => 'main',
           ),
@@ -90,9 +110,6 @@ void main() {
     // Tap Push
     await tester.tap(pushFinder);
     await tester.pumpAndSettle();
-
-    // Expect Success message
-    // TODO: Fix flaky Push verification. Pull is verified working.
-    // expect(find.text('Push Successful'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 5));
   });
 }

@@ -162,29 +162,32 @@ class _CodeActionTile extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return ListTile(
-      leading: _buildIcon(),
-      title: Text(
-        action.title,
-        style: const TextStyle(
-          color: Colors.white,
-          fontSize: 14,
+    return Material(
+      color: Colors.transparent,
+      child: ListTile(
+        leading: _buildIcon(),
+        title: Text(
+          action.title,
+          style: const TextStyle(
+            color: Colors.white,
+            fontSize: 14,
+          ),
         ),
+        subtitle: action.kind != null
+            ? Text(
+                _kindToLabel(action.kind!),
+                style: const TextStyle(
+                  color: Color(0xFF6C7086),
+                  fontSize: 11,
+                ),
+              )
+            : null,
+        trailing: action.isPreferred
+            ? const Icon(Icons.star, color: Color(0xFFF9E2AF), size: 16)
+            : null,
+        onTap: () => _applyAction(context, ref),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       ),
-      subtitle: action.kind != null
-          ? Text(
-              _kindToLabel(action.kind!),
-              style: const TextStyle(
-                color: Color(0xFF6C7086),
-                fontSize: 11,
-              ),
-            )
-          : null,
-      trailing: action.isPreferred
-          ? const Icon(Icons.star, color: Color(0xFFF9E2AF), size: 16)
-          : null,
-      onTap: () => _applyAction(context, ref),
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
     );
   }
 
