@@ -177,9 +177,23 @@ class TerminalSession {
     _dataController.add(data);
   }
 
+  Future<void> resize(int columns, int rows) async {
+    if (nativeSessionId != null && nativeService != null) {
+      await nativeService!.resizeSession(
+        nativeSessionId!,
+        columns: columns,
+        rows: rows,
+      );
+    }
+  }
+
   TerminalSession({required this.id, required this.name, this.initialDirectory})
       : terminal = Terminal(maxLines: 10000),
-        controller = TerminalController();
+        controller = TerminalController() {
+    terminal.onResize = (width, height, pixelWidth, pixelHeight) {
+      resize(width, height);
+    };
+  }
 
   final TerminalController controller;
 

@@ -15,6 +15,8 @@ class LspService {
   int _requestId = 0;
   bool _isStarted = false;
   bool get isStarted => _isStarted;
+  String? _currentRootPath;
+  String? get currentRootPath => _currentRootPath;
   final Map<int, Completer<Map<String, dynamic>>> _pendingRequests = {};
 
   final _responseController =
@@ -29,10 +31,16 @@ class LspService {
   }
 
   Future<bool> start({String? rootPath}) async {
-    if (_isStarted) return true;
-
     final effectiveRootPath =
         rootPath ?? ref.read(projectPathProvider) ?? TermuxPaths.home;
+
+    if (_isStarted) {
+      if (_currentRootPath == effectiveRootPath) {
+        return true;
+      }
+      stop();
+    }
+
     final rootUri = _pathToUri(effectiveRootPath);
 
     final ssh = ref.read(sshServiceProvider);
@@ -85,12 +93,14 @@ class LspService {
     });
 
     await sendRequest('initialized', {});
+    _currentRootPath = effectiveRootPath;
 
     return true;
   }
 
   void _resetState([String? reason]) {
     _isStarted = false;
+    _currentRootPath = null;
     _session = null;
     _client = null;
     final pending =
