@@ -28,35 +28,36 @@
 
 ---
 
-## 功能規劃
+## 功能與完成度
 
-### ✅ Phase 1: 基礎框架 (已完成)
-- [x] Flutter 專案結構
-- [x] FVM 3.38.5 + 最新套件
-- [x] Catppuccin Mocha 深色主題
-- [x] Riverpod 3.x 狀態管理
+### ✅ Phase 1: 基礎框架與架構 (已完成)
+- [x] Flutter 專案結構與 FVM 3.38.5 相容
+- [x] 完整 Riverpod 狀態管理架構
+- [x] 多主題系統（Catppuccin Mocha 深色、Light Latte 明亮、High Contrast Dark 高對比）
 
 ### ✅ Phase 2: 程式碼編輯器 (已完成)
 - [x] 整合 `flutter_code_editor` (100+ 語言語法高亮)
-- [x] 多檔案分頁切換
-- [x] Dart/YAML/JSON 語法主題
+- [x] 多檔案分頁管理、變更標記與動態儲存
+- [x] 編輯器診斷 Marker (錯誤/警告點擊顯示詳情)
+- [x] 快捷鍵面板索引與自訂 (`ShortcutViewer`)
 
-### ✅ Phase 3: 檔案管理器 (部分完成)
-- [x] 專案檔案樹 Widget
-- [ ] 真實檔案系統整合
-- [ ] 新增/刪除/重新命名操作
+### ✅ Phase 3: 檔案與專案管理 (已完成)
+- [x] 專案檔案樹 Widget 與真實檔案系統 (`FileSystemService`) 整合
+- [x] 檔案/資料夾新增、刪除、重新命名與快速搜尋導覽
+- [x] 自動比對未儲存變更 (Dirty files tracking)
 
-### 🔄 Phase 4: Termux 整合 (進行中)
-- [x] 終端機 Widget (`xterm`)
-- [ ] Termux Bridge 通訊機制
-- [ ] 執行 `flutter run` / `flutter build apk`
-- [ ] 輸出串流顯示
+### ✅ Phase 4: Termux 終端與 Flutter 執行整合 (已完成)
+- [x] 多 Session 終端機 Widget (`xterm.dart`)
+- [x] Termux Bridge (Intent IPC) + SSH Tunnel (dartssh2) 雙通道通訊
+- [x] 一鍵觸發 `flutter run` / `flutter build apk`，stdout/stderr 即時串流至終端
+- [x] 整合 Dart VM Service (Port 54321)，支援 Hot Reload 與 Hot Restart
 
-### 📋 Phase 5: Dart 分析器
-- [ ] 整合 Dart Analysis Server
-- [ ] 即時錯誤/警告顯示
-- [ ] 跳轉到定義
-- [ ] 自動完成增強
+### ✅ Phase 5: Dart 分析器 & 高級 IDE 工具 (已完成)
+- [x] 整合 Dart Analysis Server (`--lsp`)
+- [x] 即時錯誤與警告診斷 (Diagnostics)
+- [x] 跳轉到定義 (Go to Definition)、類型懸浮提示 (Hover Tooltip)、程式碼補全 (Snippets)
+- [x] 全專案文字搜尋與取代 (Ctrl+Shift+F & Ctrl+F/H)，結果點擊跳轉至目標行號
+- [x] Visual Git 整合 (Status 變更檔清單、Diff 對話框、Commit、Branch 切換與 Push/Pull)
 
 ---
 
