@@ -128,6 +128,10 @@ fvm flutter build apk
 
 ---
 
+## 支持
+
+如果這個專案幫你省了點時間，可以[請我喝杯咖啡](https://buymeacoffee.com/iml1s)。
+
 ## 授權
 
 MIT License
