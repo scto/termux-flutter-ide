@@ -1,8 +1,11 @@
 # Termux Flutter IDE
 
-> **Development home:** https://github.com/ImL1s/termux-flutter-ide  
-> Please open issues and pull requests there.  
-> **Mirrors:** [Codeberg](https://codeberg.org/ImL1s/termux-flutter-ide) · [GitLab](https://gitlab.com/aa22396584/termux-flutter-ide)
+**Development, Issues & Pull Requests:**  
+https://github.com/aa22396584/termux-flutter-ide
+
+**Mirrors:**  
+[GitLab](https://gitlab.com/aa22396584/termux-flutter-ide) ·
+[Codeberg](https://codeberg.org/ImL1s/termux-flutter-ide)
 
 
 🚀 **Android 上的 Flutter IDE** - 基於 Termux 提供完整的 Flutter 開發環境
