@@ -8,6 +8,8 @@ https://github.com/aa22396584/termux-flutter-ide
 [Codeberg](https://codeberg.org/ImL1s/termux-flutter-ide)
 
 
+> **Why this GitHub home?** Public development moved here from [`ImL1s/termux-flutter-ide`](https://github.com/ImL1s/termux-flutter-ide) because that GitHub account is currently restricted (anonymous visitors get 404 on the profile and many assets). This is the same project. Please open Issues and Pull Requests here.
+
 🚀 **Android 上的 Flutter IDE** - 基於 Termux 提供完整的 Flutter 開發環境
 
 > 📖 **文檔**
