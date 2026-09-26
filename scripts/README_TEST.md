@@ -31,7 +31,7 @@
 ### 運行完整測試
 
 ```bash
-cd /Users/iml1s/Documents/mine/termux-flutter-ide
+cd <repo>
 ./scripts/test_ide_ui.sh
 ```
 

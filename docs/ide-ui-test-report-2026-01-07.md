@@ -179,7 +179,7 @@ adb install -r build/app/outputs/flutter-apk/app-debug.apk
 
 ```bash
 # 運行完整測試套件
-cd /Users/iml1s/Documents/mine/termux-flutter-ide
+cd <repo>
 ./scripts/test_ide_ui.sh
 
 # 指定設備

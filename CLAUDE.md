@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-**Termux Flutter IDE** is a Flutter-based IDE running on Android via Termux, enabling complete Flutter development on mobile devices without requiring a computer, emulator, or cloud services. The app integrates with [termux-flutter-wsl](https://github.com/ImL1s/termux-flutter-wsl) to provide a native Android development environment.
+**Termux Flutter IDE** is a Flutter-based IDE running on Android via Termux, enabling complete Flutter development on mobile devices without requiring a computer, emulator, or cloud services. The app integrates with [termux-flutter-wsl](https://gitlab.com/aa22396584/termux-flutter-wsl) to provide a native Android development environment.
 
 ## Common Development Commands
 

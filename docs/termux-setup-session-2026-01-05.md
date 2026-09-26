@@ -29,7 +29,7 @@
 執行了完整安裝腳本：
 
 ```bash
-curl -sSL https://raw.githubusercontent.com/ImL1s/termux-flutter-wsl/master/install_flutter_complete.sh | bash
+curl -sSL https://gitlab.com/aa22396584/termux-flutter-wsl/-/raw/master/install_flutter_complete.sh | bash
 ```
 
 此腳本完成了：

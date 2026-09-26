@@ -1,14 +1,7 @@
 # Termux Flutter IDE
 
-**Development, Issues & Pull Requests:**  
-https://github.com/aa22396584/termux-flutter-ide
-
-**Mirrors:**  
-[GitLab](https://gitlab.com/aa22396584/termux-flutter-ide) ·
-[Codeberg](https://codeberg.org/ImL1s/termux-flutter-ide)
-
-
-> **Why this GitHub home?** Public development moved here from [`ImL1s/termux-flutter-ide`](https://github.com/ImL1s/termux-flutter-ide) because that GitHub account is currently restricted (anonymous visitors get 404 on the profile and many assets). This is the same project. Please open Issues and Pull Requests here.
+**Development, issues & merge requests:** https://gitlab.com/aa22396584/termux-flutter-ide  
+**Mirror:** [Codeberg](https://codeberg.org/ImL1s/termux-flutter-ide)
 
 🚀 **Android 上的 Flutter IDE** - 基於 Termux 提供完整的 Flutter 開發環境
 
@@ -18,7 +11,7 @@ https://github.com/aa22396584/termux-flutter-ide
 
 ## 專案願景
 
-結合 [termux-flutter-wsl](https://github.com/ImL1s/termux-flutter-wsl) 專案，在 Android 設備上實現完整的 Flutter IDE：
+結合 [termux-flutter-wsl](https://gitlab.com/aa22396584/termux-flutter-wsl) 專案，在 Android 設備上實現完整的 Flutter IDE：
 
 ```
 📱 你的 Android 設備
@@ -132,7 +125,7 @@ fvm flutter build apk
 
 ## 相關專案
 
-- [termux-flutter-wsl](https://github.com/ImL1s/termux-flutter-wsl) - Termux ARM64 Flutter 開發環境
+- [termux-flutter-wsl](https://gitlab.com/aa22396584/termux-flutter-wsl) - Termux ARM64 Flutter 開發環境
 - [termux-app](https://github.com/termux/termux-app) - Android 終端模擬器
 - [flutter_code_editor](https://github.com/akvelon/flutter-code-editor) - Flutter 程式碼編輯器套件
 

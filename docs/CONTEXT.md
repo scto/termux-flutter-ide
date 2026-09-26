@@ -5,7 +5,7 @@
 此專案旨在結合以下兩個專案，打造 Android 上完整的 Flutter IDE：
 
 1. **[termux-app](https://github.com/termux/termux-app)** - Android 終端模擬器
-2. **[termux-flutter-wsl](https://github.com/ImL1s/termux-flutter-wsl)** - 世界首個完整的 Termux Flutter 開發環境
+2. **[termux-flutter-wsl](https://gitlab.com/aa22396584/termux-flutter-wsl)** - 世界首個完整的 Termux Flutter 開發環境
 
 ### termux-flutter-wsl 能力
 
@@ -113,7 +113,7 @@ intent.putExtra("com.termux.RUN_COMMAND_ARGUMENTS", ["run"]);
 - [riverpod](https://riverpod.dev) - 狀態管理
 
 ### 相關專案
-- [termux-flutter-wsl](https://github.com/ImL1s/termux-flutter-wsl) - Termux Flutter 環境
+- [termux-flutter-wsl](https://gitlab.com/aa22396584/termux-flutter-wsl) - Termux Flutter 環境
 - [termux-app](https://github.com/termux/termux-app) - Android 終端模擬器
 - [termux-api](https://github.com/termux/termux-api) - Termux API 套件
 - [code-server](https://github.com/coder/code-server) - VS Code Web 版
