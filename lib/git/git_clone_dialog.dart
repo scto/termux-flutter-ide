@@ -4,6 +4,7 @@ import '../theme/app_theme.dart';
 import '../file_manager/file_operations.dart';
 import '../core/providers.dart';
 import 'git_service.dart';
+import 'package:termux_flutter_ide/l10n/l10n.dart';
 
 /// Shows a dialog to clone a GitHub repository
 Future<void> showGitCloneDialog(BuildContext context, WidgetRef ref) async {
@@ -17,11 +18,11 @@ Future<void> showGitCloneDialog(BuildContext context, WidgetRef ref) async {
     builder: (context) => StatefulBuilder(
       builder: (context, setState) => AlertDialog(
         backgroundColor: AppTheme.background,
-        title: const Row(
+        title: Row(
           children: [
             Icon(Icons.download, color: AppTheme.secondary),
             SizedBox(width: 8),
-            Text('Clone from GitHub'),
+            Text(l10n.cloneFromGithub),
           ],
         ),
         content: Column(
@@ -31,16 +32,16 @@ Future<void> showGitCloneDialog(BuildContext context, WidgetRef ref) async {
             TextField(
               controller: urlController,
               enabled: !isCloning,
-              decoration: const InputDecoration(
-                hintText: 'https://github.com/user/repo.git',
-                labelText: 'Repository URL',
+              decoration: InputDecoration(
+                hintText: l10n.httpsGithubComUserRepoGit,
+                labelText: l10n.repositoryUrl,
                 prefixIcon: Icon(Icons.link),
               ),
               autofocus: true,
             ),
             const SizedBox(height: 8),
             Text(
-              'Will clone to: ${ref.read(currentDirectoryProvider)}',
+              l10n.willCloneTo(ref.read(currentDirectoryProvider)),
               style:
                   const TextStyle(fontSize: 12, color: AppTheme.textSecondary),
             ),
@@ -53,7 +54,7 @@ Future<void> showGitCloneDialog(BuildContext context, WidgetRef ref) async {
             ],
             if (isCloning) ...[
               const SizedBox(height: 16),
-              const Row(
+              Row(
                 children: [
                   SizedBox(
                     width: 16,
@@ -61,7 +62,7 @@ Future<void> showGitCloneDialog(BuildContext context, WidgetRef ref) async {
                     child: CircularProgressIndicator(strokeWidth: 2),
                   ),
                   SizedBox(width: 8),
-                  Text('Cloning repository...'),
+                  Text(l10n.cloningRepository),
                 ],
               ),
             ],
@@ -70,7 +71,7 @@ Future<void> showGitCloneDialog(BuildContext context, WidgetRef ref) async {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
+            child: Text(l10n.cancel),
           ),
           ElevatedButton(
             onPressed: isCloning
@@ -102,7 +103,7 @@ Future<void> showGitCloneDialog(BuildContext context, WidgetRef ref) async {
                           Navigator.pop(context);
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
-                              content: Text('Cloned to $clonedPath'),
+                              content: Text(l10n.clonedTo(clonedPath)),
                               backgroundColor: Colors.green,
                             ),
                           );
@@ -124,7 +125,7 @@ Future<void> showGitCloneDialog(BuildContext context, WidgetRef ref) async {
               backgroundColor: AppTheme.secondary,
               foregroundColor: Colors.black,
             ),
-            child: const Text('Clone'),
+            child: Text(l10n.clone),
           ),
         ],
       ),

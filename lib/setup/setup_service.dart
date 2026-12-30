@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../termux/ssh_service.dart';
 import '../termux/x11_service.dart';
+import 'package:termux_flutter_ide/l10n/l10n.dart';
 import '../termux/termux_providers.dart'; // import termuxBridgeProvider
 
 /// Setup steps
@@ -148,44 +149,44 @@ class SetupService extends Notifier<SetupState> {
     // Ensure SSH is connected
     if (!sshService.isConnected) {
       state = state.copyWith(
-          isInstalling: true, installLog: '正在建立 SSH 連線...\n');
+          isInstalling: true, installLog: l10n.establishingSshConnection);
       try {
         await sshService.connect();
       } catch (e) {
         state = state.copyWith(
-            installLog: '${state.installLog}SSH 連線失敗: $e\n無法繼續安裝 X11。\n');
+            installLog: l10n.sshConnectionFailedCannotContinueInstalling((state.installLog ?? ''), e));
         return;
       }
     }
 
     state = state.copyWith(
         isInstalling: true,
-        installLog: '正在安裝 X11 圖形介面環境...\n這需要安裝多個套件，請稍候。\n\n');
+        installLog: l10n.installingTheX11GraphicalEnvironmentThis);
 
     try {
       // 1. Install x11-repo
       state = state.copyWith(
-          installLog: '${state.installLog ?? ""}正在啟用 X11 repository...\n');
+          installLog: l10n.enablingTheX11Repository(state.installLog ?? ""));
       await sshService.executeWithDetails('pkg install x11-repo -y');
 
       // 2. Fix broken dependencies (Crucial step observed in E2E)
       state = state.copyWith(
-          installLog: '${state.installLog ?? ""}正在檢查並修復套件依賴 (apt --fix-broken)...\n');
+          installLog: l10n.checkingAndRepairingPackageDependenciesApt(state.installLog ?? ""));
       // We ignore exit code here as there might be nothing to fix, but we run it just in case
       await sshService.executeWithDetails('apt --fix-broken install -y');
 
       // 3. Install termux-x11-nightly and pulseaudio
       state = state.copyWith(
-          installLog: '${state.installLog ?? ""}正在安裝 termux-x11-nightly 與 pulseaudio...\n');
+          installLog: l10n.installingTermuxX11NightlyAndPulseaudio(state.installLog ?? ""));
       final installResult = await sshService.executeWithDetails('pkg install termux-x11-nightly pulseaudio -y');
 
       if (installResult.exitCode != 0) {
-        throw Exception('安裝失敗: ${installResult.stderr}');
+        throw Exception(l10n.installationFailed2(installResult.stderr));
       }
 
       // 4. Configure environment variables in .bashrc (Persistence)
       state = state.copyWith(
-          installLog: '${state.installLog ?? ""}正在設定環境變數 (.bashrc)...\n');
+          installLog: l10n.settingEnvironmentVariablesBashrc(state.installLog ?? ""));
       
       // Check if DISPLAY is already in bashrc to avoid duplicates
       final bashrcCheck = await sshService.executeWithDetails('grep -q "DISPLAY=:0" ~/.bashrc');
@@ -195,17 +196,17 @@ class SetupService extends Notifier<SetupState> {
           await sshService.executeWithDetails('echo "export PKG_CONFIG_PATH=\$PREFIX/lib/pkgconfig" >> ~/.bashrc');
           await sshService.executeWithDetails('echo "export DISPLAY=:0" >> ~/.bashrc');
           state = state.copyWith(
-            installLog: '${state.installLog ?? ""}已加入 DISPLAY 與 TMPDIR 設定至 .bashrc\n',
+            installLog: l10n.addedDisplayAndTmpdirSettingsTo(state.installLog ?? ""),
           );
       } else {
         state = state.copyWith(
-            installLog: '${state.installLog ?? ""}環境變數已存在，跳過設定。\n',
+            installLog: l10n.environmentVariablesAlreadyExistSkipping(state.installLog ?? ""),
           );
       }
 
       state = state.copyWith(
           isInstalling: false,
-          installLog: '${state.installLog ?? ""}X11 安裝完成！\n請記得在 Android 端安裝 Termux:X11 應用程式。\n',
+          installLog: l10n.x11InstallationCompleteRememberToInstall(state.installLog ?? ""),
           isX11Installed: true,
       );
 
@@ -215,7 +216,7 @@ class SetupService extends Notifier<SetupState> {
     } catch (e) {
       state = state.copyWith(
         isInstalling: false,
-        installLog: '${state.installLog ?? ""}X11 安裝發生錯誤: $e\n',
+        installLog: l10n.x11InstallationError(state.installLog ?? "", e),
       );
     }
   }
@@ -281,12 +282,12 @@ class SetupService extends Notifier<SetupState> {
     // Ensure SSH is connected
     if (!sshService.isConnected) {
       state =
-          state.copyWith(isInstalling: true, installLog: '正在建立 SSH 連線...\n');
+          state.copyWith(isInstalling: true, installLog: l10n.establishingSshConnection);
       try {
         await sshService.connect();
       } catch (e) {
         state = state.copyWith(
-            installLog: '${state.installLog}SSH 連線失敗: $e\n嘗試使用 Bridge 安裝...\n');
+            installLog: l10n.sshConnectionFailedTryingToInstall((state.installLog ?? ''), e));
       }
     }
 
@@ -297,12 +298,12 @@ class SetupService extends Notifier<SetupState> {
     }
 
     state = state.copyWith(
-        isInstalling: true, installLog: '正在初始化安裝程序...\n請勿關閉應用程式。\n\n');
+        isInstalling: true, installLog: l10n.initializingInstallerPleaseDoNotClose);
 
     try {
-      // 1. 下載腳本
+      // 1. Download the script
       state =
-          state.copyWith(installLog: '${state.installLog ?? ""}正在下載安裝腳本...\n');
+          state.copyWith(installLog: l10n.downloadingInstallScript(state.installLog ?? ""));
 
       final downloadCmd =
           '/data/data/com.termux/files/usr/bin/curl -sLf https://raw.githubusercontent.com/ImL1s/termux-flutter-wsl/master/install_flutter_complete.sh -o ~/install_termux_flutter.sh';
@@ -310,57 +311,57 @@ class SetupService extends Notifier<SetupState> {
 
       if (downloadResult.exitCode != 0) {
         throw Exception(
-            '下載失敗 (Code ${downloadResult.exitCode}): ${downloadResult.stderr}\n${downloadResult.stdout}');
+            l10n.downloadFailedCode(downloadResult.exitCode, downloadResult.stderr, downloadResult.stdout));
       }
 
       state = state.copyWith(
-          installLog: '${state.installLog ?? ""}下載成功，正在賦予執行權限...\n');
+          installLog: l10n.downloadCompleteSettingExecutePermission(state.installLog ?? ""));
 
-      // 2. 賦予權限
+      // 2. Make it executable
       await sshService
           .executeWithDetails('chmod +x ~/install_termux_flutter.sh');
 
-      // 2.5 修復可能的 libuuid 連結問題 (Termux 常見問題)
+      // 2.5 Fix a possible libuuid link problem (common in Termux)
       state = state.copyWith(
-          installLog: '${state.installLog ?? ""}正在修復依賴套件並安裝 termux-tools...\n');
+          installLog: l10n.repairingDependenciesAndInstallingTermuxTools(state.installLog ?? ""));
       await sshService.executeWithDetails(
           'pkg install -y termux-tools libandroid-posix-semaphore libuuid 2>/dev/null || true');
 
-      // 3. 執行腳本 (使用 nohup 在背景執行，避免 SSH 連線逾時)
+      // 3. Run the script (in the background with nohup to avoid SSH timeouts)
       state = state.copyWith(
           installLog:
-              '${state.installLog ?? ""}開始執行安裝腳本...\n這個過程可能需要 5-10 分鐘。\n');
+              l10n.runningInstallScriptThisMayTake(state.installLog ?? ""));
 
-      // 使用 nohup 在背景執行腳本，輸出到 log 檔案
+      // Run the script in the background with nohup, logging to a file
       const logFile = '/data/data/com.termux/files/home/flutter_install.log';
       const installCmd =
           'nohup /data/data/com.termux/files/usr/bin/bash ~/install_termux_flutter.sh > $logFile 2>&1 &';
 
-      // 啟動背景安裝
+      // Start the background installation
       await sshService.executeWithDetails(installCmd);
 
-      // 等待一秒讓腳本開始
+      // Wait a second for the script to start
       await Future.delayed(const Duration(seconds: 1));
 
-      // 使用 tail -f 監控 log 檔案，直到安裝完成
-      // 設定一個監控迴圈，每 2 秒檢查一次
+      // Monitor the log file until the installation finishes
+      // Monitoring loop, checks every 2 seconds
       bool installComplete = false;
       int checkCount = 0;
-      const maxChecks = 300; // 最多等待 10 分鐘 (300 * 2 秒)
+      const maxChecks = 300; // Wait at most 10 minutes (300 * 2 seconds)
 
       while (!installComplete && checkCount < maxChecks) {
         await Future.delayed(const Duration(seconds: 2));
         checkCount++;
 
-        // 讀取最新的 log 內容
+        // Read the latest log contents
         final logResult = await sshService.executeWithDetails('cat $logFile');
         if (logResult.exitCode == 0) {
           state = state.copyWith(
             installLog:
-                '正在初始化安裝程序...\n請勿關閉應用程式。\n\n正在下載安裝腳本...\n下載成功，正在賦予執行權限...\n開始執行安裝腳本...\n這個過程可能需要 5-10 分鐘。\n${logResult.stdout}',
+                l10n.initializingInstallerPleaseDoNotClose2(logResult.stdout),
           );
 
-          // 檢查安裝是否完成 (腳本結尾會顯示 "Installation Complete!")
+          // Check whether the installation finished (the script prints "Installation Complete!" at the end)
           if (logResult.stdout.contains('Installation Complete!') ||
               logResult.stdout.contains('安裝完成') ||
               logResult.stdout.contains('Verify installation:')) {
@@ -368,11 +369,11 @@ class SetupService extends Notifier<SetupState> {
           }
         }
 
-        // 檢查腳本是否還在執行
+        // Check whether the script is still running
         final psResult = await sshService
             .executeWithDetails('pgrep -f install_termux_flutter || echo done');
         if (psResult.stdout.trim() == 'done' && checkCount > 5) {
-          // 腳本已結束
+          // The script has finished
           installComplete = true;
         }
       }
@@ -385,7 +386,7 @@ class SetupService extends Notifier<SetupState> {
         final flutterPath = flutterPathResult.stdout.trim();
         state = state.copyWith(
             installLog:
-                '${state.installLog ?? ""}正在修復 Flutter 及其 SDK 的執行檔路徑 (shebangs)...\n');
+                l10n.fixingExecutablePathsShebangsOfFlutter(state.installLog ?? ""));
 
         // Fix shebangs for the main binary and everything in its bin dir
         final flutterBinDir = flutterPath.replaceAll('/flutter', '');
@@ -394,21 +395,21 @@ class SetupService extends Notifier<SetupState> {
 
         state = state.copyWith(
           isInstalling: false,
-          installLog: '${state.installLog ?? ""}安裝腳本執行完畢，Flutter 已準備就緒。\n',
+          installLog: l10n.installScriptFinishedFlutterIsReady(state.installLog ?? ""),
           isFlutterInstalled: true,
         );
       } else {
         state = state.copyWith(
           isInstalling: false,
           installLog:
-              '${state.installLog ?? ""}安裝腳本執行完畢，但無法找到 Flutter 指令。\n請檢查上方日誌了解詳細資訊。\n',
+              l10n.installScriptFinishedButTheFlutter(state.installLog ?? ""),
           isFlutterInstalled: false,
         );
       }
     } catch (e) {
       state = state.copyWith(
         isInstalling: false,
-        installLog: '${state.installLog ?? ""}安裝過程中發生錯誤: $e\n',
+        installLog: l10n.errorDuringInstallation(state.installLog ?? "", e),
       );
     }
   }
@@ -420,7 +421,7 @@ class SetupService extends Notifier<SetupState> {
     state = state.copyWith(
       isInstalling: true,
       installLog:
-          '${state.installLog ?? ""}正在啟動安裝腳本 (Fallback)...\n請切換到 Termux 查看進度\n',
+          l10n.startingInstallScriptFallbackSwitchTo(state.installLog ?? ""),
     );
 
     try {
@@ -430,12 +431,12 @@ class SetupService extends Notifier<SetupState> {
       // User should manually check or call checkEnvironment()
       state = state.copyWith(
         installLog:
-            '${state.installLog ?? ""}安裝指令已發送到 Termux\n請查看 Termux 應用程式以追蹤進度\n',
+            l10n.installCommandSentToTermuxCheck(state.installLog ?? ""),
       );
     } catch (e) {
       state = state.copyWith(
         isInstalling: false,
-        installLog: '${state.installLog ?? ""}發送失敗: $e\n',
+        installLog: l10n.sendingFailed(state.installLog ?? "", e),
       );
     }
   }
@@ -456,19 +457,19 @@ class SetupService extends Notifier<SetupState> {
     // Ensure SSH is connected
     if (!sshService.isConnected) {
       state = state.copyWith(
-          isInstalling: true, installLog: '正在建立 SSH 連線...\n');
+          isInstalling: true, installLog: l10n.establishingSshConnection);
       try {
         await sshService.connect();
       } catch (e) {
         state = state.copyWith(
-            installLog: '${state.installLog}SSH 連線失敗: $e\n請先檢查連線設定。\n');
+            installLog: l10n.sshConnectionFailedPleaseCheckThe((state.installLog ?? ''), e));
         return;
       }
     }
 
     state = state.copyWith(
         isInstalling: true,
-        installLog: '正在更新系統套件並安裝 Git...\n這可能需要幾分鐘，請勿關閉。\n\n');
+        installLog: l10n.updatingSystemPackagesAndInstallingGit);
 
     try {
       // Use 'yes n' to answer 'No' to all interactive prompts during upgrade
@@ -479,14 +480,14 @@ class SetupService extends Notifier<SetupState> {
 
       state = state.copyWith(
           installLog:
-              '${state.installLog}正在執行: pkg upgrade -y && pkg install git curl wget\n(自動拒絕設定檔覆蓋以保持預設)\n\n');
+              l10n.runningPkgUpgradeYPkgInstall((state.installLog ?? '')));
 
       final result = await sshService.executeWithDetails(cmd);
 
       if (result.exitCode == 0) {
         state = state.copyWith(
           isInstalling: false,
-          installLog: '${state.installLog}安裝成功！\nGit 已就緒。\n系統已更新。\n',
+          installLog: l10n.installationSuccessfulGitIsReadyThe((state.installLog ?? '')),
           isGitInstalled: true,
         );
         // Refresh environment logic
@@ -495,13 +496,13 @@ class SetupService extends Notifier<SetupState> {
         state = state.copyWith(
           isInstalling: false,
           installLog:
-              '${state.installLog}安裝失敗 (Code ${result.exitCode}):\n${result.stderr}\n${result.stdout}\n',
+              l10n.installationFailedCode((state.installLog ?? ''), result.exitCode, result.stderr, result.stdout),
         );
       }
     } catch (e) {
       state = state.copyWith(
         isInstalling: false,
-        installLog: '${state.installLog}發生錯誤: $e\n',
+        installLog: l10n.anErrorOccurred2((state.installLog ?? ''), e),
       );
     }
   }
@@ -511,27 +512,27 @@ class SetupService extends Notifier<SetupState> {
     final sshService = ref.read(sshServiceProvider);
 
     state = state.copyWith(
-        isInstalling: true, installLog: '正在設定 Termux 權限...\n請勿關閉應用程式。\n\n');
+        isInstalling: true, installLog: l10n.configuringTermuxPermissionsPleaseDoNot);
 
     try {
       // 1. Check/Install SSH connection first
       if (!sshService.isConnected) {
         state = state.copyWith(
-            installLog: '${state.installLog}正在嘗試建立連線...\n');
+            installLog: l10n.tryingToConnect((state.installLog ?? '')));
         try {
           await sshService.connect();
         } catch (e) {
           // If SSH fails, we can't automate this via SSH.
            state = state.copyWith(
             isInstalling: false,
-            installLog: '${state.installLog}SSH 連線失敗，無法自動設定。\n請手動執行指令。\n',
+            installLog: l10n.sshConnectionFailedCannotConfigureAutomatically((state.installLog ?? '')),
           );
           return;
         }
       }
 
       state = state.copyWith(
-            installLog: '${state.installLog}SSH 連線成功，寫入設定檔...\n');
+            installLog: l10n.sshConnectedWritingConfigFile((state.installLog ?? '')));
 
       // 2. Execute command
       // mkdir -p ~/.termux
@@ -544,27 +545,27 @@ class SetupService extends Notifier<SetupState> {
       if (result.exitCode == 0) {
          state = state.copyWith(
           isInstalling: false,
-          installLog: '${state.installLog}設定成功！\nallow-external-apps 已啟用。\n設定已重載。\n',
+          installLog: l10n.configurationSuccessfulAllowExternalAppsIs((state.installLog ?? '')),
         );
       } else {
         state = state.copyWith(
           isInstalling: false,
           installLog:
-              '${state.installLog}設定失敗 (Code ${result.exitCode}):\n${result.stderr}\n${result.stdout}\n',
+              l10n.configurationFailedCode((state.installLog ?? ''), result.exitCode, result.stderr, result.stdout),
         );
       }
 
     } catch (e) {
       state = state.copyWith(
         isInstalling: false,
-        installLog: '${state.installLog}發生錯誤: $e\n',
+        installLog: l10n.anErrorOccurred2((state.installLog ?? ''), e),
       );
     }
   }
 
   /// Verify Termux connection by running a simple command
   Future<void> verifyTermuxConnection() async {
-    state = state.copyWith(isInstalling: true, installLog: '正在驗證 Termux 連線權限...\n');
+    state = state.copyWith(isInstalling: true, installLog: l10n.verifyingTermuxConnectionPermission);
     
     try {
       final result = await ref.read(termuxBridgeProvider).executeCommand('echo "connection_ok"');
@@ -572,20 +573,20 @@ class SetupService extends Notifier<SetupState> {
       if (result.exitCode == 0 && result.stdout.contains('connection_ok')) {
         state = state.copyWith(
           isInstalling: false,
-          installLog: '${state.installLog}✅ 連線驗證成功！\n權限設定正確。\n',
+          installLog: l10n.connectionVerifiedPermissionsAreSetCorrectly((state.installLog ?? '')),
         );
         // Refresh environment logic as well
         await checkEnvironment();
       } else {
         state = state.copyWith(
           isInstalling: false,
-          installLog: '${state.installLog}❌ 驗證失敗。\n請確保您已手動執行指令並授權。\n',
+          installLog: l10n.verificationFailedMakeSureYouRan((state.installLog ?? '')),
         );
       }
     } catch (e) {
       state = state.copyWith(
         isInstalling: false,
-        installLog: '${state.installLog}❌ 發生錯誤 (可能是權限被拒)：\n請確認 Android 設定中已授權 App「跑指令」的權限。\n',
+        installLog: l10n.anErrorOccurredPermissionMayHave((state.installLog ?? '')),
       );
     }
   }

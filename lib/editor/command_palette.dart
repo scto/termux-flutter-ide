@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../theme/app_theme.dart';
+import 'package:termux_flutter_ide/l10n/l10n.dart';
 
 /// Command Model
 class Command {
@@ -127,7 +128,7 @@ class _CommandPaletteWidgetState extends ConsumerState<CommandPaletteWidget> {
                     color: AppTheme.textPrimary,
                   ),
                   decoration: InputDecoration(
-                    hintText: 'Type a command...',
+                    hintText: l10n.typeACommand,
                     hintStyle: const TextStyle(color: AppTheme.textDisabled),
                     prefixIcon: const Icon(Icons.code, color: AppTheme.primary),
                     filled: true,

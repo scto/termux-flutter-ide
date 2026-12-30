@@ -18,23 +18,23 @@ name: Simplified IDE Workflow Test
 # If on setup wizard, skip through it quickly
 - runFlow:
     when:
-      visible: "歡迎"
+      visible: "Welcome"
     commands:
       - tapOn:
-          text: "開始.*"
+          text: "Start.*"
           regex: true
       - takeScreenshot: 02_setup
       - extendedWaitUntil:
-          visible: "繼續"
+          visible: "Continue"
           timeout: 30000
-      - tapOn: "繼續"
-      - tapOn: "下一步"
-      - tapOn: "下一步"
+      - tapOn: "Continue"
+      - tapOn: "Next"
+      - tapOn: "Next"
       - runFlow:
           when:
-            visible: "開始使用"
+            visible: "Start coding"
           commands:
-            - tapOn: "開始使用"
+            - tapOn: "Start coding"
 
 - takeScreenshot: 10_main_screen
 

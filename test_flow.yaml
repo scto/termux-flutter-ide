@@ -5,24 +5,24 @@ appId: com.iml1s.termux_flutter_ide
     permissions: 
       all: allow
 - takeScreenshot: setup_01_welcome
-- tapOn: "開始設定"
+- tapOn: "Start setup"
 - takeScreenshot: setup_02_env_check
 # Wait for checks to complete
 - extendedWaitUntil:
-    visible: "繼續設定"
+    visible: "Continue setup"
     timeout: 30000
 - takeScreenshot: setup_03_env_passed
-- tapOn: "繼續設定"
+- tapOn: "Continue setup"
 - takeScreenshot: setup_04_workdir
-- tapOn: "下一步"
+- tapOn: "Next"
 - takeScreenshot: setup_05_ssh
-- tapOn: "下一步"
+- tapOn: "Next"
 - takeScreenshot: setup_06_complete
-- tapOn: "開始使用"
+- tapOn: "Start coding"
 - takeScreenshot: home_screen
 # Open project (might be tricky with system picker, let's see)
-# If we are at home screen, we might see "開啟專案"
-- tapOn: "開啟專案"
+# If we are at home screen, we might see "Open Folder"
+- tapOn: "Open Folder"
 # Depending on the file picker implementation, this might vary.
 # If it's a custom file picker within the app (which I think it is based on code I saw earlier),
 # we can navigate.

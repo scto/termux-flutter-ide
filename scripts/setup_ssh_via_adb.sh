@@ -1,5 +1,5 @@
 #!/bin/bash
-# 通過 ADB 直接設置 Termux SSH
+# Set up Termux SSH directly via ADB
 
 DEVICE_ID="RFCNC0WNT9H"
 

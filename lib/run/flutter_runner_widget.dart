@@ -9,6 +9,7 @@ import '../terminal/terminal_session.dart';
 import '../core/providers.dart';
 import '../file_manager/file_operations.dart';
 import '../termux/ssh_error_dialog.dart';
+import 'package:termux_flutter_ide/l10n/l10n.dart';
 
 // VS Code Dark+ Theme Colors
 class VSCodeTerminalTheme {
@@ -138,7 +139,7 @@ class FlutterRunnerWidget extends ConsumerWidget {
                 child: configsAsync.when(
                   data: (configs) {
                     if (configs.isEmpty) {
-                      return const Text('No Configurations',
+                      return Text(l10n.noConfigurations,
                           style: TextStyle(color: Colors.grey));
                     }
                     // Select first if none selected
@@ -212,7 +213,7 @@ class FlutterRunnerWidget extends ConsumerWidget {
                       if (context.mounted) {
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
-                            content: Text('Failed to open config: $e'),
+                            content: Text(l10n.failedToOpenConfig(e)),
                             backgroundColor: Colors.red,
                           ),
                         );
@@ -220,14 +221,14 @@ class FlutterRunnerWidget extends ConsumerWidget {
                     }
                   } else {
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('No project open'),
+                      SnackBar(
+                        content: Text(l10n.noProjectOpen),
                         backgroundColor: Colors.orange,
                       ),
                     );
                   }
                 },
-                tooltip: 'Edit Configurations',
+                tooltip: l10n.editConfigurations,
               ),
 
               // ADB Connect Helper
@@ -240,22 +241,22 @@ class FlutterRunnerWidget extends ConsumerWidget {
                     builder: (context) {
                       final ipController = TextEditingController();
                       return AlertDialog(
-                        title: const Text('ADB Wireless Connect'),
+                        title: Text(l10n.adbWirelessConnect),
                         content: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Text('Enter IP:Port (e.g. 192.168.1.5:5555)'),
+                            Text(l10n.enterIpPortEG192),
                             TextField(
                               controller: ipController,
                               decoration:
-                                  const InputDecoration(hintText: 'IP:Port'),
+                                  InputDecoration(hintText: l10n.ipPort),
                             ),
                           ],
                         ),
                         actions: [
                           TextButton(
                             onPressed: () => Navigator.pop(context),
-                            child: const Text('Cancel'),
+                            child: Text(l10n.cancel),
                           ),
                           TextButton(
                             onPressed: () {
@@ -267,14 +268,14 @@ class FlutterRunnerWidget extends ConsumerWidget {
                               }
                               Navigator.pop(context);
                             },
-                            child: const Text('Connect'),
+                            child: Text(l10n.connect),
                           ),
                         ],
                       );
                     },
                   );
                 },
-                tooltip: 'ADB Connect',
+                tooltip: l10n.adbConnect,
               ),
 
               const VerticalDivider(
@@ -292,7 +293,7 @@ class FlutterRunnerWidget extends ConsumerWidget {
                               .run(selectedConfig);
                         }
                       : null,
-                  tooltip: 'Run',
+                  tooltip: l10n.run,
                   key: const Key('run_app_button'),
                 ),
                 IconButton(
@@ -300,7 +301,7 @@ class FlutterRunnerWidget extends ConsumerWidget {
                   onPressed: () {
                     ref.read(flutterRunnerServiceProvider).buildApk();
                   },
-                  tooltip: 'Build APK',
+                  tooltip: l10n.buildApk,
                   key: const Key('build_apk_button'),
                 ),
               ]
@@ -318,19 +319,19 @@ class FlutterRunnerWidget extends ConsumerWidget {
                   icon: const Icon(Icons.flash_on, color: Colors.amber),
                   onPressed: () =>
                       ref.read(flutterRunnerServiceProvider).hotReload(),
-                  tooltip: 'Hot Reload (r)',
+                  tooltip: l10n.hotReloadR,
                 ),
                 IconButton(
                   icon: const Icon(Icons.refresh, color: Colors.green),
                   onPressed: () =>
                       ref.read(flutterRunnerServiceProvider).hotRestart(),
-                  tooltip: 'Hot Restart (R)',
+                  tooltip: l10n.hotRestartR,
                 ),
                 IconButton(
                   icon: const Icon(Icons.stop, color: Colors.red),
                   onPressed: () =>
                       ref.read(flutterRunnerServiceProvider).stop(),
-                  tooltip: 'Stop',
+                  tooltip: l10n.stop,
                 ),
               ],
             ],
@@ -346,8 +347,8 @@ class FlutterRunnerWidget extends ConsumerWidget {
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: Row(
             children: [
-              const Text(
-                'Debug Console',
+              Text(
+                l10n.debugConsole,
                 style: TextStyle(
                     color: Colors.white,
                     fontSize: 13,
@@ -375,8 +376,8 @@ class FlutterRunnerWidget extends ConsumerWidget {
                           style: const TextStyle(
                               color: Colors.white, fontSize: 13),
                           textAlignVertical: TextAlignVertical.center,
-                          decoration: const InputDecoration(
-                            hintText: 'Filter',
+                          decoration: InputDecoration(
+                            hintText: l10n.filter,
                             hintStyle: TextStyle(
                                 color: Color(0xFFAAAAAA), fontSize: 13),
                             border: InputBorder.none,
@@ -402,7 +403,7 @@ class FlutterRunnerWidget extends ConsumerWidget {
                 icon: const Icon(Icons.delete_outline,
                     size: 16, color: Colors.grey),
                 onPressed: () => activeSession?.terminal.buffer.clear(),
-                tooltip: 'Clear Console',
+                tooltip: l10n.clearConsole,
                 padding: EdgeInsets.zero,
                 constraints: const BoxConstraints(),
               ),

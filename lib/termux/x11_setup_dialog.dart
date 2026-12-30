@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'x11_service.dart';
+import 'package:termux_flutter_ide/l10n/l10n.dart';
 
 /// Shows the X11 setup dialog
 Future<bool?> showX11SetupDialog(
@@ -46,9 +47,9 @@ class _X11SetupDialogState extends ConsumerState<X11SetupDialog> {
                 : const Color(0xFF89B4FA),
           ),
           const SizedBox(width: 12),
-          const Expanded(
+          Expanded(
             child: Text(
-              'X11 環境設置',
+              l10n.x11EnvironmentSetup,
               style: TextStyle(
                 color: Color(0xFFCDD6F4),
                 fontSize: 18,
@@ -64,15 +65,15 @@ class _X11SetupDialogState extends ConsumerState<X11SetupDialog> {
           children: [
             if (widget.state == X11State.notInstalled) ...[
               _buildSection(
-                '步驟 1：在 Termux 中安裝 X11',
-                '請在 Termux 終端執行以下命令：',
+                l10n.step1InstallX11InTermux,
+                l10n.runTheFollowingCommandsInThe,
               ),
               const SizedBox(height: 8),
               _buildCodeBlock(X11InstallCommands.installAll),
               const SizedBox(height: 16),
               _buildSection(
-                '步驟 2：安裝 Termux:X11 App',
-                '從 GitHub 下載並安裝 Termux:X11 Android 應用：',
+                l10n.step2InstallTheTermuxX11,
+                l10n.downloadAndInstallTheTermuxX11,
               ),
               const SizedBox(height: 8),
               _buildLinkButton(
@@ -81,17 +82,17 @@ class _X11SetupDialogState extends ConsumerState<X11SetupDialog> {
               ),
             ] else if (widget.state == X11State.installed) ...[
               _buildSection(
-                'X11 已安裝，但服務未運行',
-                '請執行以下操作：',
+                l10n.x11IsInstalledButTheService,
+                l10n.pleaseDoTheFollowing,
               ),
               const SizedBox(height: 12),
-              _buildStep(1, '開啟 Termux:X11 App'),
+              _buildStep(1, l10n.openTheTermuxX11App),
               const SizedBox(height: 8),
-              _buildStep(2, '在 Termux 中執行：'),
+              _buildStep(2, l10n.runInTermux),
               const SizedBox(height: 8),
               _buildCodeBlock('termux-x11 :0 &'),
               const SizedBox(height: 8),
-              _buildStep(3, '返回 IDE 重新執行 Run'),
+              _buildStep(3, l10n.returnToTheIdeAndRun),
             ],
             if (_installStatus != null) ...[
               const SizedBox(height: 16),
@@ -132,7 +133,7 @@ class _X11SetupDialogState extends ConsumerState<X11SetupDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(false),
-          child: const Text('取消'),
+          child: Text(l10n.cancel),
         ),
         if (widget.state == X11State.installed)
           ElevatedButton.icon(
@@ -144,7 +145,7 @@ class _X11SetupDialogState extends ConsumerState<X11SetupDialog> {
                     child: CircularProgressIndicator(strokeWidth: 2),
                   )
                 : const Icon(Icons.play_arrow, size: 18),
-            label: const Text('嘗試啟動 X11'),
+            label: Text(l10n.tryStartingX11),
             style: ElevatedButton.styleFrom(
               backgroundColor: const Color(0xFFA6E3A1),
               foregroundColor: const Color(0xFF1E1E2E),
@@ -154,7 +155,7 @@ class _X11SetupDialogState extends ConsumerState<X11SetupDialog> {
           ElevatedButton.icon(
             onPressed: () => Navigator.of(context).pop(true),
             icon: const Icon(Icons.check, size: 18),
-            label: const Text('我已安裝'),
+            label: Text(l10n.iHaveInstalledIt),
             style: ElevatedButton.styleFrom(
               backgroundColor: const Color(0xFF89B4FA),
               foregroundColor: const Color(0xFF1E1E2E),
@@ -167,7 +168,7 @@ class _X11SetupDialogState extends ConsumerState<X11SetupDialog> {
   Future<void> _tryStartX11() async {
     setState(() {
       _isInstalling = true;
-      _installStatus = '正在啟動 X11 服務...';
+      _installStatus = l10n.startingX11Service;
     });
 
     final x11Service = ref.read(x11ServiceProvider);
@@ -177,14 +178,14 @@ class _X11SetupDialogState extends ConsumerState<X11SetupDialog> {
       if (success) {
         setState(() {
           _isInstalling = false;
-          _installStatus = 'X11 服務已啟動！';
+          _installStatus = l10n.x11ServiceStarted;
         });
         await Future.delayed(const Duration(seconds: 1));
         if (mounted) Navigator.of(context).pop(true);
       } else {
         setState(() {
           _isInstalling = false;
-          _installStatus = '啟動失敗。請手動開啟 Termux:X11 App。';
+          _installStatus = l10n.startFailedPleaseOpenTheTermux;
         });
       }
     }
@@ -273,12 +274,12 @@ class _X11SetupDialogState extends ConsumerState<X11SetupDialog> {
           IconButton(
             icon: const Icon(Icons.copy, size: 16),
             color: const Color(0xFF6C7086),
-            tooltip: '複製',
+            tooltip: l10n.copy,
             onPressed: () {
               Clipboard.setData(ClipboardData(text: code.trim()));
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('已複製到剪貼板'),
+                SnackBar(
+                  content: Text(l10n.copiedToClipboard),
                   duration: Duration(seconds: 1),
                 ),
               );

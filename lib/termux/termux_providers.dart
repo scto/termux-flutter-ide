@@ -6,16 +6,16 @@ final termuxBridgeProvider = Provider<TermuxBridge>((ref) {
   return TermuxBridge();
 });
 
-/// Termux 安裝狀態
+/// Termux installation status
 final termuxInstalledProvider = FutureProvider<bool>((ref) async {
   final bridge = ref.watch(termuxBridgeProvider);
   return bridge.isTermuxInstalled();
 });
 
-/// 命令執行狀態
+/// Command execution status
 enum CommandStatus { idle, running, completed, failed }
 
-/// 命令執行狀態 Notifier
+/// Command execution status notifier
 class CommandStateNotifier extends Notifier<CommandState> {
   @override
   CommandState build() => const CommandState();
@@ -40,7 +40,7 @@ class CommandStateNotifier extends Notifier<CommandState> {
   }
 }
 
-/// 命令執行狀態
+/// Command execution status
 class CommandState {
   final CommandStatus status;
   final String? command;
@@ -57,12 +57,12 @@ class CommandState {
   bool get isFailed => status == CommandStatus.failed;
 }
 
-/// 命令執行狀態 Provider
+/// Command execution status provider
 final commandStateProvider = NotifierProvider<CommandStateNotifier, CommandState>(
   CommandStateNotifier.new,
 );
 
-/// 執行 Termux 命令的 Action Provider
+/// Action provider that runs a Termux command
 final executeCommandProvider = Provider.family<Future<TermuxResult>, String>((ref, command) async {
   final bridge = ref.read(termuxBridgeProvider);
   final notifier = ref.read(commandStateProvider.notifier);

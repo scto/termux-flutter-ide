@@ -70,9 +70,9 @@ void main() {
 
       await pumpCheckStep(tester);
 
-      expect(find.text('Termux 已安裝'), findsOneWidget);
-      expect(find.textContaining('請先安裝 Termux 應用程式'), findsOneWidget);
-      expect(find.text('下載最新版 (GitHub)'), findsOneWidget);
+      expect(find.text('Termux installed'), findsOneWidget);
+      expect(find.textContaining('Please install the Termux app first'), findsOneWidget);
+      expect(find.text('Download latest (GitHub)'), findsOneWidget);
     });
 
     testWidgets(
@@ -85,8 +85,8 @@ void main() {
 
       expect(find.textContaining('allow-external-apps'), findsOneWidget);
       // When checkPermission returns true but checkExternalAppsAllowed returns notAllowed
-      expect(find.textContaining('已偵測到權限但 Termux 拒絕執行'), findsOneWidget);
-      expect(find.text('複製並開啟 Termux'), findsOneWidget);
+      expect(find.textContaining('Permission detected, but Termux refuses'), findsOneWidget);
+      expect(find.text('Copy and open Termux'), findsOneWidget);
     });
 
     testWidgets(
@@ -96,8 +96,8 @@ void main() {
 
       await pumpCheckStep(tester);
 
-      expect(find.text('Draw Over Apps 權限'), findsOneWidget);
-      expect(find.text('前往設定'), findsOneWidget);
+      expect(find.text('Draw over apps permission'), findsOneWidget);
+      expect(find.text('Open settings'), findsOneWidget);
 
       // Clear pending auto-proceed timer (since warning doesn't block proceed)
       await tester.pump(const Duration(seconds: 1));
@@ -109,9 +109,9 @@ void main() {
 
       await pumpCheckStep(tester);
 
-      expect(find.text('Termux 環境變數'), findsOneWidget);
-      expect(find.text('無法存取 \$PREFIX/usr/bin'), findsOneWidget);
-      expect(find.text('修復'), findsOneWidget);
+      expect(find.text('Termux environment variables'), findsOneWidget);
+      expect(find.text('Cannot access \$PREFIX/usr/bin'), findsOneWidget);
+      expect(find.text('Fix'), findsOneWidget);
     });
 
     testWidgets('Case: Command Timeout -> UI should recover and show error',
@@ -151,7 +151,7 @@ void main() {
 
       // UI should have stopped searching and displayed results (even if some failed due to "unknown"/timeout)
       expect(find.byType(CircularProgressIndicator), findsNothing);
-      expect(find.text('重新檢查'), findsOneWidget);
+      expect(find.text('Check again'), findsOneWidget);
 
       // Clear pending timers if any
       await tester.pump(const Duration(seconds: 1));

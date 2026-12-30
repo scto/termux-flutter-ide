@@ -1,93 +1,93 @@
-# 專案背景與資源研究
+# Project background and resource research
 
-## 📋 專案起源
+## 📋 Origin
 
-此專案旨在結合以下兩個專案，打造 Android 上完整的 Flutter IDE：
+This project combines the following two projects into a complete Flutter IDE on Android:
 
-1. **[termux-app](https://github.com/termux/termux-app)** - Android 終端模擬器
-2. **[termux-flutter-wsl](https://gitlab.com/aa22396584/termux-flutter-wsl)** - 世界首個完整的 Termux Flutter 開發環境
+1. **[termux-app](https://github.com/termux/termux-app)** - Android terminal emulator
+2. **[termux-flutter-wsl](https://gitlab.com/aa22396584/termux-flutter-wsl)** - the first complete Flutter development environment for Termux
 
-### termux-flutter-wsl 能力
+### What termux-flutter-wsl can do
 
 ```
-📱 Android 設備
+📱 Android device
     ↓
-🖥️ Termux 終端
+🖥️ Termux terminal
     ↓
-✍️ 編寫程式碼 (vim/nano/code-server)
+✍️ Write code (vim/nano/code-server)
     ↓
 🔥 flutter run → Hot Reload!
     ↓
-📦 flutter build apk → 產出 APK
+📦 flutter build apk → build the APK
     ↓
-📲 直接安裝測試
+📲 Install and test right away
 ```
 
-**特點：**
-- Flutter 3.35.0+ 完整支援
-- `flutter build apk` 在 ARM64 原生運行
-- Hot Reload 支援
-- 不需要電腦、模擬器或雲端服務
+**Highlights:**
+- Full support for Flutter 3.35.0+
+- `flutter build apk` runs natively on ARM64
+- Hot Reload support
+- No computer, emulator or cloud service needed
 
 ---
 
-## 🔍 可用資源研究結果
+## 🔍 Research results
 
-### 方案一：Flutter 原生編輯器（✅ 採用）
+### Option 1: Native Flutter editor (✅ chosen)
 
-直接用 Flutter 建構 IDE 介面：
+Build the IDE UI directly with Flutter:
 
-| 套件 | 功能 | 連結 |
+| Package | Features | Link |
 |------|------|------|
-| **flutter_code_editor** | 100+ 語言語法高亮、程式碼摺疊、自動完成、主題 | [akvelon/flutter-code-editor](https://github.com/akvelon/flutter-code-editor) |
-| **Re-Editor** | 輕量級文字/程式碼編輯器 | [pub.dev](https://pub.dev/packages/re_editor) |
-| **syntax_highlight** | TextMate 規則語法高亮 | [pub.dev](https://pub.dev/packages/syntax_highlight) |
-| **xterm** | 終端機模擬器 | [pub.dev](https://pub.dev/packages/xterm) |
+| **flutter_code_editor** | Syntax highlighting for 100+ languages, code folding, completion, themes | [akvelon/flutter-code-editor](https://github.com/akvelon/flutter-code-editor) |
+| **Re-Editor** | Lightweight text/code editor | [pub.dev](https://pub.dev/packages/re_editor) |
+| **syntax_highlight** | Syntax highlighting with TextMate rules | [pub.dev](https://pub.dev/packages/syntax_highlight) |
+| **xterm** | Terminal emulator | [pub.dev](https://pub.dev/packages/xterm) |
 
-### 方案二：Web 編輯器整合
+### Option 2: Web editor integration
 
-| 工具 | 說明 | 適用場景 |
+| Tool | Notes | Use case |
 |------|------|----------|
-| **code-server** | VS Code Web 版，可在 Termux 運行 | 需要完整 VS Code 體驗 |
-| **Monaco Editor** | VS Code 核心編輯器 | 透過 WebView 嵌入 |
+| **code-server** | VS Code for the web, runs in Termux | Full VS Code experience |
+| **Monaco Editor** | VS Code's editor core | Embedded via WebView |
 
-### 方案三：現有 Android 編輯器
+### Option 3: Existing Android editors
 
-| 應用 | 說明 | 連結 |
+| App | Notes | Link |
 |------|------|------|
-| **Acode** | 開源 Android 程式碼編輯器，支援 Dart | [acode.app](https://acode.app) |
-| **Acode Dart Plugin** | Dart 語言支援、自動完成、格式化 | [acode.app/plugin](https://acode.app/plugin/acode.dart) |
+| **Acode** | Open source Android code editor with Dart support | [acode.app](https://acode.app) |
+| **Acode Dart Plugin** | Dart language support, completion, formatting | [acode.app/plugin](https://acode.app/plugin/acode.dart) |
 
 ---
 
-## 🏗️ 技術決策
+## 🏗️ Technical decisions
 
-### 為什麼選擇 Flutter 原生 IDE？
+### Why a native Flutter IDE?
 
-1. ✅ 可直接使用 `flutter_code_editor` 提供完整編輯功能
-2. ✅ 與 Termux 深度整合（透過 Intent 或 Plugin）
-3. ✅ 原生 UI 效能最佳
-4. ✅ 可搭配 `termux-flutter-wsl` 無縫運作
-5. ✅ 未來可擴展到其他平台
+1. ✅ `flutter_code_editor` provides complete editing features out of the box
+2. ✅ Deep integration with Termux (via Intent or plugin)
+3. ✅ Best performance with a native UI
+4. ✅ Works seamlessly with `termux-flutter-wsl`
+5. ✅ Can be extended to other platforms later
 
-### 採用的套件版本（2024-12 最新）
+### Package versions used (latest as of 2024-12)
 
-| 套件 | 版本 | 說明 |
+| Package | Version | Notes |
 |------|------|------|
-| flutter_code_editor | 0.3.5 | 2025-09 發布 |
-| flutter_riverpod | 3.1.0 | 2025-12 發布，使用新 Notifier API |
-| go_router | 17.0.1 | 2025 最新 |
-| xterm | 4.0.0 | 2024-02 發布 |
-| file_picker | 10.3.8 | 2025 最新 |
+| flutter_code_editor | 0.3.5 | Released 2025-09 |
+| flutter_riverpod | 3.1.0 | Released 2025-12, uses the new Notifier API |
+| go_router | 17.0.1 | Latest in 2025 |
+| xterm | 4.0.0 | Released 2024-02 |
+| file_picker | 10.3.8 | Latest in 2025 |
 
 ---
 
-## 🔗 Termux 整合方案
+## 🔗 Termux integration options
 
-### 方案 A：Intent 通訊
+### Option A: Intent communication
 
 ```dart
-// 發送指令到 Termux
+// Send a command to Termux
 Intent intent = Intent();
 intent.setClassName("com.termux", "com.termux.app.RunCommandService");
 intent.setAction("com.termux.RUN_COMMAND");
@@ -95,48 +95,48 @@ intent.putExtra("com.termux.RUN_COMMAND_PATH", "/data/data/com.termux/files/usr/
 intent.putExtra("com.termux.RUN_COMMAND_ARGUMENTS", ["run"]);
 ```
 
-### 方案 B：Termux:API 整合
+### Option B: Termux:API integration
 
-使用 [termux-api](https://github.com/termux/termux-api) 套件進行更深度的系統整合。
+Use the [termux-api](https://github.com/termux/termux-api) package for deeper system integration.
 
-### 方案 C：Socket IPC
+### Option C: Socket IPC
 
-本地 Unix Socket 通訊，適合複雜的雙向資料交換。
-
----
-
-## 📚 參考專案
-
-### 核心依賴
-- [flutter_code_editor](https://github.com/akvelon/flutter-code-editor) - 程式碼編輯器套件
-- [xterm.dart](https://github.com/nicklockwood/xterm.dart) - 終端機模擬
-- [riverpod](https://riverpod.dev) - 狀態管理
-
-### 相關專案
-- [termux-flutter-wsl](https://gitlab.com/aa22396584/termux-flutter-wsl) - Termux Flutter 環境
-- [termux-app](https://github.com/termux/termux-app) - Android 終端模擬器
-- [termux-api](https://github.com/termux/termux-api) - Termux API 套件
-- [code-server](https://github.com/coder/code-server) - VS Code Web 版
-
-### 靈感來源
-- [Acode](https://github.com/nicklockwood/Acode) - Android 開源程式碼編輯器
-- [DartPad](https://dartpad.dev) - 線上 Dart/Flutter 編輯器
+Local Unix socket communication, suited for complex two-way data exchange.
 
 ---
 
-## 📝 開發筆記
+## 📚 Reference projects
 
-### 2024-12-30 初始建立
+### Core dependencies
+- [flutter_code_editor](https://github.com/akvelon/flutter-code-editor) - code editor package
+- [xterm.dart](https://github.com/nicklockwood/xterm.dart) - terminal emulation
+- [riverpod](https://riverpod.dev) - state management
 
-- 建立 Flutter 專案，使用 FVM 3.38.5
-- 整合 flutter_code_editor 0.3.5
-- 實作基礎 UI：編輯器、檔案樹、終端機
-- 使用 Riverpod 3.x NotifierProvider（StateProvider 已棄用）
-- APK 建置成功
+### Related projects
+- [termux-flutter-wsl](https://gitlab.com/aa22396584/termux-flutter-wsl) - Flutter environment for Termux
+- [termux-app](https://github.com/termux/termux-app) - Android terminal emulator
+- [termux-api](https://github.com/termux/termux-api) - Termux API package
+- [code-server](https://github.com/coder/code-server) - VS Code for the web
 
-### TODO
+### Inspiration
+- [Acode](https://github.com/nicklockwood/Acode) - open source Android code editor
+- [DartPad](https://dartpad.dev) - online Dart/Flutter editor
 
-1. **Termux Bridge** - 實作與 Termux 的通訊
-2. **檔案系統** - 真實檔案讀寫
-3. **Dart 分析器** - 整合 Analysis Server
-4. **專案管理** - 開啟/建立專案功能
+---
+
+## 📝 Development notes
+
+### 2024-12-30 Initial setup
+
+- Created the Flutter project with FVM 3.38.5
+- Integrated flutter_code_editor 0.3.5
+- Built the basic UI: editor, file tree, terminal
+- Used Riverpod 3.x NotifierProvider (StateProvider is deprecated)
+- APK build succeeded
+
+### TODO (at that time)
+
+1. **Termux Bridge** - communication with Termux
+2. **File system** - real file read/write
+3. **Dart analyzer** - Analysis Server integration
+4. **Project management** - open/create projects

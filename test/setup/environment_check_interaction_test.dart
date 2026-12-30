@@ -60,8 +60,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(checkCount, 1);
 
-    // Find and tap "重新檢查"
-    final reCheckButton = find.text('重新檢查');
+    // Find and tap "Check again"
+    final reCheckButton = find.text('Check again');
     expect(reCheckButton, findsOneWidget);
 
     await tester.tap(reCheckButton);
@@ -100,8 +100,8 @@ void main() {
 
     await tester.pumpAndSettle();
 
-    // Verify "SSH 服務狀態" row exists (shows when sshd is not running)
-    expect(find.text('SSH 服務狀態'), findsOneWidget);
+    // Verify the "SSH service status" row exists (shows when sshd is not running)
+    expect(find.text('SSH service status'), findsOneWidget);
 
     // Verify copy icon exists (SSH item has onCopy callback)
     final copyButton = find.byIcon(Icons.copy);
@@ -128,7 +128,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // Verification: SnackBar should appear (searching for content is often more robust)
-    expect(find.textContaining('已複製'), findsOneWidget);
+    expect(find.textContaining('copied to clipboard'), findsOneWidget);
     print(
         'VERIFIED: Copy button is clickable and shows confirmation SnackBar.');
   });

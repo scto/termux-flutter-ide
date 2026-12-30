@@ -1,15 +1,15 @@
 #!/usr/bin/env dart
-// 直接測試 Termux 核心服務 - 不依賴 Flutter 測試框架
-// 運行方式: dart run scripts/test_termux_direct.dart
+// Test the Termux core services directly - no Flutter test framework
+// Run with: dart run scripts/test_termux_direct.dart
 //
-// 這個腳本直接使用 Android Debug Bridge (adb) 來測試 Termux 功能
-// 繞過 Flutter integration test 框架的連接問題
+// This script uses the Android Debug Bridge (adb) to test Termux features
+// and bypasses connection problems of the Flutter integration test framework
 
 import 'dart:io';
 import 'dart:convert';
 
 void main() async {
-  print('\n🔍 Termux 核心服務直接測試\n');
+  print('\n🔍 Direct test of the Termux core services\n');
   print('=' * 60);
 
   final tester = TermuxDirectTester();
@@ -32,42 +32,42 @@ class TermuxDirectTester {
       await _testSshdStatus();
       await _testAutoSetup();
 
-      _log('\n✅ 所有測試完成！');
+      _log('\n✅ All tests finished!');
     } catch (e, stack) {
-      _log('\n❌ 測試失敗: $e');
+      _log('\n❌ Test failed: $e');
       _log('Stack: $stack');
     }
   }
 
   Future<void> _testAdbConnection() async {
-    _log('\n【測試 1】ADB 連接');
+    _log('\n[Test 1] ADB connection');
 
     final result = await Process.run('adb', ['devices']);
     if (result.exitCode != 0) {
-      throw Exception('adb 命令失敗: ${result.stderr}');
+      throw Exception('adb command failed: ${result.stderr}');
     }
 
     final output = result.stdout.toString();
     if (output.contains(deviceId)) {
-      _log('✅ 設備已連接: $deviceId');
+      _log('✅ Device connected: $deviceId');
     } else {
-      throw Exception('設備未找到: $deviceId\n$output');
+      throw Exception('Device not found: $deviceId\n$output');
     }
   }
 
   Future<void> _testTermuxInstallation() async {
-    _log('\n【測試 2】Termux 安裝狀態');
+    _log('\n[Test 2] Termux installation');
 
-    // 檢查 Termux 包是否安裝
+    // Check whether the Termux package is installed
     final result = await Process.run(
       'adb',
       ['-s', deviceId, 'shell', 'pm', 'list', 'packages', 'com.termux']
     );
 
     if (result.stdout.toString().contains('com.termux')) {
-      _log('✅ Termux 已安裝');
+      _log('✅ Termux is installed');
 
-      // 獲取 UID
+      // Get the UID
       final uidResult = await Process.run(
         'adb',
         ['-s', deviceId, 'shell', 'id', '-u']
@@ -75,116 +75,116 @@ class TermuxDirectTester {
       final uid = uidResult.stdout.toString().trim();
       _log('  UID: $uid');
     } else {
-      _log('❌ Termux 未安裝');
+      _log('❌ Termux is not installed');
     }
   }
 
   Future<void> _testTermuxCommand() async {
-    _log('\n【測試 3】執行 Termux 命令');
+    _log('\n[Test 3] Run Termux commands');
 
-    // 測試簡單命令
-    _log('📝 測試 whoami...');
+    // Test a simple command
+    _log('📝 Testing whoami...');
     final result = await _runTermuxCommand('whoami');
 
     if (result.exitCode == 0) {
       _log('✅ whoami: ${result.stdout.trim()}');
     } else {
-      _log('❌ whoami 失敗');
+      _log('❌ whoami failed');
       _log('  Exit code: ${result.exitCode}');
       _log('  Stderr: ${result.stderr}');
 
-      // 可能是 allow-external-apps 問題
-      _log('\n⚠️ 可能需要啟用 allow-external-apps');
-      _log('  請在 Termux 中運行: ');
-      _log('    設置 → 允許來自外部應用的執行');
+      // Possibly an allow-external-apps problem
+      _log('\n⚠️ allow-external-apps may need to be enabled');
+      _log('  Run in Termux: ');
+      _log('    Settings → Allow external apps');
     }
   }
 
   Future<void> _testSshdStatus() async {
-    _log('\n【測試 4】SSH 服務狀態');
+    _log('\n[Test 4] SSH service status');
 
-    // 檢查 sshd 進程
+    // Check the sshd process
     final psResult = await _runTermuxCommand('pgrep sshd');
 
     if (psResult.exitCode == 0 && psResult.stdout.trim().isNotEmpty) {
-      _log('✅ sshd 正在運行 (PID: ${psResult.stdout.trim()})');
+      _log('✅ sshd is running (PID: ${psResult.stdout.trim()})');
 
-      // 檢查端口
+      // Check the port
       final portResult = await _runTermuxCommand(
         'netstat -tuln 2>/dev/null | grep 8022 || echo "not found"'
       );
-      _log('  端口 8022: ${portResult.stdout.trim()}');
+      _log('  Port 8022: ${portResult.stdout.trim()}');
     } else {
-      _log('❌ sshd 未運行');
-      _log('  需要安裝並啟動 SSH 服務');
+      _log('❌ sshd is not running');
+      _log('  The SSH service needs to be installed and started');
     }
   }
 
   Future<void> _testAutoSetup() async {
-    _log('\n【測試 5】自動設置 SSH');
+    _log('\n[Test 5] Automatic SSH setup');
 
-    _log('📋 檢查 openssh 是否已安裝...');
+    _log('📋 Checking whether openssh is installed...');
     final checkResult = await _runTermuxCommand('which sshd');
 
     if (checkResult.exitCode == 0) {
-      _log('✅ openssh 已安裝: ${checkResult.stdout.trim()}');
+      _log('✅ openssh installed: ${checkResult.stdout.trim()}');
     } else {
-      _log('⚠️ openssh 未安裝，嘗試安裝...');
+      _log('⚠️ openssh is not installed, trying to install...');
 
-      // 安裝 openssh
-      _log('📦 正在安裝 openssh...');
+      // Install openssh
+      _log('📦 Installing openssh...');
       final installResult = await _runTermuxCommand('pkg install openssh -y');
 
       if (installResult.exitCode == 0) {
-        _log('✅ openssh 安裝成功');
+        _log('✅ openssh installed');
       } else {
-        _log('❌ openssh 安裝失敗');
+        _log('❌ openssh installation failed');
         _log('  Stderr: ${installResult.stderr}');
         return;
       }
     }
 
-    // 設置密碼
-    _log('\n🔐 設置 Termux 密碼...');
-    _log('  使用默認密碼: termux');
+    // Set the password
+    _log('\n🔐 Setting the Termux password...');
+    _log('  Using the default password: termux');
     final passwdResult = await _runTermuxCommand(
       'echo -e "termux\ntermux" | passwd'
     );
 
     if (passwdResult.exitCode == 0) {
-      _log('✅ 密碼設置成功');
+      _log('✅ Password set');
     } else {
-      _log('⚠️ 密碼設置可能失敗（可能已設置過）');
+      _log('⚠️ Setting the password may have failed (maybe it is already set)');
     }
 
-    // 啟動 sshd
-    _log('\n🚀 啟動 sshd...');
+    // Start sshd
+    _log('\n🚀 Starting sshd...');
     final sshdResult = await _runTermuxCommand('sshd');
 
     if (sshdResult.exitCode == 0) {
-      _log('✅ sshd 啟動成功');
+      _log('✅ sshd started');
 
-      // 等待啟動
+      // Wait for startup
       await Future.delayed(const Duration(seconds: 2));
 
-      // 驗證
+      // Verify
       final verifyResult = await _runTermuxCommand('pgrep sshd');
       if (verifyResult.exitCode == 0) {
-        _log('✅ sshd 運行確認 (PID: ${verifyResult.stdout.trim()})');
+        _log('✅ sshd confirmed running (PID: ${verifyResult.stdout.trim()})');
       }
     } else {
-      _log('⚠️ sshd 啟動可能失敗');
-      _log('  可能已經在運行');
+      _log('⚠️ Starting sshd may have failed');
+      _log('  It may already be running');
     }
   }
 
-  /// 通過 adb 在 Termux 中執行命令
+  /// Runs a command in Termux via adb
   Future<ProcessResult> _runTermuxCommand(String command) async {
-    // 設置完整的 Termux 環境
+    // Set up the full Termux environment
     const termuxPrefix = '/data/data/com.termux/files/usr';
     const termuxHome = '/data/data/com.termux/files/home';
 
-    // 構建完整的環境和命令
+    // Build the full environment and command
     final fullCommand = '''
 export PREFIX=$termuxPrefix
 export HOME=$termuxHome
@@ -194,7 +194,7 @@ cd $termuxHome
 $command
 ''';
 
-    // 方法 1: 嘗試使用 run-as 直接在 Termux 環境中執行
+    // Option 1: try run-as to run directly in the Termux environment
     var result = await Process.run(
       'adb',
       [
@@ -205,12 +205,12 @@ $command
       ]
     );
 
-    // 如果 run-as 不可用（需要 debuggable），使用 am broadcast
+    // If run-as is not available (needs debuggable), use am broadcast
     if (result.exitCode != 0 && result.stderr.toString().contains('not debuggable')) {
-      _log('  ℹ️ run-as 不可用，使用 Intent 方式');
+      _log('  ℹ️ run-as not available, using an Intent');
 
-      // 通過 am 啟動 Termux 並執行命令
-      // 這種方式不會返回輸出，但可以觸發執行
+      // Start Termux via am and run the command
+      // This does not return output, but triggers execution
       final base64Command = base64.encode(utf8.encode(command));
 
       result = await Process.run(
@@ -226,11 +226,11 @@ $command
         ]
       );
 
-      // Intent 方式無法直接獲取輸出，返回特殊結果
+      // The Intent approach cannot capture output, so return a special result
       return ProcessResult(
         result.pid,
-        0,  // 假設成功
-        '(Intent 已發送，無法獲取輸出)',
+        0,  // Assume success
+        '(Intent sent, output not available)',
         ''
       );
     }

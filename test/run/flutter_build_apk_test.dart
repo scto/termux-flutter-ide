@@ -85,7 +85,7 @@ void main() {
 
       expect(result, isNull);
       expect(nullContainer.read(runnerStateProvider), equals(RunnerState.error));
-      expect(nullContainer.read(runnerErrorProvider), contains('請先開啟 Flutter 專案'));
+      expect(nullContainer.read(runnerErrorProvider), contains('Please open a Flutter project first'));
 
       nullContainer.dispose();
     });

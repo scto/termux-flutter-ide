@@ -40,6 +40,7 @@ import 'keyboard_shortcuts_dialog.dart';
 
 import '../core/keyboard_shortcuts.dart';
 import '../core/input_adaptive.dart';
+import 'package:termux_flutter_ide/l10n/l10n.dart';
 
 enum BottomPanelTab { terminal, problems }
 
@@ -92,7 +93,7 @@ class _EditorPageState extends ConsumerState<EditorPage>
     registry.register(
       Command(
         id: 'flutter.run',
-        title: 'Run Flutter App',
+        title: l10n.runFlutterApp,
         category: 'Flutter',
         icon: Icons.play_arrow,
         action: _runFlutter,
@@ -102,7 +103,7 @@ class _EditorPageState extends ConsumerState<EditorPage>
     registry.register(
       Command(
         id: 'flutter.build.apk',
-        title: 'Build APK',
+        title: l10n.buildApk,
         category: 'Flutter',
         icon: Icons.build,
         action: _buildApk,
@@ -112,7 +113,7 @@ class _EditorPageState extends ConsumerState<EditorPage>
     registry.register(
       Command(
         id: 'view.toggleTerminal',
-        title: 'Toggle Terminal',
+        title: l10n.toggleTerminal,
         category: 'View',
         icon: Icons.terminal,
         action: () {
@@ -124,7 +125,7 @@ class _EditorPageState extends ConsumerState<EditorPage>
     registry.register(
       Command(
         id: 'view.toggleAI',
-        title: 'Toggle AI Assistant',
+        title: l10n.toggleAiAssistant,
         category: 'View',
         icon: Icons.psychology,
         action: () {
@@ -136,7 +137,7 @@ class _EditorPageState extends ConsumerState<EditorPage>
     registry.register(
       Command(
         id: 'file.save',
-        title: 'Save File',
+        title: l10n.saveFile,
         category: 'File',
         icon: Icons.save,
         action: () {
@@ -148,7 +149,7 @@ class _EditorPageState extends ConsumerState<EditorPage>
     registry.register(
       Command(
         id: 'flutter.create',
-        title: 'New Flutter Project',
+        title: l10n.newFlutterProject,
         category: 'Flutter',
         icon: Icons.add_circle_outline,
         action: _createNewProject,
@@ -158,7 +159,7 @@ class _EditorPageState extends ConsumerState<EditorPage>
     registry.register(
       Command(
         id: 'flutter.pub.add',
-        title: 'Add Dependency (Pubspec Assist)',
+        title: l10n.addDependencyPubspecAssist,
         category: 'Flutter',
         icon: Icons.library_add,
         action: () => showPackageSearchDialog(context),
@@ -168,7 +169,7 @@ class _EditorPageState extends ConsumerState<EditorPage>
     registry.register(
       Command(
         id: 'editor.goToDefinition',
-        title: 'Go to Definition',
+        title: l10n.goToDefinition,
         category: 'Editor',
         icon: Icons.search,
         action: _goToDefinition,
@@ -178,7 +179,7 @@ class _EditorPageState extends ConsumerState<EditorPage>
     registry.register(
       Command(
         id: 'editor.findReferences',
-        title: 'Find References',
+        title: l10n.findReferences,
         category: 'Editor',
         icon: Icons.link,
         action: _findReferences,
@@ -188,7 +189,7 @@ class _EditorPageState extends ConsumerState<EditorPage>
     registry.register(
       Command(
         id: 'editor.format',
-        title: 'Format Document',
+        title: l10n.formatDocument,
         category: 'Editor',
         icon: Icons.format_align_left,
         action: _formatDocument,
@@ -198,7 +199,7 @@ class _EditorPageState extends ConsumerState<EditorPage>
     registry.register(
       Command(
         id: 'editor.find',
-        title: 'Find in File',
+        title: l10n.findInFile,
         category: 'Editor',
         icon: Icons.search,
         action: _openFindReplace,
@@ -208,7 +209,7 @@ class _EditorPageState extends ConsumerState<EditorPage>
     registry.register(
       Command(
         id: 'editor.replace',
-        title: 'Replace in File',
+        title: l10n.replaceInFile,
         category: 'Editor',
         icon: Icons.find_replace,
         action: _openFindReplaceWithReplace,
@@ -218,7 +219,7 @@ class _EditorPageState extends ConsumerState<EditorPage>
     registry.register(
       Command(
         id: 'editor.projectSearch',
-        title: 'Search in Workspace',
+        title: l10n.searchInWorkspace,
         category: 'Search',
         icon: Icons.search,
         action: _openProjectSearch,
@@ -228,7 +229,7 @@ class _EditorPageState extends ConsumerState<EditorPage>
     registry.register(
       Command(
         id: 'editor.rename',
-        title: 'Rename Symbol',
+        title: l10n.renameSymbol,
         category: 'Editor',
         icon: Icons.edit,
         action: _renameSymbol,
@@ -238,7 +239,7 @@ class _EditorPageState extends ConsumerState<EditorPage>
     registry.register(
       Command(
         id: 'editor.workspaceSymbol',
-        title: 'Search Symbols',
+        title: l10n.searchSymbols,
         category: 'Editor',
         icon: Icons.account_tree,
         action: _showWorkspaceSymbolSearch,
@@ -248,7 +249,7 @@ class _EditorPageState extends ConsumerState<EditorPage>
     registry.register(
       Command(
         id: 'editor.recentFiles',
-        title: 'Recent Files',
+        title: l10n.recentFiles,
         category: 'Navigation',
         icon: Icons.history,
         action: _showRecentFiles,
@@ -258,7 +259,7 @@ class _EditorPageState extends ConsumerState<EditorPage>
     registry.register(
       Command(
         id: 'flutter.verify',
-        title: 'Verify Flutter Toolchain',
+        title: l10n.verifyFlutterToolchain,
         category: 'Flutter',
         icon: Icons.fact_check,
         action: _verifyFlutter,
@@ -268,7 +269,7 @@ class _EditorPageState extends ConsumerState<EditorPage>
     registry.register(
       Command(
         id: 'editor.keyboardShortcuts',
-        title: 'Keyboard Shortcuts',
+        title: l10n.keyboardShortcuts,
         category: 'Help',
         icon: Icons.keyboard,
         action: () => showKeyboardShortcutsDialog(context),
@@ -440,12 +441,12 @@ class _EditorPageState extends ConsumerState<EditorPage>
             icon: const Icon(Icons.play_arrow,
                 color: Color(0xFFCBA6F7), size: 20),
             onPressed: _runFlutter,
-            tooltip: 'Run',
+            tooltip: l10n.run,
           ),
           IconButton(
             icon: const Icon(Icons.save, color: Color(0xFFCBA6F7), size: 20),
             onPressed: () => ref.read(saveTriggerProvider.notifier).trigger(),
-            tooltip: 'Save',
+            tooltip: l10n.save,
           ),
         ],
       ),
@@ -469,16 +470,16 @@ class _EditorPageState extends ConsumerState<EditorPage>
             Container(
               color: const Color(0xFF11111B),
               constraints: const BoxConstraints(minHeight: 48),
-              child: const TabBar(
+              child: TabBar(
                 labelPadding: EdgeInsets.symmetric(horizontal: 12),
                 indicatorWeight: 3,
                 tabs: [
-                  Tab(icon: Icon(Icons.terminal, size: 20), text: 'Terminal'),
+                  Tab(icon: Icon(Icons.terminal, size: 20), text: l10n.terminal),
                   Tab(
                       icon: Icon(Icons.warning_amber, size: 20),
-                      text: 'Problems'),
-                  Tab(icon: Icon(Icons.bug_report, size: 20), text: 'Debug'),
-                  Tab(icon: Icon(Icons.play_circle, size: 20), text: 'Runner'),
+                      text: l10n.problems),
+                  Tab(icon: Icon(Icons.bug_report, size: 20), text: l10n.debug),
+                  Tab(icon: Icon(Icons.play_circle, size: 20), text: l10n.runner),
                 ],
               ),
             ),
@@ -530,17 +531,17 @@ class _EditorPageState extends ConsumerState<EditorPage>
           IconButton(
             icon: const Icon(Icons.play_arrow, color: Color(0xFFCBA6F7)),
             onPressed: _runFlutter,
-            tooltip: 'Run',
+            tooltip: l10n.run,
           ),
           IconButton(
             icon: const Icon(Icons.save, color: Color(0xFFCBA6F7)),
             onPressed: () => ref.read(saveTriggerProvider.notifier).trigger(),
-            tooltip: 'Save',
+            tooltip: l10n.save,
           ),
           IconButton(
             icon: const Icon(Icons.psychology),
             onPressed: _showAIMobile,
-            tooltip: 'AI Assistant',
+            tooltip: l10n.aiAssistant,
           ),
         ],
       ),
@@ -575,10 +576,10 @@ class _EditorPageState extends ConsumerState<EditorPage>
                         children: [
                           Container(
                             color: const Color(0xFF181825),
-                            child: const TabBar(
+                            child: TabBar(
                               tabs: [
-                                Tab(text: 'Terminal'),
-                                Tab(text: 'Problems'),
+                                Tab(text: l10n.terminal),
+                                Tab(text: l10n.problems),
                               ],
                             ),
                           ),
@@ -612,18 +613,18 @@ class _EditorPageState extends ConsumerState<EditorPage>
 
   PreferredSizeWidget _buildDesktopAppBar() {
     return AppBar(
-      title: const Text('Termux Flutter IDE'),
+      title: Text(l10n.termuxFlutterIde),
       automaticallyImplyLeading: false,
       actions: [
         IconButton(
           icon: const Icon(Icons.play_arrow),
           onPressed: _runFlutter,
-          tooltip: 'Flutter Run',
+          tooltip: l10n.flutterRun,
         ),
         IconButton(
           icon: const Icon(Icons.build),
           onPressed: _buildApk,
-          tooltip: 'Build APK',
+          tooltip: l10n.buildApk,
         ),
       ],
     );
@@ -654,7 +655,7 @@ class _EditorPageState extends ConsumerState<EditorPage>
             icon: const Icon(Icons.fact_check, color: Color(0xFFA6E3A1)),
             key: const Key('appbar_verify_action'),
             onPressed: _verifyFlutter,
-            tooltip: 'Verify Flutter',
+            tooltip: l10n.verifyFlutter,
           ),
           IconButton(
             icon: const Icon(Icons.play_arrow, color: Color(0xFFCBA6F7)),
@@ -664,13 +665,13 @@ class _EditorPageState extends ConsumerState<EditorPage>
           IconButton(
             icon: const Icon(Icons.save, color: Color(0xFFCBA6F7)),
             onPressed: () => ref.read(saveTriggerProvider.notifier).trigger(),
-            tooltip: 'Save',
+            tooltip: l10n.save,
           ),
 
           IconButton(
             icon: const Icon(Icons.psychology, size: 28),
             onPressed: _showAIMobile,
-            tooltip: 'AI Assistant',
+            tooltip: l10n.aiAssistant,
           ),
         ],
       ),
@@ -687,11 +688,11 @@ class _EditorPageState extends ConsumerState<EditorPage>
         selectedItemColor: const Color(0xFFCBA6F7),
         unselectedItemColor: Colors.grey,
         type: BottomNavigationBarType.fixed,
-        items: const [
-          BottomNavigationBarItem(icon: Icon(Icons.folder), label: 'Explorer'),
+        items: [
+          BottomNavigationBarItem(icon: Icon(Icons.folder), label: l10n.explorer),
           BottomNavigationBarItem(
-              icon: Icon(Icons.terminal), label: 'Terminal'),
-          BottomNavigationBarItem(icon: Icon(Icons.search), label: 'Search'),
+              icon: Icon(Icons.terminal), label: l10n.terminal),
+          BottomNavigationBarItem(icon: Icon(Icons.search), label: l10n.search2),
         ],
         onTap: (index) {
           if (index == 0) _showExplorerMobile();
@@ -741,7 +742,7 @@ class _EditorPageState extends ConsumerState<EditorPage>
                 children: [
                   const Icon(Icons.code, size: 48, color: Color(0xFFCBA6F7)),
                   const SizedBox(height: 8),
-                  const Text('Termux Flutter IDE',
+                  Text(l10n.termuxFlutterIde,
                       style: TextStyle(color: Colors.white)),
                 ],
               ),
@@ -749,7 +750,7 @@ class _EditorPageState extends ConsumerState<EditorPage>
           ),
           ListTile(
             leading: const Icon(Icons.folder_outlined),
-            title: const Text('Explorer'),
+            title: Text(l10n.explorer),
             onTap: () {
               Navigator.pop(context); // Close drawer
               showModalBottomSheet(
@@ -765,7 +766,7 @@ class _EditorPageState extends ConsumerState<EditorPage>
           ),
           ListTile(
             leading: const Icon(Icons.search),
-            title: const Text('Search'),
+            title: Text(l10n.search2),
             onTap: () {
               Navigator.pop(context);
               _showSearchMobile();
@@ -773,7 +774,7 @@ class _EditorPageState extends ConsumerState<EditorPage>
           ),
           ListTile(
             leading: const Icon(Icons.source_outlined),
-            title: const Text('Source Control'),
+            title: Text(l10n.sourceControl),
             onTap: () {
               Navigator.pop(context);
               showModalBottomSheet(
@@ -789,7 +790,7 @@ class _EditorPageState extends ConsumerState<EditorPage>
           ),
           ListTile(
             leading: const Icon(Icons.bug_report_outlined),
-            title: const Text('Run and Debug'),
+            title: Text(l10n.runAndDebug),
             onTap: () {
               final container = ProviderScope.containerOf(context);
               Navigator.pop(context);
@@ -809,7 +810,7 @@ class _EditorPageState extends ConsumerState<EditorPage>
           ),
           ListTile(
             leading: const Icon(Icons.folder_open),
-            title: const Text('Open Folder'),
+            title: Text(l10n.openFolder),
             key: const Key('drawer_open_folder'),
             onTap: () {
               Navigator.pop(context);
@@ -844,7 +845,7 @@ class _EditorPageState extends ConsumerState<EditorPage>
           ),
           ListTile(
             leading: const Icon(Icons.download),
-            title: const Text('Clone from GitHub'),
+            title: Text(l10n.cloneFromGithub),
             onTap: () {
               Navigator.pop(context);
               showGitCloneDialog(context, ref);
@@ -853,7 +854,7 @@ class _EditorPageState extends ConsumerState<EditorPage>
           ListTile(
             leading:
                 const Icon(Icons.add_circle_outline, color: Color(0xFF89B4FA)),
-            title: const Text('New Flutter Project'),
+            title: Text(l10n.newFlutterProject),
             onTap: () {
               Navigator.pop(context);
               _createNewProject();
@@ -862,7 +863,7 @@ class _EditorPageState extends ConsumerState<EditorPage>
           const Divider(),
           ListTile(
             leading: const Icon(Icons.play_arrow),
-            title: const Text('Run Project'),
+            title: Text(l10n.runProject),
             key: const Key('drawer_run_project'),
             onTap: () {
               Navigator.pop(context);
@@ -870,7 +871,7 @@ class _EditorPageState extends ConsumerState<EditorPage>
               final projectPath = ref.read(projectPathProvider);
               if (projectPath == null) {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('No project open')),
+                  SnackBar(content: Text(l10n.noProjectOpen)),
                 );
                 return;
               }
@@ -889,7 +890,7 @@ class _EditorPageState extends ConsumerState<EditorPage>
           const Divider(),
           ListTile(
             leading: const Icon(Icons.terminal),
-            title: const Text('Command Palette'),
+            title: Text(l10n.commandPalette),
             onTap: () {
               Navigator.pop(context);
               showCommandPalette(context, ref);
@@ -897,7 +898,7 @@ class _EditorPageState extends ConsumerState<EditorPage>
           ),
           ListTile(
             leading: const Icon(Icons.settings_suggest, color: Color(0xFFA6E3A1)),
-            title: const Text('Setup Wizard'),
+            title: Text(l10n.setupWizard),
             onTap: () {
               Navigator.pop(context);
               context.push('/setup');
@@ -905,7 +906,7 @@ class _EditorPageState extends ConsumerState<EditorPage>
           ),
           ListTile(
             leading: const Icon(Icons.settings_outlined),
-            title: const Text('Settings'),
+            title: Text(l10n.settings),
             onTap: () {
               Navigator.pop(context);
               Navigator.push(
@@ -947,7 +948,7 @@ class _EditorPageState extends ConsumerState<EditorPage>
                   ),
                   child: Row(
                     children: [
-                      const Expanded(
+                      Expanded(
                         child: TabBar(
                           isScrollable: true,
                           labelColor: Color(0xFFCBA6F7),
@@ -955,10 +956,10 @@ class _EditorPageState extends ConsumerState<EditorPage>
                           indicatorColor: Color(0xFFCBA6F7),
                           tabs: [
                             Tab(
-                                text: 'TERMINAL',
+                                text: l10n.terminal2,
                                 icon: Icon(Icons.terminal, size: 16)),
                             Tab(
-                                text: 'PROBLEMS',
+                                text: l10n.problems2,
                                 icon: Icon(Icons.error_outline, size: 16)),
                           ],
                         ),
@@ -1058,13 +1059,13 @@ class _EditorPageState extends ConsumerState<EditorPage>
                                       size: 16),
                                   onPressed: () =>
                                       setState(() => _showTerminal = false),
-                                  tooltip: 'Hide Panel',
+                                  tooltip: l10n.hidePanel,
                                 ),
                                 IconButton(
                                   icon: const Icon(Icons.close, size: 16),
                                   onPressed: () =>
                                       setState(() => _showTerminal = false),
-                                  tooltip: 'Close Panel',
+                                  tooltip: l10n.closePanel,
                                 ),
                               ],
                             ),
@@ -1133,7 +1134,7 @@ class _EditorPageState extends ConsumerState<EditorPage>
 
     // Show loading snackbar
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('正在執行 flutter doctor...')),
+      SnackBar(content: Text(l10n.runningFlutterDoctor)),
     );
 
     // Run stable diagnostic command
@@ -1145,21 +1146,21 @@ class _EditorPageState extends ConsumerState<EditorPage>
       showDialog(
         context: context,
         builder: (context) => AlertDialog(
-          title: const Text('Flutter Toolchain Verification'),
+          title: Text(l10n.flutterToolchainVerification),
           content: SingleChildScrollView(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text('Success: ${result.success}'),
-                Text('Exit Code: ${result.exitCode}'),
+                Text(l10n.success(result.success)),
+                Text(l10n.exitCode(result.exitCode)),
                 const Divider(),
-                const Text('Output:',
+                Text(l10n.output,
                     style: TextStyle(fontWeight: FontWeight.bold)),
                 Text(result.stdout.isEmpty ? '(Empty)' : result.stdout),
                 if (result.stderr.isNotEmpty) ...[
                   const SizedBox(height: 8),
-                  const Text('Error:',
+                  Text(l10n.error2,
                       style: TextStyle(
                           fontWeight: FontWeight.bold, color: Colors.red)),
                   Text(result.stderr,
@@ -1185,17 +1186,17 @@ class _EditorPageState extends ConsumerState<EditorPage>
       showDialog(
         context: context,
         builder: (context) => AlertDialog(
-          title: const Text('No Project Open'),
-          content: const Text(
-              'Running Flutter requires an open project context.\n\nPlease open a project folder via the Explorer.'),
+          title: Text(l10n.noProjectOpen2),
+          content: Text(
+              l10n.runningFlutterRequiresAnOpenProject),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text('Cancel'),
+              child: Text(l10n.cancel),
             ),
             FilledButton.icon(
               icon: const Icon(Icons.folder_open),
-              label: const Text('Open Project Folder'),
+              label: Text(l10n.openProjectFolder),
               onPressed: () {
                 Navigator.pop(context);
                 // Trigger Open Folder flow (same as drawer)
@@ -1262,7 +1263,7 @@ class _EditorPageState extends ConsumerState<EditorPage>
       // Refresh the file tree for the new project folder
       // The dialog already updates projectPathProvider
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('正在準備專案環境...')),
+        SnackBar(content: Text(l10n.preparingProjectEnvironment)),
       );
 
       // Automatically open Explorer to show the new project
@@ -1297,7 +1298,7 @@ class _EditorPageState extends ConsumerState<EditorPage>
     } else {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('No definition found')),
+        SnackBar(content: Text(l10n.noDefinitionFound)),
       );
     }
   }

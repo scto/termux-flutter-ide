@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'flutter_runner_service.dart';
 import 'vm_service_manager.dart';
+import 'package:termux_flutter_ide/l10n/l10n.dart';
 
 /// Floating Hot Reload control bar
 class HotReloadControls extends ConsumerWidget {
@@ -45,7 +46,7 @@ class HotReloadControls extends ConsumerWidget {
               // Hot Reload Button
               _ControlButton(
                 icon: Icons.bolt,
-                label: 'Hot Reload',
+                label: l10n.hotReload,
                 color: const Color(0xFFF9E2AF), // Yellow
                 onPressed: () => runnerService.hotReload(),
                 shortcut: 'r',
@@ -61,7 +62,7 @@ class HotReloadControls extends ConsumerWidget {
               // Hot Restart Button
               _ControlButton(
                 icon: Icons.refresh,
-                label: 'Restart',
+                label: l10n.restart,
                 color: const Color(0xFF89B4FA), // Blue
                 onPressed: () => runnerService.hotRestart(),
                 shortcut: 'R',
@@ -72,7 +73,7 @@ class HotReloadControls extends ConsumerWidget {
               // Stop Button
               _ControlButton(
                 icon: Icons.stop,
-                label: 'Stop',
+                label: l10n.stop,
                 color: const Color(0xFFF38BA8), // Red
                 onPressed: () => runnerService.stop(),
                 shortcut: 'q',
@@ -152,7 +153,7 @@ class InlineHotReloadControls extends ConsumerWidget {
         IconButton(
           icon: const Icon(Icons.bolt, size: 20),
           color: const Color(0xFFF9E2AF),
-          tooltip: 'Hot Reload (r)',
+          tooltip: l10n.hotReloadR,
           onPressed: () => runnerService.hotReload(),
           visualDensity: VisualDensity.compact,
         ),
@@ -160,14 +161,14 @@ class InlineHotReloadControls extends ConsumerWidget {
         IconButton(
           icon: const Icon(Icons.refresh, size: 20),
           color: const Color(0xFF89B4FA),
-          tooltip: 'Hot Restart (R)',
+          tooltip: l10n.hotRestartR,
           onPressed: () => runnerService.hotRestart(),
           visualDensity: VisualDensity.compact,
         ),
         IconButton(
           icon: const Icon(Icons.stop, size: 20),
           color: const Color(0xFFF38BA8),
-          tooltip: 'Stop (q)',
+          tooltip: l10n.stopQ,
           onPressed: () => runnerService.stop(),
           visualDensity: VisualDensity.compact,
         ),
@@ -192,16 +193,16 @@ class RunStateIndicator extends ConsumerWidget {
       RunnerState.connecting => (
           Icons.hourglass_empty,
           const Color(0xFFF9E2AF),
-          '連線中...'
+          l10n.connecting2
         ),
-      RunnerState.running => (Icons.play_arrow, const Color(0xFFA6E3A1), '執行中'),
+      RunnerState.running => (Icons.play_arrow, const Color(0xFFA6E3A1), l10n.running3),
       RunnerState.stopped => (
           Icons.stop_circle,
           const Color(0xFFBAC2DE),
-          '已停止'
+          l10n.stopped
         ),
-      RunnerState.error => (Icons.error, const Color(0xFFF38BA8), '錯誤'),
-      _ => (Icons.help, Colors.grey, '未知'),
+      RunnerState.error => (Icons.error, const Color(0xFFF38BA8), l10n.error3),
+      _ => (Icons.help, Colors.grey, l10n.unknown),
     };
 
     return Container(

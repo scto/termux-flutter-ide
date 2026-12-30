@@ -8,6 +8,7 @@ import '../termux/connection_diagnostics.dart';
 import '../termux/ssh_service.dart';
 import 'setup_service.dart';
 import 'environment_check_step.dart';
+import 'package:termux_flutter_ide/l10n/l10n.dart';
 
 class SetupWizardPage extends ConsumerStatefulWidget {
   const SetupWizardPage({super.key});
@@ -151,11 +152,11 @@ class _SetupWizardPageState extends ConsumerState<SetupWizardPage> {
           IconButton(
             icon: const Icon(Icons.copy, size: 16),
             color: const Color(0xFF6C7086),
-            tooltip: '複製',
+            tooltip: l10n.copy,
             onPressed: () {
               Clipboard.setData(ClipboardData(text: code));
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('已複製')),
+                SnackBar(content: Text(l10n.copied)),
               );
             },
           ),
@@ -199,8 +200,8 @@ class _SetupWizardPageState extends ConsumerState<SetupWizardPage> {
               ),
               if (diag.fixCommand.isNotEmpty) ...[
                 const SizedBox(height: 16),
-                const Text(
-                  '請在 Termux 執行：',
+                Text(
+                  l10n.runInTermux,
                   style: TextStyle(
                     color: Color(0xFFA6ADC8),
                     fontWeight: FontWeight.bold,
@@ -234,8 +235,8 @@ class _SetupWizardPageState extends ConsumerState<SetupWizardPage> {
                           Clipboard.setData(
                               ClipboardData(text: diag.fixCommand));
                           ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                                content: Text('已複製'),
+                            SnackBar(
+                                content: Text(l10n.copied),
                                 duration: Duration(seconds: 1)),
                           );
                         },
@@ -258,9 +259,9 @@ class _SetupWizardPageState extends ConsumerState<SetupWizardPage> {
                     const Icon(Icons.info_outline,
                         color: Color(0xFF89B4FA), size: 20),
                     const SizedBox(width: 12),
-                    const Expanded(
+                    Expanded(
                       child: Text(
-                        '執行後請返回這裡點擊「重試連線」',
+                        l10n.afterwardsComeBackHereAndTap,
                         style:
                             TextStyle(color: Color(0xFF89B4FA), fontSize: 12),
                       ),
@@ -277,7 +278,7 @@ class _SetupWizardPageState extends ConsumerState<SetupWizardPage> {
               Navigator.pop(context);
               ref.read(termuxBridgeProvider).openTermux();
             },
-            child: const Text('開啟 Termux'),
+            child: Text(l10n.openTermux),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context),
@@ -285,7 +286,7 @@ class _SetupWizardPageState extends ConsumerState<SetupWizardPage> {
               backgroundColor: const Color(0xFF89B4FA),
               foregroundColor: const Color(0xFF1E1E2E),
             ),
-            child: const Text('我知道了'),
+            child: Text(l10n.gotIt),
           ),
         ],
       ),
@@ -331,20 +332,25 @@ class _SetupWizardPageState extends ConsumerState<SetupWizardPage> {
                     size: 18,
                   ),
                   const SizedBox(width: 8),
-                  Text(
-                    detectedUsername != null ? '偵測到的 SSH 用戶名' : '無法自動偵測用戶名',
-                    style: TextStyle(
-                      color: detectedUsername != null
-                          ? const Color(0xFFA6E3A1)
-                          : const Color(0xFFF9E2AF),
-                      fontWeight: FontWeight.bold,
-                      fontSize: 12,
+                  Flexible(
+                    child: Text(
+                      detectedUsername != null
+                          ? l10n.detectedSshUsername
+                          : l10n.cannotDetectUsernameAutomatically,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: detectedUsername != null
+                            ? const Color(0xFFA6E3A1)
+                            : const Color(0xFFF9E2AF),
+                        fontWeight: FontWeight.bold,
+                        fontSize: 12,
+                      ),
                     ),
                   ),
                   const Spacer(),
                   if (uid != null)
                     Text(
-                      'UID: $uid',
+                      l10n.uid(uid),
                       style: const TextStyle(
                         color: Color(0xFF6C7086),
                         fontSize: 11,
@@ -364,7 +370,7 @@ class _SetupWizardPageState extends ConsumerState<SetupWizardPage> {
                         borderRadius: BorderRadius.circular(6),
                       ),
                       child: Text(
-                        detectedUsername ?? '請手動輸入',
+                        detectedUsername ?? l10n.pleaseEnterItManually,
                         style: TextStyle(
                           color: detectedUsername != null
                               ? Colors.white
@@ -380,7 +386,7 @@ class _SetupWizardPageState extends ConsumerState<SetupWizardPage> {
                     onPressed: () =>
                         _showUsernameEditDialog(context, detectedUsername),
                     icon: const Icon(Icons.edit, size: 14),
-                    label: const Text('修改'),
+                    label: Text(l10n.change),
                     style: TextButton.styleFrom(
                       foregroundColor: const Color(0xFF89B4FA),
                       padding: const EdgeInsets.symmetric(
@@ -390,8 +396,8 @@ class _SetupWizardPageState extends ConsumerState<SetupWizardPage> {
                 ],
               ),
               const SizedBox(height: 8),
-              const Text(
-                '💡 如果連線失敗，請在 Termux 執行 whoami 確認用戶名',
+              Text(
+                l10n.ifTheConnectionFailsRunWhoami,
                 style: TextStyle(
                   color: Color(0xFF6C7086),
                   fontSize: 10,
@@ -413,13 +419,13 @@ class _SetupWizardPageState extends ConsumerState<SetupWizardPage> {
       context: context,
       builder: (context) => AlertDialog(
         backgroundColor: const Color(0xFF1E1E2E),
-        title: const Text('設定 SSH 用戶名', style: TextStyle(color: Colors.white)),
+        title: Text(l10n.setSshUsername, style: TextStyle(color: Colors.white)),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              '請輸入您在 Termux 執行 whoami 顯示的用戶名：',
+            Text(
+              l10n.enterTheUsernameThatWhoamiShows,
               style: TextStyle(color: Color(0xFFBAC2DE), fontSize: 13),
             ),
             const SizedBox(height: 16),
@@ -428,7 +434,7 @@ class _SetupWizardPageState extends ConsumerState<SetupWizardPage> {
               style: const TextStyle(
                   color: Colors.white, fontFamily: 'JetBrains Mono'),
               decoration: InputDecoration(
-                hintText: '例如: u0_a1192',
+                hintText: l10n.eGU0A1192,
                 hintStyle: const TextStyle(color: Colors.white38),
                 filled: true,
                 fillColor: const Color(0xFF313244),
@@ -443,7 +449,7 @@ class _SetupWizardPageState extends ConsumerState<SetupWizardPage> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('取消'),
+            child: Text(l10n.cancel),
           ),
           FilledButton(
             onPressed: () async {
@@ -453,7 +459,7 @@ class _SetupWizardPageState extends ConsumerState<SetupWizardPage> {
                 if (context.mounted) {
                   Navigator.pop(context);
                   ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text('已儲存用戶名: $username')),
+                    SnackBar(content: Text(l10n.usernameSaved(username))),
                   );
                   // Force rebuild
                   setState(() {});
@@ -464,7 +470,7 @@ class _SetupWizardPageState extends ConsumerState<SetupWizardPage> {
               backgroundColor: const Color(0xFF89B4FA),
               foregroundColor: const Color(0xFF1E1E2E),
             ),
-            child: const Text('儲存'),
+            child: Text(l10n.save),
           ),
         ],
       ),
@@ -505,8 +511,8 @@ class _SetupWizardPageState extends ConsumerState<SetupWizardPage> {
             children: [
               const CircularProgressIndicator(color: Color(0xFF89B4FA)),
               const SizedBox(height: 24),
-              const Text(
-                '正在設定權限...',
+              Text(
+                l10n.settingUpPermissions,
                 style: TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.bold,
@@ -528,8 +534,8 @@ class _SetupWizardPageState extends ConsumerState<SetupWizardPage> {
         children: [
           const Icon(Icons.security, size: 64, color: Color(0xFFF9E2AF)),
           const SizedBox(height: 24),
-          const Text(
-            '啟用外部應用權限',
+          Text(
+            l10n.allowExternalApps,
             style: TextStyle(
               fontSize: 24,
               fontWeight: FontWeight.bold,
@@ -537,8 +543,8 @@ class _SetupWizardPageState extends ConsumerState<SetupWizardPage> {
             ),
           ),
           const SizedBox(height: 16),
-          const Text(
-            '為了讓 IDE 能夠在 Termux 中執行指令，\n需要在 Termux 中啟用外部應用權限。',
+          Text(
+            l10n.soTheIdeCanRunCommands,
             textAlign: TextAlign.center,
             style: TextStyle(color: Color(0xFFBAC2DE), height: 1.5),
           ),
@@ -554,15 +560,15 @@ class _SetupWizardPageState extends ConsumerState<SetupWizardPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  '請在 Termux 中執行以下指令：',
+                Text(
+                  l10n.runTheFollowingCommandInTermux,
                   style: TextStyle(color: Color(0xFFBAC2DE), fontSize: 13),
                 ),
                 const SizedBox(height: 12),
                 _buildCodeBlock(command),
                 const SizedBox(height: 16),
-                const Text(
-                  '💡 提示：此權限只能手動設定，無法自動完成。\n設定後請繼續下一步。',
+                Text(
+                  l10n.tipThisPermissionCanOnlyBe,
                   style: TextStyle(
                     color: Color(0xFFF9E2AF),
                     fontSize: 11,
@@ -577,7 +583,7 @@ class _SetupWizardPageState extends ConsumerState<SetupWizardPage> {
           ElevatedButton.icon(
             onPressed: () => ref.read(setupServiceProvider.notifier).verifyTermuxConnection(),
             icon: const Icon(Icons.wifi_tethering),
-            label: const Text('測試連線 (設定完成後點擊)'),
+            label: Text(l10n.testConnectionTapWhenDone),
             style: ElevatedButton.styleFrom(
               backgroundColor: const Color(0xFFF9E2AF),
               foregroundColor: const Color(0xFF1E1E2E),
@@ -592,12 +598,12 @@ class _SetupWizardPageState extends ConsumerState<SetupWizardPage> {
             onPressed: () {
               Clipboard.setData(const ClipboardData(text: command));
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('已複製指令到剪貼簿')),
+                SnackBar(content: Text(l10n.commandCopiedToClipboard)),
               );
               ref.read(termuxBridgeProvider).openTermux();
             },
             icon: const Icon(Icons.terminal, size: 20),
-            label: const Text('複製指令並開啟 Termux'),
+            label: Text(l10n.copyCommandAndOpenTermux),
             style: ElevatedButton.styleFrom(
               backgroundColor: const Color(0xFF89B4FA),
               foregroundColor: const Color(0xFF1E1E2E),
@@ -611,7 +617,7 @@ class _SetupWizardPageState extends ConsumerState<SetupWizardPage> {
           TextButton.icon(
             onPressed: () => ref.read(setupServiceProvider.notifier).nextStep(),
             icon: const Icon(Icons.arrow_forward, size: 18),
-            label: const Text('我已完成設定，繼續'),
+            label: Text(l10n.iMDoneContinue),
             style:
                 TextButton.styleFrom(foregroundColor: const Color(0xFFBAC2DE)),
           ),
@@ -654,8 +660,8 @@ class _SetupWizardPageState extends ConsumerState<SetupWizardPage> {
         children: [
           const CircularProgressIndicator(color: Color(0xFF89B4FA)),
           const SizedBox(height: 24),
-          const Text(
-            '正在修復環境與安裝依賴...',
+          Text(
+            l10n.repairingEnvironmentAndInstallingDependencies,
             style: TextStyle(
               fontSize: 20,
               fontWeight: FontWeight.bold,
@@ -674,8 +680,8 @@ class _SetupWizardPageState extends ConsumerState<SetupWizardPage> {
         children: [
           const Icon(Icons.build_circle, size: 64, color: Color(0xFFA6E3A1)),
           const SizedBox(height: 24),
-          const Text(
-            '環境依賴檢查',
+          Text(
+            l10n.dependencyCheck,
             style: TextStyle(
               fontSize: 24,
               fontWeight: FontWeight.bold,
@@ -683,8 +689,8 @@ class _SetupWizardPageState extends ConsumerState<SetupWizardPage> {
             ),
           ),
           const SizedBox(height: 16),
-          const Text(
-            '為了確保 IDE 正常運作，我們需要檢查並安裝以下組件：\n\n• Git (版本控制)\n• 編譯器 (Clang, CMake, Ninja)\n• GUI 函式庫 (GTK3)\n• 系統套件更新 (pkg upgrade)',
+          Text(
+            l10n.toMakeSureTheIdeWorks,
             textAlign: TextAlign.center,
             style: TextStyle(color: Color(0xFFBAC2DE), height: 1.5),
           ),
@@ -699,11 +705,11 @@ class _SetupWizardPageState extends ConsumerState<SetupWizardPage> {
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
-                children: const [
+                children: [
                    Icon(Icons.check_circle, color: Color(0xFFA6E3A1)),
                    SizedBox(width: 12),
                    Text(
-                    'Git 已安裝且環境正常',
+                    l10n.gitIsInstalledAndTheEnvironment,
                     style: TextStyle(color: Color(0xFFA6E3A1), fontSize: 16),
                   ),
                 ],
@@ -713,7 +719,7 @@ class _SetupWizardPageState extends ConsumerState<SetupWizardPage> {
             FilledButton.icon(
               onPressed: () => ref.read(setupServiceProvider.notifier).nextStep(),
               icon: const Icon(Icons.arrow_forward),
-              label: const Text('繼續下一步'),
+              label: Text(l10n.nextStep),
               style: FilledButton.styleFrom(
                 backgroundColor: const Color(0xFF89B4FA),
                 foregroundColor: const Color(0xFF1E1E2E),
@@ -721,8 +727,8 @@ class _SetupWizardPageState extends ConsumerState<SetupWizardPage> {
               ),
             ),
           ] else ...[
-             const Text(
-              '檢測到 Git 缺失或環境依賴未滿足',
+             Text(
+              l10n.gitIsMissingOrDependenciesAre,
               style: TextStyle(color: Color(0xFFF38BA8), fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 24),
@@ -735,13 +741,13 @@ class _SetupWizardPageState extends ConsumerState<SetupWizardPage> {
                 padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
               ),
               icon: const Icon(Icons.auto_fix_high),
-              label: const Text('一鍵修復環境 (推薦)'),
+              label: Text(l10n.fixEnvironmentWithOneTapRecommended),
             ),
              const SizedBox(height: 16),
              TextButton(
               onPressed: () => ref.read(setupServiceProvider.notifier).nextStep(),
               style: TextButton.styleFrom(foregroundColor: const Color(0xFF6C7086)),
-              child: const Text('略過 (不推薦)'),
+              child: Text(l10n.skipNotRecommended),
             ),
           ],
         ],
@@ -769,8 +775,8 @@ class _SetupWizardPageState extends ConsumerState<SetupWizardPage> {
       children: [
         const Icon(Icons.android, size: 64, color: Color(0xFFF9E2AF)),
         const SizedBox(height: 24),
-        const Text(
-          '未檢測到 Termux',
+        Text(
+          l10n.termuxNotDetected,
           style: TextStyle(
             fontSize: 24,
             fontWeight: FontWeight.bold,
@@ -778,8 +784,8 @@ class _SetupWizardPageState extends ConsumerState<SetupWizardPage> {
           ),
         ),
         const SizedBox(height: 16),
-        const Text(
-          '本應用需要 Termux 環境才能運行。\n請先安裝 Termux (推薦 F-Droid 版本)。',
+        Text(
+          l10n.thisAppNeedsTheTermuxEnvironment,
           textAlign: TextAlign.center,
           style: TextStyle(color: Color(0xFFBAC2DE)),
         ),
@@ -788,7 +794,7 @@ class _SetupWizardPageState extends ConsumerState<SetupWizardPage> {
           onPressed: () => launchUrl(
               Uri.parse('https://f-droid.org/en/packages/com.termux/')),
           icon: const Icon(Icons.download),
-          label: const Text('前往 F-Droid 下載'),
+          label: Text(l10n.downloadFromFDroid),
           style: ElevatedButton.styleFrom(
             backgroundColor: const Color(0xFF89B4FA),
             foregroundColor: const Color(0xFF1E1E2E),
@@ -798,7 +804,7 @@ class _SetupWizardPageState extends ConsumerState<SetupWizardPage> {
         const SizedBox(height: 16),
         TextButton(
           onPressed: () => ref.read(setupServiceProvider.notifier).nextStep(),
-          child: const Text('我已安裝，繼續下一步'),
+          child: Text(l10n.iHaveInstalledItContinue),
         ),
       ],
     );
@@ -811,8 +817,8 @@ class _SetupWizardPageState extends ConsumerState<SetupWizardPage> {
         children: [
           const Icon(Icons.desktop_windows, size: 64, color: Color(0xFFCBA6F7)),
           const SizedBox(height: 24),
-          const Text(
-            '圖形介面 (X11) 設定',
+          Text(
+            l10n.graphicalInterfaceX11Setup,
             style: TextStyle(
               fontSize: 24,
               fontWeight: FontWeight.bold,
@@ -820,8 +826,8 @@ class _SetupWizardPageState extends ConsumerState<SetupWizardPage> {
             ),
           ),
           const SizedBox(height: 16),
-          const Text(
-            '為了顯示 Flutter 應用程式的畫面，\n需要安裝 X11 顯示伺服器。',
+          Text(
+            l10n.toDisplayTheScreensOfFlutter,
             textAlign: TextAlign.center,
             style: TextStyle(color: Color(0xFFBAC2DE), height: 1.5),
           ),
@@ -838,8 +844,8 @@ class _SetupWizardPageState extends ConsumerState<SetupWizardPage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 _buildSection(
-                  '1. 必需的依賴套件',
-                  '請在 Termux 中執行：',
+                  l10n.n1RequiredPackages,
+                  l10n.runInTermux,
                 ),
                 const SizedBox(height: 8),
                 _buildCodeBlock(
@@ -858,7 +864,7 @@ class _SetupWizardPageState extends ConsumerState<SetupWizardPage> {
                     icon: state.isInstalling 
                         ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
                         : const Icon(Icons.auto_fix_high, size: 18),
-                    label: const Text('一鍵安裝 X11 (自動修復)'),
+                    label: Text(l10n.installX11WithOneTapAuto),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: const Color(0xFFCBA6F7),
                       foregroundColor: const Color(0xFF1E1E2E),
@@ -867,8 +873,8 @@ class _SetupWizardPageState extends ConsumerState<SetupWizardPage> {
                 ),
                 const SizedBox(height: 24),
                 _buildSection(
-                  '2. 安裝 Termux:X11 App',
-                  '請下載並安裝配套的 Android 應用程式：',
+                  l10n.n2InstallTheTermuxX11App,
+                  l10n.downloadAndInstallTheCompanionAndroid,
                 ),
                 const SizedBox(height: 12),
                 ElevatedButton.icon(
@@ -877,7 +883,7 @@ class _SetupWizardPageState extends ConsumerState<SetupWizardPage> {
                           'https://github.com/termux/termux-x11/releases'),
                       mode: LaunchMode.externalApplication),
                   icon: const Icon(Icons.download),
-                  label: const Text('前往 GitHub 下載'),
+                  label: Text(l10n.downloadFromGithub),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFF89B4FA),
                     foregroundColor: const Color(0xFF1E1E2E),
@@ -912,22 +918,24 @@ class _SetupWizardPageState extends ConsumerState<SetupWizardPage> {
             ),
           ),
           const SizedBox(height: 32),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
+          Wrap(
+            alignment: WrapAlignment.center,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 16,
+            runSpacing: 8,
             children: [
               TextButton(
                 onPressed: state.isInstalling 
                   ? null 
                   : () => ref.read(setupServiceProvider.notifier).nextStep(),
-                child: const Text('略過 (僅命令列)'),
+                child: Text(l10n.skipCommandLineOnly),
               ),
-              const SizedBox(width: 16),
               FilledButton.icon(
                 onPressed: state.isInstalling
                   ? null
                   : () => ref.read(setupServiceProvider.notifier).nextStep(),
                 icon: const Icon(Icons.check),
-                label: const Text('我已完成設定，下一步'),
+                label: Text(l10n.iMDoneNext),
                 style: FilledButton.styleFrom(
                   backgroundColor: const Color(0xFFA6E3A1),
                   foregroundColor: const Color(0xFF1E1E2E),
@@ -972,8 +980,8 @@ class _SetupWizardPageState extends ConsumerState<SetupWizardPage> {
       children: [
         const Icon(Icons.rocket_launch, size: 64, color: Color(0xFF89B4FA)),
         const SizedBox(height: 24),
-        const Text(
-          '歡迎使用 Termux Flutter IDE',
+        Text(
+          l10n.welcomeToTermuxFlutterIde,
           style: TextStyle(
             fontSize: 28,
             fontWeight: FontWeight.bold,
@@ -981,8 +989,8 @@ class _SetupWizardPageState extends ConsumerState<SetupWizardPage> {
           ),
         ),
         const SizedBox(height: 16),
-        const Text(
-          '此嚮導將協助您在 Termux 環境中配置 Flutter 開發環境。\n我們將檢查 SSH 連線並安裝必要的工具。',
+        Text(
+          l10n.thisWizardHelpsYouSetUp,
           textAlign: TextAlign.center,
           style: TextStyle(
             fontSize: 16,
@@ -1010,7 +1018,7 @@ class _SetupWizardPageState extends ConsumerState<SetupWizardPage> {
           ),
           const SizedBox(height: 16),
           Text(
-            state.isSSHConnected ? 'SSH 已連線' : '尚未連線到 Termux',
+            state.isSSHConnected ? l10n.sshConnected2 : l10n.notConnectedToTermuxYet,
             style: const TextStyle(
               fontSize: 22,
               fontWeight: FontWeight.bold,
@@ -1029,16 +1037,16 @@ class _SetupWizardPageState extends ConsumerState<SetupWizardPage> {
               ),
               child: Column(
                 children: [
-                  const Text(
-                    '1. 在 Termux 執行指令 (Port: 8022)',
+                  Text(
+                    l10n.n1RunTheCommandInTermux,
                     style: TextStyle(
                         color: Color(0xFFBAC2DE), fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 8),
                   _buildCodeBlock('pkg install openssh -y && passwd && sshd'),
                   const SizedBox(height: 12),
-                  const Text(
-                    '注意：若手動設定，請將密碼設為 termux',
+                  Text(
+                    l10n.noteIfYouSetItUp,
                     style: TextStyle(
                         color: Color(0xFFF38BA8),
                         fontSize: 11,
@@ -1057,14 +1065,14 @@ class _SetupWizardPageState extends ConsumerState<SetupWizardPage> {
                             final proceed = await showDialog<bool>(
                               context: context,
                               builder: (context) => AlertDialog(
-                                title: const Text('開始自動配置'),
-                                content: const Column(
+                                title: Text(l10n.startAutomaticSetup),
+                                content: Column(
                                   mainAxisSize: MainAxisSize.min,
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Text('IDE 將在背景嘗試設定 Termux SSH 環境。'),
+                                    Text(l10n.theIdeWillTryToSet),
                                     SizedBox(height: 12),
-                                    Text('請留意通知列，若有 Termux 權限請求請允許。',
+                                    Text(l10n.watchTheNotificationBarAndAllow,
                                         style: TextStyle(fontSize: 12)),
                                   ],
                                 ),
@@ -1072,12 +1080,12 @@ class _SetupWizardPageState extends ConsumerState<SetupWizardPage> {
                                   TextButton(
                                     onPressed: () =>
                                         Navigator.pop(context, false),
-                                    child: const Text('取消'),
+                                    child: Text(l10n.cancel),
                                   ),
                                   TextButton(
                                     onPressed: () =>
                                         Navigator.pop(context, true),
-                                    child: const Text('開始配置'),
+                                    child: Text(l10n.startSetup),
                                   ),
                                 ],
                               ),
@@ -1141,18 +1149,18 @@ class _SetupWizardPageState extends ConsumerState<SetupWizardPage> {
                                 context: context,
                                 builder: (context) => AlertDialog(
                                   backgroundColor: const Color(0xFF1E1E2E),
-                                  title: const Row(
+                                  title: Row(
                                     children: [
                                       Icon(Icons.check_circle,
                                           color: Color(0xFFA6E3A1)),
                                       SizedBox(width: 12),
-                                      Text('連線成功！',
+                                      Text(l10n.connected2,
                                           style:
                                               TextStyle(color: Colors.white)),
                                     ],
                                   ),
-                                  content: const Text(
-                                    'SSH 環境已成功設定，您可以繼續下一步。',
+                                  content: Text(
+                                    l10n.theSshEnvironmentIsSetUp,
                                     style:
                                         TextStyle(color: Color(0xFFBAC2DE)),
                                   ),
@@ -1165,7 +1173,7 @@ class _SetupWizardPageState extends ConsumerState<SetupWizardPage> {
                                         foregroundColor:
                                             const Color(0xFF1E1E2E),
                                       ),
-                                      child: const Text('太好了'),
+                                      child: Text(l10n.great),
                                     ),
                                   ],
                                 ),
@@ -1192,7 +1200,7 @@ class _SetupWizardPageState extends ConsumerState<SetupWizardPage> {
                                 strokeWidth: 2, color: Color(0xFF1E1E2E)))
                         : const Icon(Icons.build_circle, size: 20),
                     label:
-                        Text(state.isInstalling ? '正在配置中...' : '2. 嘗試自動配置 SSH'),
+                        Text(state.isInstalling ? l10n.settingUp : l10n.n2TryAutomaticSshSetup),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: const Color(0xFF89B4FA),
                       foregroundColor: const Color(0xFF1E1E2E),
@@ -1213,8 +1221,8 @@ class _SetupWizardPageState extends ConsumerState<SetupWizardPage> {
               child: Material(
                 color: Colors.transparent,
                 child: ExpansionTile(
-                title: const Text(
-                  '遇到問題？(權限與密碼)',
+                title: Text(
+                  l10n.havingTroublePermissionsAndPassword,
                   style: TextStyle(
                     color: Color(0xFF6C7086),
                     fontSize: 14,
@@ -1224,19 +1232,19 @@ class _SetupWizardPageState extends ConsumerState<SetupWizardPage> {
                 collapsedIconColor: const Color(0xFF6C7086),
                 children: [
                   const SizedBox(height: 8),
-                  const Text(
-                    '若 "自動配置 SSH" 無反應：',
+                  Text(
+                    l10n.ifAutomaticSshSetupDoesNothing,
                     style: TextStyle(
                         color: Color(0xFFBAC2DE), fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 4),
-                  const Text(
-                    '請確認已在「權限設定」步驟中執行指令並啟用 "Allow external apps"，否則 Ide 無法控制 Termux。',
+                  Text(
+                    l10n.makeSureYouRanTheCommand,
                     style: TextStyle(color: Color(0xFFA6ADC8), fontSize: 13),
                   ),
                   const SizedBox(height: 16),
-                  const Text(
-                    '若遇到 "Display over other apps" 錯誤：',
+                  Text(
+                    l10n.ifYouSeeADisplayOver,
                     style: TextStyle(color: Color(0xFF7F849C), fontSize: 12),
                   ),
                   const SizedBox(height: 8),
@@ -1252,7 +1260,7 @@ class _SetupWizardPageState extends ConsumerState<SetupWizardPage> {
                       await intent.launch();
                     },
                     icon: const Icon(Icons.layers_outlined, size: 18),
-                    label: const Text('授權懸浮視窗'),
+                    label: Text(l10n.grantOverlayPermission),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: const Color(0xFFBAC2DE),
                       side: const BorderSide(color: Color(0xFF45475A)),
@@ -1261,14 +1269,14 @@ class _SetupWizardPageState extends ConsumerState<SetupWizardPage> {
                     ),
                   ),
                   const SizedBox(height: 16),
-                  const Text(
-                    '手動設定提醒：',
+                  Text(
+                    l10n.manualSetupReminder,
                     style: TextStyle(
                         color: Color(0xFFBAC2DE), fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 4),
-                  const Text(
-                    '如果自動配置失敗，請在 Termux 執行 passwd 並將密碼設為 termux，然後執行 sshd 啟動服務。',
+                  Text(
+                    l10n.ifAutomaticSetupFailsRunPasswd,
                     style: TextStyle(color: Color(0xFFA6ADC8), fontSize: 13),
                   ),
                   const SizedBox(height: 8),
@@ -1289,8 +1297,8 @@ class _SetupWizardPageState extends ConsumerState<SetupWizardPage> {
         children: [
           const Icon(Icons.check_circle, size: 64, color: Color(0xFFA6E3A1)),
           const SizedBox(height: 24),
-          const Text(
-            'Flutter 已安裝',
+          Text(
+            l10n.flutterInstalled,
             style: TextStyle(
               fontSize: 24,
               fontWeight: FontWeight.bold,
@@ -1298,8 +1306,8 @@ class _SetupWizardPageState extends ConsumerState<SetupWizardPage> {
             ),
           ),
           const SizedBox(height: 8),
-          const Text(
-            '您的開發環境已準備就緒！',
+          Text(
+            l10n.yourDevelopmentEnvironmentIsReady,
             style: TextStyle(color: Color(0xFFBAC2DE)),
           ),
         ],
@@ -1312,8 +1320,8 @@ class _SetupWizardPageState extends ConsumerState<SetupWizardPage> {
         children: [
           const CircularProgressIndicator(color: Color(0xFF89B4FA)),
           const SizedBox(height: 24),
-          const Text(
-            '正在安裝 Flutter...',
+          Text(
+            l10n.installingFlutter,
             style: TextStyle(
               fontSize: 24,
               fontWeight: FontWeight.bold,
@@ -1321,8 +1329,8 @@ class _SetupWizardPageState extends ConsumerState<SetupWizardPage> {
             ),
           ),
           const SizedBox(height: 16),
-          const Text(
-            '安裝過程可能需要 10-20 分鐘\n請確保網路連線穩定，並保持 Termux 在前台',
+          Text(
+            l10n.installationMayTake1020Minutes,
             textAlign: TextAlign.center,
             style: TextStyle(color: Color(0xFFBAC2DE), height: 1.5),
           ),
@@ -1355,7 +1363,7 @@ class _SetupWizardPageState extends ConsumerState<SetupWizardPage> {
             onPressed: () =>
                 ref.read(setupServiceProvider.notifier).checkEnvironment(),
             icon: const Icon(Icons.refresh, size: 18),
-            label: const Text('我已在 Termux 完成安裝，點此檢測'),
+            label: Text(l10n.iFinishedInstallingInTermuxCheck),
             style: OutlinedButton.styleFrom(
               foregroundColor: const Color(0xFF89B4FA),
               side: const BorderSide(color: Color(0xFF89B4FA)),
@@ -1397,8 +1405,8 @@ class _SetupWizardPageState extends ConsumerState<SetupWizardPage> {
             ),
           const Icon(Icons.flutter_dash, size: 64, color: Color(0xFF89B4FA)),
           const SizedBox(height: 24),
-          const Text(
-            '安裝 Flutter SDK',
+          Text(
+            l10n.installFlutterSdk,
             style: TextStyle(
               fontSize: 24,
               fontWeight: FontWeight.bold,
@@ -1406,8 +1414,8 @@ class _SetupWizardPageState extends ConsumerState<SetupWizardPage> {
             ),
           ),
           const SizedBox(height: 12),
-          const Text(
-            '點擊下方按鈕將自動安裝 Flutter 開發環境\n(使用 termux-flutter-wsl 腳本)',
+          Text(
+            l10n.tapTheButtonBelowToInstall,
             textAlign: TextAlign.center,
             style: TextStyle(color: Color(0xFFBAC2DE), height: 1.5),
           ),
@@ -1419,14 +1427,14 @@ class _SetupWizardPageState extends ConsumerState<SetupWizardPage> {
               // Use SetupService method to install Flutter
               ref.read(setupServiceProvider.notifier).installFlutter();
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('已開始安裝，請查看 Termux 應用程式'),
+                SnackBar(
+                  content: Text(l10n.installationStartedCheckTheTermuxApp),
                   duration: Duration(seconds: 5),
                 ),
               );
             },
             icon: const Icon(Icons.download_rounded, size: 20),
-            label: const Text('一鍵安裝 Flutter', style: TextStyle(fontSize: 16)),
+            label: Text(l10n.installFlutterWithOneTap, style: TextStyle(fontSize: 16)),
             style: ElevatedButton.styleFrom(
               backgroundColor: const Color(0xFF89B4FA),
               foregroundColor: const Color(0xFF1E1E2E),
@@ -1440,23 +1448,25 @@ class _SetupWizardPageState extends ConsumerState<SetupWizardPage> {
           const SizedBox(height: 16),
 
           // Secondary actions
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
+          Wrap(
+            alignment: WrapAlignment.center,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8,
+            runSpacing: 8,
             children: [
               TextButton.icon(
                 onPressed: () =>
                     ref.read(setupServiceProvider.notifier).checkEnvironment(),
                 icon: const Icon(Icons.refresh, size: 18),
-                label: const Text('重新檢測'),
+                label: Text(l10n.checkAgain),
                 style: TextButton.styleFrom(
                     foregroundColor: const Color(0xFFBAC2DE)),
               ),
-              const SizedBox(width: 8),
               TextButton.icon(
                 onPressed: () =>
                     ref.read(setupServiceProvider.notifier).nextStep(),
                 icon: const Icon(Icons.skip_next, size: 18),
-                label: const Text('我已安裝 (跳過)'),
+                label: Text(l10n.alreadyInstalledSkip),
                 style: TextButton.styleFrom(
                     foregroundColor: const Color(0xFFBAC2DE)),
               ),
@@ -1469,8 +1479,8 @@ class _SetupWizardPageState extends ConsumerState<SetupWizardPage> {
           Material(
             color: Colors.transparent,
             child: ExpansionTile(
-            title: const Text(
-              '進階選項：手動安裝',
+            title: Text(
+              l10n.advancedManualInstallation,
               style: TextStyle(color: Color(0xFF6C7086), fontSize: 14),
             ),
             iconColor: const Color(0xFF6C7086),
@@ -1487,8 +1497,8 @@ class _SetupWizardPageState extends ConsumerState<SetupWizardPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      '在 Termux 中執行以下指令：',
+                    Text(
+                      l10n.runTheFollowingCommandsInTermux,
                       style: TextStyle(color: Color(0xFFBAC2DE), fontSize: 12),
                     ),
                     const SizedBox(height: 8),
@@ -1501,7 +1511,7 @@ class _SetupWizardPageState extends ConsumerState<SetupWizardPage> {
                         ref.read(termuxBridgeProvider).openTermux();
                       },
                       icon: const Icon(Icons.terminal, size: 16),
-                      label: const Text('開啟 Termux'),
+                      label: Text(l10n.openTermux),
                       style: TextButton.styleFrom(
                         foregroundColor: const Color(0xFF89B4FA),
                       ),
@@ -1524,8 +1534,8 @@ class _SetupWizardPageState extends ConsumerState<SetupWizardPage> {
       children: [
         const Icon(Icons.celebration, size: 64, color: Color(0xFFA6E3A1)),
         const SizedBox(height: 24),
-        const Text(
-          '設置完成！',
+        Text(
+          l10n.setupComplete,
           style: TextStyle(
             fontSize: 28,
             fontWeight: FontWeight.bold,
@@ -1533,8 +1543,8 @@ class _SetupWizardPageState extends ConsumerState<SetupWizardPage> {
           ),
         ),
         const SizedBox(height: 16),
-        const Text(
-          '您現在可以開始使用 Termux Flutter IDE 開發應用程式了。',
+        Text(
+          l10n.youCanNowStartDevelopingApps,
           textAlign: TextAlign.center,
           style: TextStyle(
             fontSize: 16,
@@ -1554,38 +1564,39 @@ class _SetupWizardPageState extends ConsumerState<SetupWizardPage> {
           foregroundColor: const Color(0xFF1E1E2E),
           padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
         ),
-        child: const Text('開始設置'),
+        child: Text(l10n.startSetup),
       );
     }
 
     if (state.currentStep == SetupStep.termuxPermission) {
       return ElevatedButton(
         onPressed: () => ref.read(setupServiceProvider.notifier).nextStep(),
-        child: const Text('我已啟用，下一步'),
+        child: Text(l10n.iVeEnabledItNext),
       );
     }
 
     if (state.currentStep == SetupStep.ssh) {
-      return Row(
-        mainAxisAlignment: MainAxisAlignment.center,
+      return Wrap(
+        alignment: WrapAlignment.center,
+        spacing: 16,
+        runSpacing: 8,
         children: [
           OutlinedButton(
             onPressed: () =>
                 ref.read(setupServiceProvider.notifier).retryConnection(),
-            child: const Text('重試連線'),
+            child: Text(l10n.retryConnection2),
           ),
-          const SizedBox(width: 16),
           if (state.isSSHConnected)
             ElevatedButton(
               onPressed: () =>
                   ref.read(setupServiceProvider.notifier).nextStep(),
-              child: const Text('下一步'),
+              child: Text(l10n.next2),
             )
           else
             TextButton(
               onPressed: () =>
                   ref.read(setupServiceProvider.notifier).nextStep(),
-              child: const Text('跳過 (使用 Bridge)'),
+              child: Text(l10n.skipUseBridge),
             ),
         ],
       );
@@ -1595,7 +1606,7 @@ class _SetupWizardPageState extends ConsumerState<SetupWizardPage> {
       if (state.isFlutterInstalled) {
         return ElevatedButton(
           onPressed: () => ref.read(setupServiceProvider.notifier).nextStep(),
-          child: const Text('下一步'),
+          child: Text(l10n.next2),
         );
       }
       return const SizedBox
@@ -1614,7 +1625,7 @@ class _SetupWizardPageState extends ConsumerState<SetupWizardPage> {
           foregroundColor: const Color(0xFF1E1E2E),
           padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
         ),
-        child: const Text('開始 Coding'),
+        child: Text(l10n.startCoding),
       );
     }
 

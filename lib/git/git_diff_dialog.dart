@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'git_service.dart';
 import '../theme/app_theme.dart';
+import 'package:termux_flutter_ide/l10n/l10n.dart';
 
 class GitDiffDialog extends ConsumerWidget {
   final String path;
@@ -58,7 +59,7 @@ class GitDiffDialog extends ConsumerWidget {
                     return const Center(child: CircularProgressIndicator());
                   }
                   if (snapshot.hasError) {
-                    return Center(child: Text('Error: ${snapshot.error}'));
+                    return Center(child: Text(l10n.error((snapshot.error ?? ''))));
                   }
                   final diff = snapshot.data ?? 'No changes';
 

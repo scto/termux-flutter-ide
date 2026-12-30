@@ -5,7 +5,7 @@ import 'package:termux_flutter_ide/settings/settings_providers.dart';
 import 'termux_bridge.dart';
 import 'ssh_key_manager.dart';
 
-/// SSH 連線憑證
+/// SSH connection credentials
 class SSHCredentials {
   final List<SSHKeyPair> keyPairs;
   final String password;
@@ -18,37 +18,37 @@ class SSHCredentials {
   bool get hasKeys => keyPairs.isNotEmpty;
 }
 
-/// 統一的 SSH 連線工廠
+/// Unified SSH connection factory
 ///
-/// 負責：
-/// - 解析 Termux username
-/// - 管理認證憑證（金鑰 + 密碼）
-/// - 創建已配置的 SSHClient
+/// Responsible for:
+/// - resolving the Termux username
+/// - managing credentials (key + password)
+/// - creating a configured SSHClient
 ///
-/// 這消除了 SSHService 和 TerminalSession 之間的重複邏輯
+/// This removes duplicated logic between SSHService and TerminalSession
 class SSHConnectionFactory {
   final TermuxBridge _bridge;
   final SSHKeyManager _keyManager;
 
-  /// 統一的密碼常數
+  /// Shared password constant
   static const defaultPassword = 'termux';
 
-  /// 快取的 username
+  /// Cached username
   String? _cachedUsername;
 
   SSHConnectionFactory(this._bridge, this._keyManager);
 
-  /// 解析 Termux UID 並轉換為用戶名
+  /// Resolves the Termux UID and converts it to a username
   ///
-  /// 優先順序：
-  /// 1. 用戶手動設定的 username
-  /// 2. 從 Termux UID 計算 (u0_a{uid-10000})
-  /// 3. 預設值 u0_a251
+  /// Priority:
+  /// 1. Username set manually by the user
+  /// 2. Computed from the Termux UID (u0_a{uid-10000})
+  /// 3. Default u0_a251
   Future<String> resolveUsername() async {
-    // 使用快取避免重複解析
+    // Use the cache to avoid resolving repeatedly
     if (_cachedUsername != null) return _cachedUsername!;
 
-    // 1. 檢查用戶手動設定的 username
+    // 1. Check the username set manually by the user
     String? username;
     try {
       final prefs = await SharedPreferences.getInstance();
@@ -62,8 +62,8 @@ class SSHConnectionFactory {
       debugPrint('SSHConnectionFactory: Failed to read stored username: $e');
     }
 
-    // 2. 從 UID 計算
-    username = 'u0_a251'; // 預設值
+    // 2. Compute from the UID
+    username = 'u0_a251'; // Default
     try {
       debugPrint('SSHConnectionFactory: Resolving Termux username via UID...');
       final uid = await _bridge.getTermuxUid();
@@ -84,7 +84,7 @@ class SSHConnectionFactory {
     return username!;
   }
 
-  /// 取得認證憑證 (金鑰 + 密碼)
+  /// Returns the credentials (key + password)
   Future<SSHCredentials> getCredentials() async {
     final keyPairs = await _keyManager.getKeyPairs();
     return SSHCredentials(
@@ -93,13 +93,13 @@ class SSHConnectionFactory {
     );
   }
 
-  /// 建立已配置的 SSHClient
+  /// Creates a configured SSHClient
   ///
-  /// 自動處理：
-  /// - Username 解析
-  /// - 金鑰認證（優先）
-  /// - 密碼認證（備援）
-  /// - keyboard-interactive 認證
+  /// Handles automatically:
+  /// - username resolution
+  /// - key authentication (preferred)
+  /// - password authentication (fallback)
+  /// - keyboard-interactive authentication
   Future<SSHClient> createClient(SSHSocket socket) async {
     final username = await resolveUsername();
     final credentials = await getCredentials();
@@ -125,7 +125,7 @@ class SSHConnectionFactory {
     );
   }
 
-  /// 清除快取的 username（用於用戶修改設定後）
+  /// Clears the cached username (after the user changes the setting)
   void clearCache() {
     _cachedUsername = null;
   }

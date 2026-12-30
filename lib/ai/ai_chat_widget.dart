@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'ai_providers.dart';
 import '../theme/app_theme.dart';
+import 'package:termux_flutter_ide/l10n/l10n.dart';
 
 class AIChatWidget extends ConsumerStatefulWidget {
   const AIChatWidget({super.key});
@@ -67,8 +68,8 @@ class _AIChatWidgetState extends ConsumerState<AIChatWidget> {
                   color: AppTheme.primary,
                 ), // Themed
                 const SizedBox(width: 8),
-                const Text(
-                  'AI ASSISTANT',
+                Text(
+                  l10n.aiAssistant2,
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w600,
@@ -81,7 +82,7 @@ class _AIChatWidgetState extends ConsumerState<AIChatWidget> {
                   icon: const Icon(Icons.cleaning_services, size: 16),
                   onPressed: () =>
                       ref.read(chatHistoryProvider.notifier).clear(),
-                  tooltip: 'Clear Chat',
+                  tooltip: l10n.clearChat,
                   padding: EdgeInsets.zero,
                   constraints: const BoxConstraints(
                     minWidth: 24,
@@ -124,8 +125,8 @@ class _AIChatWidgetState extends ConsumerState<AIChatWidget> {
                       fontSize: 13,
                       color: AppTheme.textPrimary,
                     ),
-                    decoration: const InputDecoration(
-                      hintText: 'Ask AI anything...',
+                    decoration: InputDecoration(
+                      hintText: l10n.askAiAnything,
                       hintStyle: TextStyle(color: AppTheme.textDisabled),
                       border: OutlineInputBorder(borderSide: BorderSide.none),
                       contentPadding: EdgeInsets.symmetric(

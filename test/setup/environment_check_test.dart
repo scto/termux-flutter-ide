@@ -125,14 +125,14 @@ void main() {
 
       // Note: allPassedCalled may be true due to auto-proceed
       // We are mainly testing that the UI shows correctly before auto-proceed
-      expect(find.text('Termux 已安裝'), findsOneWidget);
+      expect(find.text('Termux installed'), findsOneWidget);
       expect(find.textContaining('allow-external-apps'), findsOneWidget);
-      expect(find.text('Draw Over Apps 權限'), findsAtLeastNWidgets(1));
-      expect(find.textContaining('電池優化'), findsAtLeastNWidgets(1));
+      expect(find.text('Draw over apps permission'), findsAtLeastNWidgets(1));
+      expect(find.textContaining('Battery optimization'), findsAtLeastNWidgets(1));
 
       // Buttons visible
-      expect(find.text('重新檢查'), findsOneWidget);
-      expect(find.text('繼續設定'), findsOneWidget);
+      expect(find.text('Check again'), findsOneWidget);
+      expect(find.text('Continue setup'), findsOneWidget);
     });
 
     testWidgets('Shows failed state when Termux not installed', (tester) async {
@@ -157,8 +157,8 @@ void main() {
       await tester.pumpAndSettle();
 
       // Should show failed message
-      expect(find.textContaining('請先安裝 Termux 應用程式'), findsOneWidget);
-      expect(find.text('下載最新版 (GitHub)'), findsOneWidget);
+      expect(find.textContaining('Please install the Termux app first'), findsOneWidget);
+      expect(find.text('Download latest (GitHub)'), findsOneWidget);
     });
 
     testWidgets('Shows allow-external-apps warning', (tester) async {
@@ -183,7 +183,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Should show fix button
-      expect(find.text('複製並開啟 Termux'), findsOneWidget);
+      expect(find.text('Copy and open Termux'), findsOneWidget);
     });
   });
 
@@ -199,10 +199,10 @@ void main() {
         ),
       );
 
-      expect(find.text('建立連線'), findsOneWidget);
-      expect(find.text('驗證身份'), findsOneWidget);
-      expect(find.text('取得終端'), findsOneWidget);
-      expect(find.text('正在建立 Socket 連線...'), findsOneWidget);
+      expect(find.text('Connect'), findsOneWidget);
+      expect(find.text('Authenticate'), findsOneWidget);
+      expect(find.text('Get terminal'), findsOneWidget);
+      expect(find.text('Opening socket connection...'), findsOneWidget);
     });
 
     testWidgets('Shows auth stage correctly', (tester) async {
@@ -216,7 +216,7 @@ void main() {
         ),
       );
 
-      expect(find.text('正在驗證 SSH 憑證...'), findsOneWidget);
+      expect(find.text('Verifying SSH credentials...'), findsOneWidget);
     });
 
     testWidgets('Shows complete state', (tester) async {
@@ -231,7 +231,7 @@ void main() {
         ),
       );
 
-      expect(find.text('✓ 連線成功'), findsOneWidget);
+      expect(find.text('✓ Connected'), findsOneWidget);
     });
 
     testWidgets('Shows error state', (tester) async {
@@ -246,7 +246,7 @@ void main() {
         ),
       );
 
-      expect(find.text('連線失敗'), findsOneWidget);
+      expect(find.text('Connection failed'), findsOneWidget);
       expect(find.text('Authentication failed'), findsOneWidget);
     });
   });

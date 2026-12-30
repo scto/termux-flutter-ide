@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
+import 'package:termux_flutter_ide/l10n/l10n.dart';
 
 class ShortcutItem {
   final String keys;
@@ -16,38 +17,38 @@ class ShortcutItem {
 class ShortcutViewer extends StatefulWidget {
   const ShortcutViewer({super.key});
 
-  static const List<ShortcutItem> allShortcuts = [
-    // 檔案
-    ShortcutItem(keys: 'Ctrl + S', description: '儲存檔案', category: '檔案'),
-    ShortcutItem(keys: 'Ctrl + P', description: '快速開啟檔案', category: '檔案'),
-    ShortcutItem(keys: 'Ctrl + W', description: '關閉分頁', category: '檔案'),
-    ShortcutItem(keys: 'Ctrl + `', description: '新建終端', category: '檔案'),
+  static final List<ShortcutItem> allShortcuts = [
+    // File
+    ShortcutItem(keys: 'Ctrl + S', description: l10n.saveFile2, category: l10n.file),
+    ShortcutItem(keys: 'Ctrl + P', description: l10n.quickOpenFile, category: l10n.file),
+    ShortcutItem(keys: 'Ctrl + W', description: l10n.closeTab, category: l10n.file),
+    ShortcutItem(keys: 'Ctrl + `', description: l10n.newTerminal, category: l10n.file),
 
-    // 編輯
-    ShortcutItem(keys: 'Ctrl + F', description: '搜尋', category: '編輯'),
-    ShortcutItem(keys: 'Ctrl + Shift + F', description: '專案搜尋', category: '編輯'),
-    ShortcutItem(keys: 'Ctrl + H', description: '搜尋與取代', category: '編輯'),
-    ShortcutItem(keys: 'Ctrl + Z', description: '復原', category: '編輯'),
+    // Edit
+    ShortcutItem(keys: 'Ctrl + F', description: l10n.find, category: l10n.edit),
+    ShortcutItem(keys: 'Ctrl + Shift + F', description: l10n.searchProject, category: l10n.edit),
+    ShortcutItem(keys: 'Ctrl + H', description: l10n.findAndReplace, category: l10n.edit),
+    ShortcutItem(keys: 'Ctrl + Z', description: l10n.undo, category: l10n.edit),
     ShortcutItem(
         keys: 'Ctrl + Y / Ctrl + Shift + Z',
-        description: '重做',
-        category: '編輯'),
-    ShortcutItem(keys: 'Alt + Shift + F', description: '格式化文件', category: '編輯'),
+        description: l10n.redo,
+        category: l10n.edit),
+    ShortcutItem(keys: 'Alt + Shift + F', description: l10n.formatDocument2, category: l10n.edit),
 
-    // 導航
+    // Navigation
     ShortcutItem(
-        keys: 'Ctrl + Shift + P', description: '指令面板', category: '導航'),
-    ShortcutItem(keys: 'Ctrl + B', description: '切換側邊欄', category: '導航'),
-    ShortcutItem(keys: 'F12', description: '跳至定義', category: '導航'),
-    ShortcutItem(keys: 'Shift + F12', description: '尋找參照', category: '導航'),
+        keys: 'Ctrl + Shift + P', description: l10n.commandPalette2, category: l10n.navigation),
+    ShortcutItem(keys: 'Ctrl + B', description: l10n.toggleSidebar, category: l10n.navigation),
+    ShortcutItem(keys: 'F12', description: l10n.goToDefinition2, category: l10n.navigation),
+    ShortcutItem(keys: 'Shift + F12', description: l10n.findReferences2, category: l10n.navigation),
 
-    // 除錯與建置
+    // Debug & build
     ShortcutItem(
-        keys: 'Ctrl + R / F5', description: '執行專案', category: '除錯與建置'),
+        keys: 'Ctrl + R / F5', description: l10n.runProject2, category: l10n.debugBuild),
     ShortcutItem(
-        keys: 'Ctrl + Shift + B', description: '建置 APK', category: '除錯與建置'),
-    ShortcutItem(keys: 'F9', description: '切換中斷點', category: '除錯與建置'),
-    ShortcutItem(keys: 'Escape', description: '取消 / 關閉', category: '除錯與建置'),
+        keys: 'Ctrl + Shift + B', description: l10n.buildApk, category: l10n.debugBuild),
+    ShortcutItem(keys: 'F9', description: l10n.toggleBreakpoint, category: l10n.debugBuild),
+    ShortcutItem(keys: 'Escape', description: l10n.cancelClose, category: l10n.debugBuild),
   ];
 
   @override
@@ -66,7 +67,7 @@ class _ShortcutViewerState extends State<ShortcutViewer> {
 
   @override
   Widget build(BuildContext context) {
-    final categories = ['檔案', '編輯', '導航', '除錯與建置'];
+    final categories = [l10n.file, l10n.edit, l10n.navigation, l10n.debugBuild];
     final query = _searchQuery.trim().toLowerCase();
 
     final filtered = ShortcutViewer.allShortcuts.where((item) {
@@ -94,7 +95,7 @@ class _ShortcutViewerState extends State<ShortcutViewer> {
               color: AppTheme.textPrimary,
             ),
             decoration: InputDecoration(
-              hintText: '搜尋快捷鍵...',
+              hintText: l10n.searchShortcuts,
               hintStyle: const TextStyle(
                 fontSize: 13,
                 color: AppTheme.textDisabled,
@@ -146,11 +147,11 @@ class _ShortcutViewerState extends State<ShortcutViewer> {
 
         // Filtered Categories List
         if (filtered.isEmpty)
-          const Padding(
+          Padding(
             padding: EdgeInsets.all(16),
             child: Center(
               child: Text(
-                '沒有找到符合的快捷鍵',
+                l10n.noMatchingShortcutsFound,
                 style: TextStyle(
                   color: AppTheme.textSecondary,
                   fontSize: 13,

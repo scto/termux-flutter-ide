@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../theme/app_theme.dart';
 import '../core/providers.dart';
 import 'editor_providers.dart';
+import 'package:termux_flutter_ide/l10n/l10n.dart';
 
 class FileTabsWidget extends ConsumerWidget {
   const FileTabsWidget({super.key});
@@ -16,9 +17,9 @@ class FileTabsWidget extends ConsumerWidget {
       height: 40,
       color: AppTheme.sideBarBg, // Themed Background
       child: openFiles.isEmpty
-          ? const Center(
+          ? Center(
               child: Text(
-                'No files open',
+                l10n.noFilesOpen,
                 style: TextStyle(color: AppTheme.textDisabled),
               ),
             )

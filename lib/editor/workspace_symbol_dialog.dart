@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/providers.dart';
 import '../services/lsp_service.dart';
 import 'editor_request_provider.dart';
+import 'package:termux_flutter_ide/l10n/l10n.dart';
 
 /// Shows a mobile-friendly workspace symbol search dialog.
 Future<void> showWorkspaceSymbolDialog(
@@ -40,7 +41,7 @@ Future<void> showWorkspaceSymbolDialog(
                   controller: controller,
                   autofocus: true,
                   decoration: InputDecoration(
-                    hintText: 'Search symbols: class, function...',
+                    hintText: l10n.searchSymbolsClassFunction,
                     prefixIcon: const Icon(Icons.account_tree, size: 20),
                     filled: true,
                     fillColor: const Color(0xFF313244),

@@ -57,30 +57,30 @@ void main() {
     await tester.pumpAndSettle();
 
     // 1. Welcome Screen
-    expect(find.text('歡迎使用 Termux Flutter IDE'), findsOneWidget);
-    await tester.tap(find.text('開始設定'));
+    expect(find.text('Welcome to Termux Flutter IDE'), findsOneWidget);
+    await tester.tap(find.text('Start setup'));
     await tester.pumpAndSettle();
 
     // 2. Termux Check (Skip/Next)
-    await tester.tap(find.text('下一步'));
+    await tester.tap(find.text('Next'));
     await tester.pumpAndSettle();
 
     // 3. Permission Step
-    expect(find.text('我已啟用，下一步'), findsOneWidget);
-    await tester.tap(find.text('我已啟用，下一步'));
+    expect(find.text('I\'ve enabled it, next'), findsOneWidget);
+    await tester.tap(find.text('I\'ve enabled it, next'));
     await tester.pumpAndSettle();
 
     // 4. SSH Step (Normally needs connecting, but we override it)
     // For this test, let's assume the user successfully skips or connects
-    await tester.tap(find.text('跳過 (使用 Bridge)'));
+    await tester.tap(find.text('Skip (use Bridge)'));
     await tester.pumpAndSettle();
 
     // 5. Flutter Step
-    await tester.tap(find.text('下一步'));
+    await tester.tap(find.text('Next'));
     await tester.pumpAndSettle();
 
     // 6. Complete
-    await tester.tap(find.text('進入 IDE'));
+    await tester.tap(find.text('Start coding'));
     await tester.pumpAndSettle();
 
     // now in IDE EditorPage

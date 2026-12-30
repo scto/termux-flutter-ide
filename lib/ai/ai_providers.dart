@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:termux_flutter_ide/l10n/l10n.dart';
 
 /// AI Service Provider
 final aiServiceProvider = Provider((ref) => AIService());
@@ -25,9 +26,9 @@ final aiPanelVisibleProvider = NotifierProvider<AIPanelVisibilityNotifier, bool>
 
 class AIService {
   Future<String> sendMessage(String message) async {
-    // 模擬 AI 回應延遲
+    // Simulate AI response latency
     await Future.delayed(const Duration(seconds: 1));
-    return '這是 AI 的模擬回應。\n你說了: "$message"\n\n我可以協助你寫程式、解釋代碼或除錯。';
+    return l10n.thisIsASimulatedAiResponse(message);
   }
 }
 
@@ -47,7 +48,7 @@ class ChatHistoryNotifier extends Notifier<List<ChatMessage>> {
   @override
   List<ChatMessage> build() => [
     ChatMessage(
-      content: '你好！我是你的 AI 程式助手。有什麼我可以幫你的嗎？',
+      content: l10n.hiIMYourAiCoding,
       isUser: false,
     ),
   ];
@@ -65,19 +66,19 @@ class ChatHistoryNotifier extends Notifier<List<ChatMessage>> {
   }
 }
 
-/// 發送訊息 Action
+/// Send-message action
 final sendMessageProvider = FutureProvider.family<void, String>((ref, message) async {
   final history = ref.read(chatHistoryProvider.notifier);
   final service = ref.read(aiServiceProvider);
   
-  // 新增用戶訊息
+  // Add the user message
   history.addUserMessage(message);
   
   try {
-    // 獲取 AI 回應
+    // Get the AI response
     final response = await service.sendMessage(message);
     history.addAIMessage(response);
   } catch (e) {
-    history.addAIMessage('發生錯誤: $e');
+    history.addAIMessage(l10n.anErrorOccurred(e));
   }
 });

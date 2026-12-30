@@ -280,8 +280,8 @@ void main() {
         matching: find.byType(TextField),
       );
       expect(findBarTextFields, findsNWidgets(2));
-      expect(find.text('取代'), findsOneWidget);
-      expect(find.text('全部取代'), findsOneWidget);
+      expect(find.text('Replace'), findsOneWidget);
+      expect(find.text('Replace all'), findsOneWidget);
     });
   });
 

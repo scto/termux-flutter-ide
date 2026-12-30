@@ -28,7 +28,7 @@ void main() {
       await tester.pumpWidget(buildSettingsWidget(container));
       await tester.pumpAndSettle();
 
-      expect(find.text('應用程式主題'), findsOneWidget);
+      expect(find.text('App theme'), findsOneWidget);
       expect(find.text('Catppuccin Mocha'), findsOneWidget);
       expect(find.text('Light (Catppuccin Latte)'), findsOneWidget);
       expect(find.text('High Contrast Dark'), findsOneWidget);

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'diagnostics_provider.dart';
 import 'editor_request_provider.dart';
+import 'package:termux_flutter_ide/l10n/l10n.dart';
 
 class ProblemsView extends ConsumerWidget {
   const ProblemsView({super.key});
@@ -12,9 +13,9 @@ class ProblemsView extends ConsumerWidget {
     final allDiagnostics = diagnosticsState.allDiagnostics;
 
     if (allDiagnostics.isEmpty) {
-      return const Center(
+      return Center(
         child: Text(
-          'No problems detected',
+          l10n.noProblemsDetected,
           style: TextStyle(color: Colors.grey),
         ),
       );
@@ -51,7 +52,7 @@ class ProblemsView extends ConsumerWidget {
                 style: const TextStyle(fontSize: 13, color: Colors.white),
               ),
               subtitle: Text(
-                'Line ${diagnostic.range.startLine + 1}, Column ${diagnostic.range.startColumn + 1}',
+                l10n.lineColumn(diagnostic.range.startLine + 1, diagnostic.range.startColumn + 1),
                 style: const TextStyle(fontSize: 11, color: Colors.grey),
               ),
               onTap: () {

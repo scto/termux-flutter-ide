@@ -4,6 +4,7 @@ import '../services/pub_dev_service.dart';
 import '../services/pubspec_service.dart';
 import '../theme/app_theme.dart';
 import '../core/snackbar_service.dart';
+import 'package:termux_flutter_ide/l10n/l10n.dart';
 
 class PackageSearchDialog extends ConsumerStatefulWidget {
   const PackageSearchDialog({super.key});
@@ -65,7 +66,7 @@ class _PackageSearchDialogState extends ConsumerState<PackageSearchDialog> {
         child: Column(
           children: [
             Text(
-              'Add Dependency',
+              l10n.addDependency,
               style: TextStyle(
                 color: AppTheme.textPrimary,
                 fontSize: 20,
@@ -77,7 +78,7 @@ class _PackageSearchDialogState extends ConsumerState<PackageSearchDialog> {
               controller: _searchController,
               style: const TextStyle(color: AppTheme.textPrimary),
               decoration: InputDecoration(
-                hintText: 'Search packages on pub.dev...',
+                hintText: l10n.searchPackagesOnPubDev,
                 hintStyle: const TextStyle(color: AppTheme.textDisabled),
                 prefixIcon: const Icon(Icons.search, color: AppTheme.primary),
                 filled: true,

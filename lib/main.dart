@@ -9,6 +9,7 @@ import 'package:termux_flutter_ide/settings/settings_providers.dart';
 import 'package:termux_flutter_ide/core/snackbar_service.dart';
 
 import 'package:termux_flutter_ide/setup/setup_wizard.dart';
+import 'l10n/l10n.dart';
 
 void main() {
   runApp(const ProviderScope(child: TermuxFlutterIDE()));
@@ -56,7 +57,10 @@ class _TermuxFlutterIDEState extends ConsumerState<TermuxFlutterIDE> {
     final appThemeMode = ref.watch(appThemeProvider);
 
     return MaterialApp.router(
-      title: 'Termux Flutter IDE',
+      onGenerateTitle: (context) => context.l10n.appTitle,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: supportedAppLocales,
+      localeResolutionCallback: (locale, _) => resolveAppLocale(locale),
       theme: AppTheme.getThemeData(appThemeMode),
       routerConfig: _router,
       debugShowCheckedModeBanner: false,

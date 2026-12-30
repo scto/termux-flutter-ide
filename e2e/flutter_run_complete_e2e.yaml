@@ -1,97 +1,97 @@
 appId: com.iml1s.termux_flutter_ide
 # E2E: Complete Flutter Run Flow
-# 此測試驗證從 Setup Wizard 到成功執行 flutter run 的完整流程
-# 前提條件：
-#   1. 設備已安裝 Termux 和 Termux:X11
-#   2. Termux 已配置好 allow-external-apps
-#   3. Flutter SDK 已安裝在 Termux 中
+# This test verifies the full flow from the Setup Wizard to a successful flutter run
+# Prerequisites:
+#   1. Termux and Termux:X11 are installed on the device
+#   2. Termux has allow-external-apps configured
+#   3. The Flutter SDK is installed in Termux
 ---
 
 # ==================== Step 1: Setup Wizard ====================
 
-# Welcome Screen - 開始設置
+# Welcome Screen - Start setup
 - extendedWaitUntil:
-    visible: "開始設置"
+    visible: "Start setup"
     timeout: 10000
     optional: true
 
 - tapOn:
-    text: "開始設置"
+    text: "Start setup"
     optional: true
 
-# Environment Check - 繼續
+# Environment Check - Continue
 - extendedWaitUntil:
-    visible: "下一步"
+    visible: "Next"
     timeout: 10000
     optional: true
 
 - tapOn:
-    text: "下一步"
+    text: "Next"
     optional: true
 
-# SSH Step - 跳過 (如果顯示)
+# SSH Step - Skip (if shown)
 - extendedWaitUntil:
-    visible: "跳過"
+    visible: "Skip"
     timeout: 10000
     optional: true
 
 - tapOn:
-    text: "跳過"
+    text: "Skip"
     optional: true
 
-# X11 Detection - 我已安裝 (如果顯示)
+# X11 Detection - Installed (if shown)
 - extendedWaitUntil:
-    visible: "我已安裝"
+    visible: "Installed"
     timeout: 10000
     optional: true
 
 - tapOn:
-    text: "我已安裝 (重試)"
+    text: "Installed (retry)"
     optional: true
 
-# External Apps - 我已啟用
+# External Apps - I've enabled it
 - extendedWaitUntil:
-    visible: "我已啟用"
+    visible: "I've enabled it"
     timeout: 10000
     optional: true
 
 - tapOn:
-    text: "我已啟用"
+    text: "I've enabled it"
     optional: true
 
-# Flutter Step - 跳過
+# Flutter Step - Skip
 - extendedWaitUntil:
-    visible: "跳過"
+    visible: "Skip"
     timeout: 10000
     optional: true
 
 - tapOn:
-    text: "跳過"
+    text: "Skip"
     optional: true
 
-# Complete - 開始 Coding
+# Complete - Start coding
 - extendedWaitUntil:
-    visible: "開始 Coding"
+    visible: "Start coding"
     timeout: 10000
     optional: true
 
 - tapOn:
-    text: "開始 Coding"
+    text: "Start coding"
     optional: true
 
 # ==================== Step 2: Switch to Terminal ====================
 
-# 等待 Editor 載入
+# Wait for the editor to load
 - extendedWaitUntil:
     visible: "EXPLORER"
     timeout: 15000
     optional: true
 
-# 點擊底部 Terminal Tab (座標: 中間 tab)
+# Tap the Terminal tab at the bottom (coordinates: middle tab)
 - tapOn:
     point: 540, 2270
 
-# 等待 Terminal 連接
+# Wait for the terminal to connect
 - extendedWaitUntil:
     visible: "$"
     timeout: 20000
@@ -99,34 +99,34 @@ appId: com.iml1s.termux_flutter_ide
 
 # ==================== Step 3: Create Flutter Project ====================
 
-# 點擊終端機獲取焦點
+# Tap the terminal to focus it
 - tapOn:
     point: 540, 1200
 
-# 輸入創建專案命令
+# Type the create-project command
 - inputText: "rm -rf ~/e2e_test_app && flutter create ~/e2e_test_app"
 
-# 按 Enter 執行
+# Press Enter to run
 - pressKey: Enter
 
-# 等待專案創建完成
+# Wait until the project is created
 - extendedWaitUntil:
     visible: "All done"
     timeout: 180000
 
 # ==================== Step 4: Run Flutter App ====================
 
-# 點擊終端機
+# Tap the terminal
 - tapOn:
     point: 540, 1200
 
-# 輸入 flutter run 命令
+# Type the flutter run command
 - inputText: "cd ~/e2e_test_app && flutter run -d linux"
 
-# 按 Enter 執行
+# Press Enter to run
 - pressKey: Enter
 
-# 等待 flutter run 開始執行
+# Wait for flutter run to start
 - extendedWaitUntil:
     visible: "Syncing"
     timeout: 180000

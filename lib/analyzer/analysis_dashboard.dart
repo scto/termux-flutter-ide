@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'analyzer_service.dart';
 import 'analyzer_models.dart';
 import '../theme/app_theme.dart';
+import 'package:termux_flutter_ide/l10n/l10n.dart';
 
 class AnalysisDashboard extends ConsumerWidget {
   const AnalysisDashboard({super.key});
@@ -21,7 +22,7 @@ class AnalysisDashboard extends ConsumerWidget {
               data: (report) =>
                   report == null ? _buildNoProject() : _buildContent(report),
               loading: () => const Center(child: CircularProgressIndicator()),
-              error: (e, _) => Center(child: Text('Error: $e')),
+              error: (e, _) => Center(child: Text(l10n.error(e))),
             ),
           ),
         ],
@@ -40,8 +41,8 @@ class AnalysisDashboard extends ConsumerWidget {
           const Icon(Icons.analytics_outlined,
               color: AppTheme.secondary, size: 20),
           const SizedBox(width: 8),
-          const Text(
-            'PROJECT HEALTH',
+          Text(
+            l10n.projectHealth2,
             style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.bold,
@@ -53,7 +54,7 @@ class AnalysisDashboard extends ConsumerWidget {
           IconButton(
             icon: const Icon(Icons.refresh, size: 18),
             onPressed: () => ref.invalidate(analysisReportProvider),
-            tooltip: 'Refresh Analysis',
+            tooltip: l10n.refreshAnalysis,
           ),
         ],
       ),
@@ -61,8 +62,8 @@ class AnalysisDashboard extends ConsumerWidget {
   }
 
   Widget _buildNoProject() {
-    return const Center(
-      child: Text('Open a project to see analysis',
+    return Center(
+      child: Text(l10n.openAProjectToSeeAnalysis,
           style: TextStyle(color: Colors.grey)),
     );
   }
@@ -75,8 +76,8 @@ class AnalysisDashboard extends ConsumerWidget {
         const SizedBox(height: 16),
         _buildSummaryGrid(report),
         const SizedBox(height: 24),
-        const Text(
-          'Complex Files (Refactor Candidates)',
+        Text(
+          l10n.complexFilesRefactorCandidates,
           style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.bold,
@@ -104,7 +105,7 @@ class AnalysisDashboard extends ConsumerWidget {
       ),
       child: Column(
         children: [
-          const Text('Maintainability Score',
+          Text(l10n.maintainabilityScore,
               style: TextStyle(color: Colors.grey)),
           const SizedBox(height: 8),
           Text(
@@ -215,7 +216,7 @@ class AnalysisDashboard extends ConsumerWidget {
                         ? Colors.orange
                         : Colors.grey),
               ),
-              Text('${metric.loc} lines',
+              Text(l10n.lines(metric.loc),
                   style: const TextStyle(fontSize: 10, color: Colors.grey)),
             ],
           ),

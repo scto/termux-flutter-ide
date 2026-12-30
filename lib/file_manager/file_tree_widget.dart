@@ -5,6 +5,7 @@ import '../theme/app_theme.dart';
 
 import 'file_operations.dart';
 import '../core/scrollable_with_scrollbar.dart';
+import 'package:termux_flutter_ide/l10n/l10n.dart';
 
 class FileTreeWidget extends ConsumerStatefulWidget {
   const FileTreeWidget({super.key});
@@ -56,8 +57,8 @@ class _FileTreeWidgetState extends ConsumerState<FileTreeWidget> {
   Widget _buildHeader() {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-      child: const Text(
-        'EXPLORER',
+      child: Text(
+        l10n.explorer2,
         style: TextStyle(
           fontSize: 11,
           fontWeight: FontWeight.bold,
@@ -77,8 +78,8 @@ class _FileTreeWidgetState extends ConsumerState<FileTreeWidget> {
           children: [
             const Icon(Icons.folder_open, size: 48, color: Colors.grey),
             const SizedBox(height: 16),
-            const Text(
-              'No folder opened',
+            Text(
+              l10n.noFolderOpened,
               style: TextStyle(color: AppTheme.textSecondary),
             ),
             const SizedBox(height: 24),
@@ -88,7 +89,7 @@ class _FileTreeWidgetState extends ConsumerState<FileTreeWidget> {
                 backgroundColor: AppTheme.secondary,
                 foregroundColor: Colors.black,
               ),
-              child: const Text('Open Folder'),
+              child: Text(l10n.openFolder),
             ),
           ],
         ),
@@ -120,10 +121,10 @@ class _FileTreeWidgetState extends ConsumerState<FileTreeWidget> {
               ),
             )
           else if (items.isEmpty)
-            const Padding(
+            Padding(
               padding: EdgeInsets.only(left: 32, top: 8),
               child: Text(
-                'No files',
+                l10n.noFiles,
                 style: TextStyle(fontSize: 12, color: AppTheme.textDisabled),
               ),
             )
@@ -170,21 +171,21 @@ class _FileTreeWidgetState extends ConsumerState<FileTreeWidget> {
             IconButton(
               icon: const Icon(Icons.note_add_outlined, size: 16),
               onPressed: () => _showCreateDialog(path, isDirectory: false),
-              tooltip: 'New File',
+              tooltip: l10n.newFile,
               constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
               padding: EdgeInsets.zero,
             ),
             IconButton(
               icon: const Icon(Icons.create_new_folder_outlined, size: 16),
               onPressed: () => _showCreateDialog(path, isDirectory: true),
-              tooltip: 'New Folder',
+              tooltip: l10n.newFolder,
               constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
               padding: EdgeInsets.zero,
             ),
             IconButton(
               icon: const Icon(Icons.refresh, size: 16),
               onPressed: _refresh,
-              tooltip: 'Refresh',
+              tooltip: l10n.refresh,
               constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
               padding: EdgeInsets.zero,
             ),
@@ -367,7 +368,7 @@ class _FileTreeWidgetState extends ConsumerState<FileTreeWidget> {
           children: [
             ListTile(
               leading: const Icon(Icons.edit),
-              title: const Text('Rename'),
+              title: Text(l10n.rename),
               onTap: () {
                 Navigator.pop(context);
                 _showRenameDialog(item);
@@ -375,7 +376,7 @@ class _FileTreeWidgetState extends ConsumerState<FileTreeWidget> {
             ),
             ListTile(
               leading: const Icon(Icons.delete, color: Colors.red),
-              title: const Text('Delete', style: TextStyle(color: Colors.red)),
+              title: Text(l10n.delete, style: TextStyle(color: Colors.red)),
               onTap: () {
                 Navigator.pop(context);
                 _confirmDelete(item);
@@ -384,7 +385,7 @@ class _FileTreeWidgetState extends ConsumerState<FileTreeWidget> {
             if (item.isDirectory) ...[
               ListTile(
                 leading: const Icon(Icons.note_add),
-                title: const Text('New File'),
+                title: Text(l10n.newFile),
                 onTap: () {
                   Navigator.pop(context);
                   _showCreateDialog(item.path, isDirectory: false);
@@ -392,7 +393,7 @@ class _FileTreeWidgetState extends ConsumerState<FileTreeWidget> {
               ),
               ListTile(
                 leading: const Icon(Icons.create_new_folder),
-                title: const Text('New Folder'),
+                title: Text(l10n.newFolder),
                 onTap: () {
                   Navigator.pop(context);
                   _showCreateDialog(item.path, isDirectory: true);
@@ -422,7 +423,7 @@ class _FileTreeWidgetState extends ConsumerState<FileTreeWidget> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
+            child: Text(l10n.cancel),
           ),
           TextButton(
             onPressed: () async {
@@ -448,7 +449,7 @@ class _FileTreeWidgetState extends ConsumerState<FileTreeWidget> {
               if (!mounted) return;
               navigator.pop();
             },
-            child: const Text('Create'),
+            child: Text(l10n.create),
           ),
         ],
       ),
@@ -461,12 +462,12 @@ class _FileTreeWidgetState extends ConsumerState<FileTreeWidget> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Rename'),
+        title: Text(l10n.rename),
         content: TextField(controller: controller, autofocus: true),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
+            child: Text(l10n.cancel),
           ),
           TextButton(
             onPressed: () async {
@@ -490,7 +491,7 @@ class _FileTreeWidgetState extends ConsumerState<FileTreeWidget> {
               if (!mounted) return;
               navigator.pop();
             },
-            child: const Text('Rename'),
+            child: Text(l10n.rename),
           ),
         ],
       ),
@@ -501,12 +502,12 @@ class _FileTreeWidgetState extends ConsumerState<FileTreeWidget> {
     final result = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Delete'),
-        content: Text('Are you sure you want to delete "${item.name}"?'),
+        title: Text(l10n.delete),
+        content: Text(l10n.areYouSureYouWantTo(item.name)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: Text(l10n.cancel),
           ),
           TextButton(
             onPressed: () async {
@@ -536,7 +537,7 @@ class _FileTreeWidgetState extends ConsumerState<FileTreeWidget> {
               }
             },
             style: TextButton.styleFrom(foregroundColor: Colors.red),
-            child: const Text('Delete'),
+            child: Text(l10n.delete),
           ),
         ],
       ),
@@ -576,7 +577,7 @@ class _FileTreeWidgetState extends ConsumerState<FileTreeWidget> {
       debugPrint('Error opening project browser: $e');
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Failed to open folder browser: $e'),
+          content: Text(l10n.failedToOpenFolderBrowser(e)),
           backgroundColor: Colors.red,
         ),
       );
@@ -722,7 +723,7 @@ class _DirectoryBrowserState extends ConsumerState<DirectoryBrowser> {
                 ElevatedButton.icon(
                   onPressed: _retry,
                   icon: const Icon(Icons.refresh),
-                  label: const Text('Retry'),
+                  label: Text(l10n.retry),
                 ),
                 if (isPermissionError) ...[
                   const SizedBox(width: 12),
@@ -732,7 +733,7 @@ class _DirectoryBrowserState extends ConsumerState<DirectoryBrowser> {
                       _retry();
                     },
                     icon: const Icon(Icons.settings),
-                    label: const Text('Fix Permissions'),
+                    label: Text(l10n.fixPermissions),
                   ),
                 ],
               ],
@@ -749,16 +750,16 @@ class _DirectoryBrowserState extends ConsumerState<DirectoryBrowser> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('New Folder'),
+        title: Text(l10n.newFolder),
         content: TextField(
           controller: controller,
           autofocus: true,
-          decoration: const InputDecoration(hintText: 'Folder name'),
+          decoration: InputDecoration(hintText: l10n.folderName),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
+            child: Text(l10n.cancel),
           ),
           TextButton(
             onPressed: () async {
@@ -779,7 +780,7 @@ class _DirectoryBrowserState extends ConsumerState<DirectoryBrowser> {
               if (!mounted) return;
               navigator.pop();
             },
-            child: const Text('Create'),
+            child: Text(l10n.create),
           ),
         ],
       ),
@@ -797,8 +798,8 @@ class _DirectoryBrowserState extends ConsumerState<DirectoryBrowser> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                'Select Project Folder',
+              Text(
+                l10n.selectProjectFolder,
                 style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 8),
@@ -807,7 +808,7 @@ class _DirectoryBrowserState extends ConsumerState<DirectoryBrowser> {
                   IconButton(
                     icon: const Icon(Icons.arrow_upward),
                     onPressed: _currentPath != '/' ? _goUp : null,
-                    tooltip: 'Go up',
+                    tooltip: l10n.goUp,
                   ),
                   Expanded(
                     child: Text(
@@ -820,7 +821,7 @@ class _DirectoryBrowserState extends ConsumerState<DirectoryBrowser> {
                   IconButton(
                     icon: const Icon(Icons.create_new_folder),
                     onPressed: _showCreateFolderDialog,
-                    tooltip: 'New Folder',
+                    tooltip: l10n.newFolder,
                   ),
                 ],
               ),
@@ -835,7 +836,7 @@ class _DirectoryBrowserState extends ConsumerState<DirectoryBrowser> {
               : _errorMessage != null
                   ? _buildErrorView()
                   : _items == null || _items!.isEmpty
-                      ? const Center(child: Text('No subdirectories'))
+                      ? Center(child: Text(l10n.noSubdirectories))
                       : ScrollableWithScrollbar(
                           child: ListView.builder(
                             itemCount: _items!.length,
@@ -866,7 +867,7 @@ class _DirectoryBrowserState extends ConsumerState<DirectoryBrowser> {
                 child: OutlinedButton(
                   onPressed: () => Navigator.pop(context),
                   key: const Key('directory_browser_cancel'),
-                  child: const Text('Cancel'),
+                  child: Text(l10n.cancel),
                 ),
               ),
               const SizedBox(width: 16),
@@ -878,7 +879,7 @@ class _DirectoryBrowserState extends ConsumerState<DirectoryBrowser> {
                     foregroundColor: Colors.black,
                   ),
                   key: const Key('directory_browser_select'),
-                  child: const Text('Select This Folder'),
+                  child: Text(l10n.selectThisFolder),
                 ),
               ),
             ],

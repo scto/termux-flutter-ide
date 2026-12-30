@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../services/lsp_service.dart';
+import 'package:termux_flutter_ide/l10n/l10n.dart';
 
 String extractHoverContent(dynamic contents) {
   if (contents == null) return 'No hover information';
@@ -55,12 +56,12 @@ class HoverTooltipWidget extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Row(
+              Row(
                 children: [
                   Icon(Icons.info_outline, size: 16, color: Color(0xFF89B4FA)),
                   SizedBox(width: 6),
                   Text(
-                    'Quick Info',
+                    l10n.quickInfo,
                     style: TextStyle(
                       color: Color(0xFF89B4FA),
                       fontSize: 12,
@@ -111,8 +112,8 @@ Future<void> showHoverTooltip(
 
   if (hoverData == null || !hoverData.containsKey('contents')) {
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('No hover information available'),
+      SnackBar(
+        content: Text(l10n.noHoverInformationAvailable),
         duration: Duration(seconds: 1),
       ),
     );

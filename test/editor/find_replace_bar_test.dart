@@ -112,14 +112,14 @@ void main() {
     await tester.pumpAndSettle();
 
     // Tap Replace Single
-    await tester.tap(find.text('取代'));
+    await tester.tap(find.text('Replace'));
     await tester.pumpAndSettle();
 
     expect(controller.text.contains('print("hi world")'), true);
     expect(controller.text.contains('print("hello flutter")'), true);
 
     // Tap Replace All
-    await tester.tap(find.text('全部取代'));
+    await tester.tap(find.text('Replace all'));
     await tester.pumpAndSettle();
 
     expect(controller.text.contains('print("hi flutter")'), true);
@@ -153,7 +153,7 @@ void main() {
 
     // Replace textfield and buttons should be visible right away
     expect(find.byType(TextField), findsNWidgets(2));
-    expect(find.text('取代'), findsOneWidget);
-    expect(find.text('全部取代'), findsOneWidget);
+    expect(find.text('Replace'), findsOneWidget);
+    expect(find.text('Replace all'), findsOneWidget);
   });
 }

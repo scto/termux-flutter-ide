@@ -4,6 +4,7 @@ import 'code_actions_provider.dart';
 import 'editor_request_provider.dart';
 import '../services/lsp_service.dart';
 import '../core/providers.dart';
+import 'package:termux_flutter_ide/l10n/l10n.dart';
 
 /// Shows the code actions bottom sheet
 void showCodeActionsSheet(BuildContext context, WidgetRef ref) {
@@ -45,8 +46,8 @@ class CodeActionsSheet extends ConsumerWidget {
                 const Icon(Icons.lightbulb_outline,
                     color: Color(0xFFF9E2AF), size: 20),
                 const SizedBox(width: 8),
-                const Text(
-                  'Code Actions',
+                Text(
+                  l10n.codeActions,
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
@@ -86,7 +87,7 @@ class CodeActionsSheet extends ConsumerWidget {
   }
 
   Widget _buildEmptyState() {
-    return const Padding(
+    return Padding(
       padding: EdgeInsets.all(32.0),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -94,12 +95,12 @@ class CodeActionsSheet extends ConsumerWidget {
           Icon(Icons.check_circle_outline, size: 48, color: Colors.grey),
           SizedBox(height: 12),
           Text(
-            'No actions available',
+            l10n.noActionsAvailable,
             style: TextStyle(color: Colors.grey, fontSize: 14),
           ),
           SizedBox(height: 4),
           Text(
-            'Move cursor to a line with issues to see suggestions',
+            l10n.moveCursorToALineWith,
             style: TextStyle(color: Color(0xFF6C7086), fontSize: 12),
             textAlign: TextAlign.center,
           ),
@@ -116,8 +117,8 @@ class CodeActionsSheet extends ConsumerWidget {
         children: [
           const Icon(Icons.error_outline, size: 48, color: Color(0xFFF38BA8)),
           const SizedBox(height: 12),
-          const Text(
-            'Failed to load actions',
+          Text(
+            l10n.failedToLoadActions,
             style: TextStyle(color: Color(0xFFF38BA8), fontSize: 14),
           ),
           const SizedBox(height: 4),
@@ -231,7 +232,7 @@ class _CodeActionTile extends ConsumerWidget {
     // Show loading indicator
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('Applying: ${action.title}'),
+        content: Text(l10n.applying(action.title)),
         duration: const Duration(seconds: 1),
         backgroundColor: const Color(0xFF313244),
       ),
@@ -255,8 +256,8 @@ class _CodeActionTile extends ConsumerWidget {
 
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('✓ Action applied successfully'),
+          SnackBar(
+            content: Text(l10n.actionAppliedSuccessfully),
             backgroundColor: Color(0xFFA6E3A1),
             duration: Duration(seconds: 2),
           ),
@@ -266,7 +267,7 @@ class _CodeActionTile extends ConsumerWidget {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Failed to apply action: $e'),
+            content: Text(l10n.failedToApplyAction(e)),
             backgroundColor: const Color(0xFFF38BA8),
           ),
         );

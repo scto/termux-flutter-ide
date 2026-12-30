@@ -314,42 +314,42 @@ class MainActivity : FlutterActivity() {
                 this, requestId.hashCode(), resultIntent, pendingIntentFlags
             )
 
-            // 使用 Termux RunCommandService 執行指令
+            // Run the command via the Termux RunCommandService
             val intent = Intent().apply {
                 setClassName(TERMUX_PACKAGE, TERMUX_RUN_COMMAND_SERVICE)
                 action = TERMUX_RUN_COMMAND_ACTION
                 
-                // 為了支援複雜指令（包含管道、重導向、引號等），我們透過 Termux 的 shell 執行
+                // To support complex commands (pipes, redirects, quotes, ...), run them through the Termux shell
                 val termuxSh = "/data/data/com.termux/files/usr/bin/sh"
                 putExtra(EXTRA_COMMAND_PATH, termuxSh)
                 putExtra(EXTRA_ARGUMENTS, arrayOf("-c", command))
                 
-                // 設定工作目錄
+                // Set the working directory
                 workingDirectory?.let {
                     putExtra(EXTRA_WORKDIR, it)
                 }
                 
-                // 設定是否背景執行
+                // Set whether to run in the background
                 putExtra(EXTRA_BACKGROUND, background)
                 
-                // 設定 session 行為：
-                // "0" = RUN_AND_SWITCH_TO_NEW_SESSION (新分頁並顯示) - 這是前台執行
-                // "1" = RUN_AND_KEEP_CURRENT_SESSION (背景執行) - 這是後台執行
-                // 注意：這必須是 String 類型
+                // Set the session behaviour:
+                // "0" = RUN_AND_SWITCH_TO_NEW_SESSION (new tab, shown) - foreground execution
+                // "1" = RUN_AND_KEEP_CURRENT_SESSION (background) - background execution
+                // Note: this must be a String
                 putExtra(EXTRA_SESSION_ACTION, if (background) "1" else "0")
                 
-                // 加入回傳 Result 的 PendingIntent
+                // Add a PendingIntent that returns the result
                 putExtra(EXTRA_PENDING_INTENT, pendingIntent)
             }
             
-            // 啟動服務 - Android 12+ 需要處理背景服務限制
+            // Start the service - Android 12+ restricts background services
             Log.d("MainActivity", "Starting RunCommandService for requestId: $requestId")
             try {
-                // Android 12+ 在背景時需要使用 startForegroundService
-                // 但 Termux RunCommandService 可能不支援 foreground service
-                // 所以我們嘗試普通 startService，若失敗則捕獲例外
+                // Android 12+ requires startForegroundService while in the background
+                // but the Termux RunCommandService may not support a foreground service,
+                // so try a regular startService and catch the exception if it fails
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                    // Android 12+: 先嘗試普通方式，若失敗會拋出例外
+                    // Android 12+: try the regular way first; it throws if it fails
                     startService(intent)
                 } else {
                     startService(intent)
@@ -359,10 +359,10 @@ class MainActivity : FlutterActivity() {
                 Log.e("MainActivity", "Failed to start Termux service", e)
                 pendingResults.remove(requestId)
                 
-                // 判斷是否為背景服務限制錯誤
+                // Check whether this is a background service restriction error
                 val isBackgroundRestriction = e.javaClass.simpleName.contains("BackgroundService")
                 val errorMessage = if (isBackgroundRestriction) {
-                    "無法在背景啟動 Termux 服務。請確保 App 在前台時執行指令。"
+                    "Cannot start the Termux service in the background. Make sure the app is in the foreground when running commands."
                 } else {
                     e.message ?: "Unknown error starting Termux service"
                 }
@@ -376,7 +376,7 @@ class MainActivity : FlutterActivity() {
                 return
             }
             
-            // 加入超時機制：15秒後如果還沒收到結果，就自動回傳失敗並清理
+            // Timeout: if no result arrives within 15 seconds, report failure and clean up
             android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
                 val leftover = pendingResults.remove(requestId)
                 if (leftover != null) {

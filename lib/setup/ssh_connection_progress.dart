@@ -1,15 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:termux_flutter_ide/l10n/l10n.dart';
 
-/// SSH 連線進度階段
+/// SSH connection progress stages
 enum ConnectionStage {
   socket,
   auth,
   shell,
 }
 
-/// SSH 連線進度視覺化組件
+/// Visual SSH connection progress widget
 ///
-/// 顯示連線過程的各個階段及當前進度
+/// Shows the stages of the connection and the current progress
 class SSHConnectionProgress extends StatelessWidget {
   final ConnectionStage currentStage;
   final String? errorMessage;
@@ -34,30 +35,30 @@ class SSHConnectionProgress extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          // 進度指示
+          // Progress indicator
           Row(
             children: [
               _buildStageIndicator(
                 ConnectionStage.socket,
-                '建立連線',
+                l10n.connect,
                 Icons.cable,
               ),
               _buildConnector(ConnectionStage.socket),
               _buildStageIndicator(
                 ConnectionStage.auth,
-                '驗證身份',
+                l10n.authenticate,
                 Icons.lock_outline,
               ),
               _buildConnector(ConnectionStage.auth),
               _buildStageIndicator(
                 ConnectionStage.shell,
-                '取得終端',
+                l10n.getTerminal,
                 Icons.terminal,
               ),
             ],
           ),
 
-          // 當前狀態文字
+          // Current status text
           const SizedBox(height: 16),
           Text(
             _getStageMessage(),
@@ -69,7 +70,7 @@ class SSHConnectionProgress extends StatelessWidget {
             ),
           ),
 
-          // 錯誤訊息
+          // Error message
           if (errorMessage != null) ...[
             const SizedBox(height: 8),
             Container(
@@ -173,16 +174,16 @@ class SSHConnectionProgress extends StatelessWidget {
   }
 
   String _getStageMessage() {
-    if (isComplete) return '✓ 連線成功';
-    if (errorMessage != null) return '連線失敗';
+    if (isComplete) return l10n.connected;
+    if (errorMessage != null) return l10n.connectionFailed;
 
     switch (currentStage) {
       case ConnectionStage.socket:
-        return '正在建立 Socket 連線...';
+        return l10n.openingSocketConnection;
       case ConnectionStage.auth:
-        return '正在驗證 SSH 憑證...';
+        return l10n.verifyingSshCredentials;
       case ConnectionStage.shell:
-        return '正在取得終端 Shell...';
+        return l10n.openingTerminalShell;
     }
   }
 }

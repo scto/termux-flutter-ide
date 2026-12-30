@@ -41,8 +41,8 @@ void main() {
         debugPrint('📋 Starting Setup Wizard...');
 
         // 1. Welcome Screen
-        expect(find.textContaining('歡迎'), findsOneWidget);
-        await _tapButton(tester, '開始設');
+        expect(find.textContaining('Welcome'), findsOneWidget);
+        await _tapButton(tester, 'Start setup');
         await tester.pumpAndSettle(const Duration(seconds: 1));
 
         // 2. Environment Check
@@ -50,30 +50,30 @@ void main() {
         debugPrint('🔍 Running environment checks...');
         await _waitForCondition(
           tester,
-          () => find.textContaining('繼續').evaluate().isNotEmpty ||
-              find.textContaining('下一步').evaluate().isNotEmpty,
+          () => find.textContaining('Continue').evaluate().isNotEmpty ||
+              find.textContaining('Next').evaluate().isNotEmpty,
           timeout: const Duration(seconds: 30),
           pumpInterval: const Duration(milliseconds: 500),
         );
 
         // If environment checks failed, try to proceed anyway or handle setup
-        if (find.textContaining('未通過').evaluate().isNotEmpty) {
+        if (find.textContaining('failed').evaluate().isNotEmpty) {
           debugPrint('⚠️ Some environment checks failed');
           // Try to set up Termux if needed
-          if (find.textContaining('安裝 Termux').evaluate().isNotEmpty) {
+          if (find.textContaining('install the Termux').evaluate().isNotEmpty) {
             debugPrint('❌ Termux not installed - cannot continue');
             fail('Termux must be installed for E2E test');
           }
         }
 
         // 3. Continue through setup steps
-        await _tapButtonContaining(tester, '繼續');
+        await _tapButtonContaining(tester, 'Continue');
         await tester.pumpAndSettle(const Duration(seconds: 1));
 
         // 4. Termux Permission Step (if present)
-        if (find.textContaining('外部應用權限').evaluate().isNotEmpty) {
+        if (find.textContaining('external apps').evaluate().isNotEmpty) {
           debugPrint('📱 Termux permission step...');
-          await _tapButtonContaining(tester, '下一步');
+          await _tapButtonContaining(tester, 'Next');
           await tester.pumpAndSettle(const Duration(seconds: 1));
         }
 
@@ -82,15 +82,15 @@ void main() {
           debugPrint('🔐 SSH setup step...');
 
           // Check if SSH is already connected
-          if (find.textContaining('已連線').evaluate().isEmpty) {
+          if (find.textContaining('SSH connected').evaluate().isEmpty) {
             // Try auto-configure
-            if (find.textContaining('自動配置').evaluate().isNotEmpty) {
-              await _tapButtonContaining(tester, '自動配置');
+            if (find.textContaining('automatic').evaluate().isNotEmpty) {
+              await _tapButtonContaining(tester, 'automatic');
               await tester.pumpAndSettle(const Duration(milliseconds: 500));
 
               // Confirm dialog if present
-              if (find.textContaining('開始').evaluate().isNotEmpty) {
-                await _tapButtonContaining(tester, '開始');
+              if (find.textContaining('Start setup').evaluate().isNotEmpty) {
+                await _tapButtonContaining(tester, 'Start setup');
                 await tester.pumpAndSettle();
 
                 // Wait for SSH setup to complete (may take a while)
@@ -98,9 +98,9 @@ void main() {
                 await _waitForCondition(
                   tester,
                   () =>
-                      find.textContaining('成功').evaluate().isNotEmpty ||
-                      find.textContaining('已連線').evaluate().isNotEmpty ||
-                      find.textContaining('下一步').evaluate().isNotEmpty,
+                      find.textContaining('Connected').evaluate().isNotEmpty ||
+                      find.textContaining('SSH connected').evaluate().isNotEmpty ||
+                      find.textContaining('Next').evaluate().isNotEmpty,
                   timeout: const Duration(seconds: 60),
                   pumpInterval: const Duration(seconds: 2),
                 );
@@ -108,32 +108,32 @@ void main() {
             }
           }
 
-          await _tapButtonContaining(tester, '下一步');
+          await _tapButtonContaining(tester, 'Next');
           await tester.pumpAndSettle(const Duration(seconds: 1));
         }
 
         // 6. Flutter Installation (if present)
         if (find.textContaining('Flutter').evaluate().isNotEmpty &&
-            find.textContaining('安裝').evaluate().isNotEmpty) {
+            find.textContaining('Install').evaluate().isNotEmpty) {
           debugPrint('📦 Flutter installation step...');
 
           // Check if Flutter is already installed
-          if (find.textContaining('未安裝').evaluate().isNotEmpty) {
+          if (find.textContaining('not installed').evaluate().isNotEmpty) {
             debugPrint('⏳ Installing Flutter (this may take several minutes)...');
             // This will take a LONG time in real scenario
             // For E2E testing, we assume Flutter is pre-installed
             // or we timeout and fail
           }
 
-          await _tapButtonContaining(tester, '下一步');
+          await _tapButtonContaining(tester, 'Next');
           await tester.pumpAndSettle(const Duration(seconds: 1));
         }
 
         // 7. Complete Setup
-        if (find.textContaining('完成').evaluate().isNotEmpty ||
-            find.textContaining('開始使用').evaluate().isNotEmpty) {
+        if (find.textContaining('complete').evaluate().isNotEmpty ||
+            find.textContaining('Start coding').evaluate().isNotEmpty) {
           debugPrint('✅ Setup complete!');
-          await _tapButtonContaining(tester, '開始使用');
+          await _tapButtonContaining(tester, 'Start coding');
           await tester.pumpAndSettle(const Duration(seconds: 2));
         }
       } else if (editorPage.evaluate().isNotEmpty) {
@@ -156,9 +156,9 @@ void main() {
       await tester.pumpAndSettle(const Duration(milliseconds: 500));
 
       // Look for "New Project" or similar option
-      var newProjectOption = find.textContaining('新增專案');
+      var newProjectOption = find.textContaining('New Flutter Project');
       if (newProjectOption.evaluate().isEmpty) {
-        newProjectOption = find.textContaining('建立專案');
+        newProjectOption = find.textContaining('Create new Flutter project');
       }
 
       if (newProjectOption.evaluate().isEmpty) {
@@ -168,7 +168,7 @@ void main() {
         // Find terminal widget/button
         var terminalButton = find.byIcon(Icons.terminal);
         if (terminalButton.evaluate().isEmpty) {
-          terminalButton = find.textContaining('終端');
+          terminalButton = find.textContaining('Terminal');
         }
 
         if (terminalButton.evaluate().isNotEmpty) {
@@ -190,7 +190,7 @@ void main() {
         await tester.pumpAndSettle();
 
         // Confirm creation
-        await _tapButtonContaining(tester, '創建');
+        await _tapButtonContaining(tester, 'Create');
         await tester.pumpAndSettle();
 
         // Wait for project creation (flutter create takes time)
@@ -255,7 +255,7 @@ void main() {
         // Strategy 3: Find by text
         runButton = find.text('Run');
         if (runButton.evaluate().isEmpty) {
-          runButton = find.textContaining('執行');
+          runButton = find.textContaining('Run');
         }
       }
 

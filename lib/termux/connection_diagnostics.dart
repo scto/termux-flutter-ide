@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'termux_bridge.dart';
 import 'termux_providers.dart';
+import 'package:termux_flutter_ide/l10n/l10n.dart';
 
 /// Diagnostic result severity
 enum DiagnosticSeverity { ok, warning, error }
@@ -51,21 +52,21 @@ class ConnectionDiagnostics {
   String get errorTitle {
     switch (errorType) {
       case ConnectionErrorType.none:
-        return '連線正常';
+        return l10n.connectionOk;
       case ConnectionErrorType.termuxNotInstalled:
-        return 'Termux 未安裝';
+        return l10n.termuxNotInstalled2;
       case ConnectionErrorType.permissionDenied:
-        return '權限被拒絕';
+        return l10n.permissionDenied;
       case ConnectionErrorType.sshdNotRunning:
-        return 'SSH 服務未啟動';
+        return l10n.sshServiceNotRunning;
       case ConnectionErrorType.authenticationFailed:
-        return '密碼驗證失敗';
+        return l10n.passwordAuthenticationFailed;
       case ConnectionErrorType.connectionTimeout:
-        return '連線逾時';
+        return l10n.connectionTimedOut;
       case ConnectionErrorType.phantomProcessKiller:
-        return 'Phantom Process Killer (進程被終止)';
+        return l10n.phantomProcessKillerProcessTerminated;
       case ConnectionErrorType.unknownError:
-        return '未知錯誤';
+        return l10n.unknownError;
     }
   }
 
@@ -73,21 +74,21 @@ class ConnectionDiagnostics {
   String get explanation {
     switch (errorType) {
       case ConnectionErrorType.none:
-        return '已成功連線到 Termux SSH 服務。';
+        return l10n.connectedToTheTermuxSshService;
       case ConnectionErrorType.termuxNotInstalled:
-        return 'IDE 需要 Termux 應用程式才能運作。請從 F-Droid 安裝 Termux。';
+        return l10n.theIdeNeedsTheTermuxApp;
       case ConnectionErrorType.permissionDenied:
-        return 'Termux 未授權給外部應用程式執行指令。需要在 Termux 中啟用此權限。';
+        return l10n.termuxDoesNotAllowExternalApps;
       case ConnectionErrorType.sshdNotRunning:
-        return 'SSH 服務 (sshd) 未在 Termux 中執行。需要安裝 OpenSSH 並啟動服務。';
+        return l10n.theSshServiceSshdIsNot;
       case ConnectionErrorType.authenticationFailed:
-        return 'SSH 密碼不正確。IDE 使用 "termux" 作為預設密碼，請在 Termux 中重設密碼。';
+        return l10n.theSshPasswordIsIncorrectThe;
       case ConnectionErrorType.connectionTimeout:
-        return 'Termux 可能處於休眠狀態或未在背景執行。請開啟 Termux 並取得 WakeLock。';
+        return l10n.termuxMayBeAsleepOrNot;
       case ConnectionErrorType.phantomProcessKiller:
-        return 'Android 12+ 的 Phantom Process Killer 終止了 Termux 進程 (signal 9)。需要停用此功能。';
+        return l10n.theAndroid12PhantomProcessKiller2;
       case ConnectionErrorType.unknownError:
-        return '發生未預期的錯誤。請查看詳細錯誤訊息或嘗試完整修復指令。';
+        return l10n.anUnexpectedErrorOccurredCheckThe;
     }
   }
 
@@ -97,7 +98,7 @@ class ConnectionDiagnostics {
       case ConnectionErrorType.none:
         return '';
       case ConnectionErrorType.termuxNotInstalled:
-        return '# 請從 F-Droid 安裝 Termux';
+        return l10n.pleaseInstallTermuxFromFDroid;
       case ConnectionErrorType.permissionDenied:
         return 'echo "allow-external-apps=true" >> ~/.termux/termux.properties && termux-reload-settings';
       case ConnectionErrorType.sshdNotRunning:
@@ -112,7 +113,7 @@ class ConnectionDiagnostics {
       case ConnectionErrorType.connectionTimeout:
         return 'termux-wake-lock';
       case ConnectionErrorType.phantomProcessKiller:
-        return '# 設定 → 開發者選項 → 停用子程序限制';
+        return l10n.settingsDeveloperOptionsDisableChildProcess;
       case ConnectionErrorType.unknownError:
         return _fullFixCommand;
     }

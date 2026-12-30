@@ -162,7 +162,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Replace All
-      await tester.tap(find.text('全部取代'));
+      await tester.tap(find.text('Replace all'));
       await tester.pumpAndSettle();
 
       expect(controller.text.contains('var flag = "LOG_VERBOSE";'), isTrue);

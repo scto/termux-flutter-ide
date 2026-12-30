@@ -40,9 +40,9 @@ void main() {
     await tester.pumpAndSettle();
 
     // 5. Verify Dialog appears
-    expect(find.text('創建新 Flutter 專案'), findsOneWidget);
-    expect(find.text('開始創建'), findsOneWidget);
-    expect(find.text('取消'), findsOneWidget);
+    expect(find.text('Create new Flutter project'), findsOneWidget);
+    expect(find.text('Create'), findsOneWidget);
+    expect(find.text('Cancel'), findsOneWidget);
 
     // 6. Enter Project Name
     await tester.enterText(find.widgetWithText(TextField, ''), 'test_e2e_app');
@@ -51,7 +51,7 @@ void main() {
 
     // 7. Close Dialog (Cancel to avoid polluting real env too much in this specific test run,
     //    or we could proceed. Let's Cancel for UI verification first).
-    await tester.tap(find.text('取消'));
+    await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
 
     // 8. Verify Run Functionality UI

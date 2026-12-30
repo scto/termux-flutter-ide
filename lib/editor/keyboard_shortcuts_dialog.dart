@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 import '../settings/shortcut_viewer.dart';
+import 'package:termux_flutter_ide/l10n/l10n.dart';
 
 /// Shows a keyboard shortcuts help dialog.
 void showKeyboardShortcutsDialog(BuildContext context) {
@@ -26,14 +27,14 @@ void showKeyboardShortcutsDialog(BuildContext context) {
             ),
           ),
           // Title
-          const Padding(
+          Padding(
             padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             child: Row(
               children: [
                 Icon(Icons.keyboard, size: 20, color: AppTheme.textSecondary),
                 SizedBox(width: 8),
                 Text(
-                  'Keyboard Shortcuts',
+                  l10n.keyboardShortcuts,
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,

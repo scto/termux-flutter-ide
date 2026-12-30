@@ -173,7 +173,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
 
     // 4. Verify no error banner
-    expect(find.textContaining('此目錄不是有效的 Flutter 專案'), findsNothing);
+    expect(find.textContaining('This folder is not a valid Flutter project'), findsNothing);
     print('TEST: Run execution triggered successfully.');
   });
 }

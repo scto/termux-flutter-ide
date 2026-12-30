@@ -28,9 +28,9 @@ void main() {
     expect(find.text('Keyboard Shortcuts'), findsOneWidget);
 
     // Check visible content (First category)
-    expect(find.text('檔案'), findsOneWidget);
+    expect(find.text('File'), findsOneWidget);
     expect(find.text('Ctrl + F'), findsOneWidget);
-    expect(find.text('搜尋'), findsOneWidget);
+    expect(find.text('Find'), findsOneWidget);
 
     // Note: Other categories might be off-screen and require scrolling to find
     // so we skip verifying them to keep the test robust against screen size.

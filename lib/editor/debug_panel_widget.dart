@@ -4,6 +4,7 @@ import 'package:vm_service/vm_service.dart' as vm;
 import 'package:termux_flutter_ide/run/vm_service_manager.dart';
 import 'package:termux_flutter_ide/run/breakpoint_service.dart';
 import 'package:termux_flutter_ide/run/watch_expressions_provider.dart';
+import 'package:termux_flutter_ide/l10n/l10n.dart';
 
 class DebugPanelWidget extends ConsumerWidget {
   const DebugPanelWidget({super.key});
@@ -41,19 +42,19 @@ class _MobileDebugPanel extends StatelessWidget {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-      children: const [
+      children: [
         DebugControls(),
         Divider(height: 1, color: Color(0xFF313244)),
-        _Header(title: 'VARIABLES'),
+        _Header(title: l10n.variables),
         Expanded(flex: 2, child: _VariablesList()),
         Divider(height: 1, color: Color(0xFF313244)),
-        _Header(title: 'WATCH'),
+        _Header(title: l10n.watch),
         Expanded(flex: 1, child: _WatchList()),
         Divider(height: 1, color: Color(0xFF313244)),
-        _Header(title: 'CALL STACK'),
+        _Header(title: l10n.callStack),
         Expanded(flex: 1, child: _CallStackList()),
         Divider(height: 1, color: Color(0xFF313244)),
-        _Header(title: 'BREAKPOINTS'),
+        _Header(title: l10n.breakpoints),
         Expanded(flex: 1, child: _BreakpointsList()),
         Divider(height: 1, color: Color(0xFF313244)),
         _ExpressionInput(),
@@ -68,18 +69,18 @@ class _TabletDebugPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // Tablet: Persistent right panel style with Flex layout
-    return const Column(
+    return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         DebugControls(), // Toolbar at top
         Divider(height: 1, color: Color(0xFF313244)),
-        _Header(title: 'VARIABLES'),
+        _Header(title: l10n.variables),
         Expanded(flex: 3, child: _VariablesList()),
         Divider(height: 1, color: Color(0xFF313244)),
-        _Header(title: 'CALL STACK'),
+        _Header(title: l10n.callStack),
         Expanded(flex: 2, child: _CallStackList()),
         Divider(height: 1, color: Color(0xFF313244)),
-        _Header(title: 'BREAKPOINTS'),
+        _Header(title: l10n.breakpoints),
         Expanded(flex: 2, child: _BreakpointsList()),
         Divider(height: 1, color: Color(0xFF313244)),
         _ExpressionInput(),
@@ -126,26 +127,26 @@ class DebugControls extends ConsumerWidget {
           IconButton(
             icon: const Icon(Icons.redo,
                 color: Colors.lightBlueAccent), // Approximate icon
-            tooltip: 'Step Over',
+            tooltip: l10n.stepOver,
             onPressed: isPaused ? vmManager.stepOver : null,
           ),
           // Step Into
           IconButton(
             icon:
                 const Icon(Icons.arrow_downward, color: Colors.lightBlueAccent),
-            tooltip: 'Step Into',
+            tooltip: l10n.stepInto,
             onPressed: isPaused ? vmManager.stepInto : null,
           ),
           // Step Out
           IconButton(
             icon: const Icon(Icons.arrow_upward, color: Colors.lightBlueAccent),
-            tooltip: 'Step Out',
+            tooltip: l10n.stepOut,
             onPressed: isPaused ? vmManager.stepOut : null,
           ),
           // Stop / Disconnect
           IconButton(
             icon: const Icon(Icons.stop, color: Colors.redAccent),
-            tooltip: 'Stop',
+            tooltip: l10n.stop,
             onPressed: isConnected ? vmManager.disconnect : null,
           ),
         ],
@@ -214,9 +215,9 @@ class _VariablesList extends ConsumerWidget {
         final vars = snapshot.data ?? [];
 
         if (vars.isEmpty) {
-          return const Center(
+          return Center(
             child: Text(
-              'No variables',
+              l10n.noVariables,
               style: TextStyle(color: Color(0xFF585B70), fontSize: 13),
             ),
           );
@@ -273,9 +274,9 @@ class _CallStackList extends ConsumerWidget {
         final frames = snapshot.data ?? [];
 
         if (frames.isEmpty) {
-          return const Center(
+          return Center(
             child: Text(
-              'No call stack',
+              l10n.noCallStack,
               style: TextStyle(color: Color(0xFF585B70), fontSize: 13),
             ),
           );
@@ -324,9 +325,9 @@ class _BreakpointsList extends ConsumerWidget {
     final bps = state.breakpoints;
 
     if (bps.isEmpty) {
-      return const Center(
+      return Center(
         child: Text(
-          'No breakpoints',
+          l10n.noBreakpoints,
           style: TextStyle(color: Color(0xFF585B70), fontSize: 13),
         ),
       );
@@ -355,12 +356,12 @@ class _BreakpointsList extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Line ${bp.line}',
+                l10n.line(bp.line),
                 style: const TextStyle(color: Color(0xFF7F849C), fontSize: 11),
               ),
               if (hasCondition)
                 Text(
-                  'Condition: ${bp.condition}',
+                  l10n.condition((bp.condition ?? '')),
                   style: const TextStyle(
                       color: Colors.orangeAccent,
                       fontSize: 10,
@@ -394,8 +395,8 @@ class _WatchList extends ConsumerWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Text(
-              'No watch expressions',
+            Text(
+              l10n.noWatchExpressions,
               style: TextStyle(color: Color(0xFF585B70), fontSize: 11),
             ),
             const SizedBox(height: 8),
@@ -407,7 +408,7 @@ class _WatchList extends ConsumerWidget {
                     const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
               ),
               icon: const Icon(Icons.add, size: 14),
-              label: const Text('Add Watch', style: TextStyle(fontSize: 11)),
+              label: Text(l10n.addWatch, style: TextStyle(fontSize: 11)),
               onPressed: () => _showAddWatchDialog(context, ref),
             ),
           ],
@@ -478,7 +479,7 @@ class _WatchList extends ConsumerWidget {
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
             ),
             icon: const Icon(Icons.add, size: 12),
-            label: const Text('Add', style: TextStyle(fontSize: 10)),
+            label: Text(l10n.add, style: TextStyle(fontSize: 10)),
             onPressed: () => _showAddWatchDialog(context, ref),
           ),
         ),
@@ -493,12 +494,12 @@ class _WatchList extends ConsumerWidget {
       builder: (context) => AlertDialog(
         backgroundColor: const Color(0xFF1E1E2E),
         title:
-            const Text('Add Watch Expression', style: TextStyle(fontSize: 14)),
+            Text(l10n.addWatchExpression, style: TextStyle(fontSize: 14)),
         content: TextField(
           controller: controller,
           autofocus: true,
-          decoration: const InputDecoration(
-            hintText: 'e.g., myVariable.length',
+          decoration: InputDecoration(
+            hintText: l10n.eGMyvariableLength,
             isDense: true,
           ),
           style: const TextStyle(fontFamily: 'JetBrains Mono', fontSize: 12),
@@ -506,7 +507,7 @@ class _WatchList extends ConsumerWidget {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
+            child: Text(l10n.cancel),
           ),
           ElevatedButton(
             onPressed: () {
@@ -517,7 +518,7 @@ class _WatchList extends ConsumerWidget {
                 Navigator.pop(context);
               }
             },
-            child: const Text('Add'),
+            child: Text(l10n.add),
           ),
         ],
       ),
@@ -549,10 +550,10 @@ class _ExpressionInputState extends ConsumerState<_ExpressionInput> {
     // Show result
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('Result: $result'),
+        content: Text(l10n.result(result)),
         duration: const Duration(seconds: 4),
         action: SnackBarAction(
-          label: 'Copy',
+          label: l10n.copy,
           onPressed: () {
             // Copy logic would go here
           },
@@ -572,7 +573,7 @@ class _ExpressionInputState extends ConsumerState<_ExpressionInput> {
         controller: _controller,
         style: const TextStyle(color: Colors.white, fontSize: 12),
         decoration: InputDecoration(
-          hintText: 'Evaluate expression...',
+          hintText: l10n.evaluateExpression,
           hintStyle: const TextStyle(color: Color(0xFF585B70)),
           isDense: true,
           filled: true,

@@ -1,83 +1,99 @@
-# 開發指南
+# Development guide
 
-## 專案結構
+## Project structure
 
 ```
 termux-flutter-ide/
 ├── lib/
-│   ├── main.dart              # 應用入口
+│   ├── main.dart              # App entry point
+│   ├── l10n/                  # Localization (ARB files EN/DE, global l10n getter)
 │   ├── theme/
-│   │   └── app_theme.dart     # 主題配置
+│   │   └── app_theme.dart     # Theme configuration
 │   ├── core/
-│   │   └── providers.dart     # Riverpod Notifiers
+│   │   └── providers.dart     # Riverpod notifiers
 │   ├── editor/
-│   │   ├── editor_page.dart   # 主編輯器頁面
+│   │   ├── editor_page.dart   # Main editor page
 │   │   ├── code_editor_widget.dart
 │   │   └── file_tabs_widget.dart
 │   ├── file_manager/
 │   │   └── file_tree_widget.dart
 │   ├── terminal/
 │   │   └── terminal_widget.dart
-│   └── analyzer/              # Dart 分析器 & LSP 整合
+│   └── analyzer/              # Dart analyzer & LSP integration
 │       └── ...
+├── l10n.yaml                  # gen-l10n configuration
 ├── pubspec.yaml
-└── .fvm/                      # FVM 配置
+└── .fvm/                      # FVM configuration
 ```
 
 ---
 
-## 可用資源
+## Localization
 
-### 程式碼編輯器選項
+- Template: `lib/l10n/app_en.arb`, German: `lib/l10n/app_de.arb`. English is the fallback for all other device
+  languages.
+- Generate after changes: `fvm flutter gen-l10n` (also runs automatically with `flutter run`/`build`).
+- Use the global getter `l10n` (works without a `BuildContext`, e.g. in services and notifiers) or
+  `context.l10n` in widgets.
+- Placeholders use the type `Object`, e.g. `l10n.error(e)`.
+- Do not translate strings that are compared with tool output (for example the `安裝完成` check in
+  `setup_service.dart`, which matches the output of the install script).
 
-| 方案 | 說明 | 連結 |
+---
+
+## Available resources
+
+### Code editor options
+
+| Option | Notes | Link |
 |------|------|------|
-| flutter_code_editor | ✅ 採用 - 100+ 語言支援 | [GitHub](https://github.com/akvelon/flutter-code-editor) |
-| Re-Editor | 輕量級替代方案 | [pub.dev](https://pub.dev/packages/re_editor) |
-| Monaco (WebView) | VS Code 核心 | 需 WebView 整合 |
+| flutter_code_editor | ✅ Used - 100+ languages | [GitHub](https://github.com/akvelon/flutter-code-editor) |
+| Re-Editor | Lightweight alternative | [pub.dev](https://pub.dev/packages/re_editor) |
+| Monaco (WebView) | VS Code core | Needs WebView integration |
 
-### Termux 整合方案
+### Termux integration options
 
-1. **Intent 通訊** - 與 Termux 互傳指令
-2. **Plugin 機制** - 深度整合
-3. **Socket IPC** - 本地通訊
+1. **Intent communication** - exchange commands with Termux
+2. **Plugin mechanism** - deep integration
+3. **Socket IPC** - local communication
 
-### Dart 分析器整合
+### Dart analyzer integration
 
 ```dart
-// 使用 dart analysis_server --lsp
+// Uses dart analysis_server --lsp
 ```
 
 ---
 
-## 開發與功能進度 (Completed)
+## Development and feature progress (completed)
 
-### 高優先級
-- [x] Termux Intent 通訊實作 (`TermuxBridge` & Intent IPC)
-- [x] 真實檔案系統讀寫 (`FileSystemService`)
-- [x] flutter run 整合 (`FlutterRunner` & SSH 串流)
+### High priority
+- [x] Termux Intent communication (`TermuxBridge` & Intent IPC)
+- [x] Real file system read/write (`FileSystemService`)
+- [x] flutter run integration (`FlutterRunner` & SSH streaming)
 
-### 中優先級
-- [x] Dart Analysis Server 整合 (`LspService`, Diagnostics, Hover, Definition)
-- [x] 自動完成增強 (`LspCompletionItem`, Editor Gutter Markers)
-- [x] 搜尋功能 (全專案/檔案內搜尋, 替換, `SearchProviders`)
+### Medium priority
+- [x] Dart Analysis Server integration (`LspService`, diagnostics, hover, definition)
+- [x] Better completion (`LspCompletionItem`, editor gutter markers)
+- [x] Search (project-wide and in-file search, replace, `SearchProviders`)
 
-### 低優先級
-- [x] Git 整合 (Status, Commit, Branch, Push/Pull, Graph, History)
-- [x] 多主題支援 (`AppTheme`, Dark, Light, Cyberpunk 至少 3 主題)
-- [x] 鍵盤快捷鍵 (Save, Find, Run, Build 等快捷鍵綁定)
+### Low priority
+- [x] Git integration (status, commit, branch, push/pull, graph, history)
+- [x] Multiple themes (`AppTheme`, dark, light, cyberpunk - at least 3 themes)
+- [x] Keyboard shortcuts (save, find, run, build, ...)
+- [x] User interface in English and German
 
-### 品質與建置驗證
-- [x] Zero TODO/FIXME 代碼打磨
+### Quality and build verification
+- [x] Zero TODO/FIXME left in the code
 - [x] Zero `fvm flutter analyze` issues
-- [x] 100% Unit/Widget test suite 通過
-- [x] `fvm flutter build apk` 乾淨產出 APK
+- [x] Unit/widget test suite passing
+- [x] `fvm flutter build apk` produces a clean APK
 
 ---
 
-## 參考資料
+## References
 
-- [flutter_code_editor 範例](https://github.com/akvelon/flutter-code-editor/tree/main/example)
-- [xterm.dart 文檔](https://pub.dev/packages/xterm)
+- [flutter_code_editor example](https://github.com/akvelon/flutter-code-editor/tree/main/example)
+- [xterm.dart documentation](https://pub.dev/packages/xterm)
 - [Termux Plugin API](https://github.com/nicklockwood/termux-api)
 - [Dart Analysis Server Protocol](https://github.com/nicklockwood/sdk/blob/main/pkg/analysis_server/doc/api.md)

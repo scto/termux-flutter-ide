@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'editor_request_provider.dart';
 import '../theme/app_theme.dart';
+import 'package:termux_flutter_ide/l10n/l10n.dart';
 
 /// Dialog to display LSP references results
 class ReferencesDialog extends ConsumerWidget {
@@ -38,7 +39,7 @@ class ReferencesDialog extends ConsumerWidget {
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      'References: $symbolName',
+                      l10n.references(symbolName),
                       style: const TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
@@ -48,7 +49,7 @@ class ReferencesDialog extends ConsumerWidget {
                     ),
                   ),
                   Text(
-                    '${references.length} found',
+                    l10n.found(references.length),
                     style: const TextStyle(
                       fontSize: 12,
                       color: AppTheme.textDisabled,
@@ -61,11 +62,11 @@ class ReferencesDialog extends ConsumerWidget {
             // List
             Flexible(
               child: references.isEmpty
-                  ? const Center(
+                  ? Center(
                       child: Padding(
                         padding: EdgeInsets.all(32),
                         child: Text(
-                          'No references found',
+                          l10n.noReferencesFound,
                           style: TextStyle(color: AppTheme.textDisabled),
                         ),
                       ),
@@ -98,7 +99,7 @@ class ReferencesDialog extends ConsumerWidget {
                             ),
                           ),
                           subtitle: Text(
-                            'Line $line, Column $column',
+                            l10n.lineColumn(line, column),
                             style: const TextStyle(
                               fontSize: 12,
                               color: AppTheme.textDisabled,
@@ -125,7 +126,7 @@ class ReferencesDialog extends ConsumerWidget {
               alignment: Alignment.centerRight,
               child: TextButton(
                 onPressed: () => Navigator.pop(context),
-                child: const Text('Close'),
+                child: Text(l10n.close),
               ),
             ),
           ],

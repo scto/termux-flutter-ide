@@ -300,7 +300,7 @@ void main() {
       final error = container.read(runnerErrorProvider);
 
       expect(state, RunnerState.error);
-      expect(error, contains('Flutter 專案'));
+      expect(error, contains('Flutter project'));
     });
 
     test('run() fails if not a valid Flutter project', () async {
@@ -325,7 +325,7 @@ void main() {
       final error = container.read(runnerErrorProvider);
 
       expect(state, RunnerState.error);
-      expect(error, contains('此目錄不是有效的 Flutter 專案'));
+      expect(error, contains('This folder is not a valid Flutter project'));
     });
 
     test('run() creates session and sets running state on valid project',

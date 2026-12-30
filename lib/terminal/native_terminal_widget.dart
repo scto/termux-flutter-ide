@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:xterm/xterm.dart';
 import 'native_terminal_service.dart';
+import 'package:termux_flutter_ide/l10n/l10n.dart';
 
 /// A terminal widget backed by a native PTY session for full interactive support.
 /// Supports vim, less, htop, and other interactive CLI programs.
@@ -166,7 +167,7 @@ class _NativeTerminalWidgetState extends ConsumerState<NativeTerminalWidget> {
                   },
                   padding: EdgeInsets.zero,
                   constraints: const BoxConstraints(),
-                  tooltip: 'Restart Session',
+                  tooltip: l10n.restartSession,
                 ),
             ],
           ),

@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import '../termux/termux_bridge.dart';
 import '../termux/ssh_service.dart';
+import 'package:termux_flutter_ide/l10n/l10n.dart';
 
-/// 獨立的 Termux 測試運行器 - 可在真實設備上運行測試所有核心服務
+/// Standalone Termux test runner - tests all core services on a real device
 class TermuxTestRunner extends StatefulWidget {
   const TermuxTestRunner({super.key});
 
@@ -47,9 +48,9 @@ class _TermuxTestRunnerState extends State<TermuxTestRunner> {
       await _testSSH();
       await _testCommands();
 
-      _log('\n🎉 所有測試完成！');
+      _log(l10n.allTestsFinished);
     } catch (e, stack) {
-      _log('❌ 測試失敗: $e');
+      _log(l10n.testFailed(e));
       _log('Stack: $stack');
     } finally {
       setState(() => _isRunning = false);
@@ -57,130 +58,130 @@ class _TermuxTestRunnerState extends State<TermuxTestRunner> {
   }
 
   Future<void> _testTermuxBridge() async {
-    _log('\n【測試 1】TermuxBridge 基本功能');
+    _log(l10n.test1TermuxbridgeBasics);
 
-    // 1.1 檢查安裝
-    _log('📱 檢查 Termux 安裝...');
+    // 1.1 Check installation
+    _log(l10n.checkingTermuxInstallation);
     final isInstalled = await _bridge.isTermuxInstalled();
-    _log(isInstalled ? '✅ Termux 已安裝' : '❌ Termux 未安裝');
+    _log(isInstalled ? l10n.termuxIsInstalled : l10n.termuxIsNotInstalled);
 
-    // 1.2 獲取 UID
-    _log('🔢 獲取 UID...');
+    // 1.2 Get UID
+    _log(l10n.gettingUid);
     final uid = await _bridge.getTermuxUid();
     _log('✅ UID: $uid');
 
-    // 1.3 檢查權限
-    _log('🔍 檢查 external apps 權限...');
+    // 1.3 Check permission
+    _log(l10n.checkingExternalAppsPermission);
     final status = await _bridge.checkExternalAppsAllowed();
-    _log('  狀態: $status');
+    _log(l10n.status(status));
 
     if (status != ExternalAppsStatus.allowed) {
-      _log('⚠️ 需要啟用 allow-external-apps');
-      _log('📱 打開 Termux...');
+      _log(l10n.allowExternalAppsMustBeEnabled);
+      _log(l10n.openingTermux);
       await _bridge.openTermux();
-      _log('💡 請在 Termux 設置中啟用 "Allow external apps"');
-      _log('⏳ 等待 10 秒...');
+      _log(l10n.enableAllowExternalAppsInThe);
+      _log(l10n.waiting10Seconds);
       await Future.delayed(const Duration(seconds: 10));
     }
 
-    // 1.4 測試簡單命令
-    _log('👤 執行 whoami...');
+    // 1.4 Test a simple command
+    _log(l10n.runningWhoami);
     final whoami = await _bridge.executeCommand('whoami');
     if (whoami.success) {
       _log('✅ whoami: ${whoami.stdout.trim()}');
     } else {
-      _log('❌ whoami 失敗: exitCode=${whoami.exitCode}');
+      _log(l10n.whoamiFailedExitcode(whoami.exitCode));
     }
   }
 
   Future<void> _testAutoSetup() async {
-    _log('\n【測試 2】自動設置 SSH');
+    _log(l10n.test2AutomaticSshSetup);
 
-    _log('📱 打開 Termux...');
+    _log(l10n.openingTermux);
     await _bridge.openTermux();
     await Future.delayed(const Duration(seconds: 2));
 
-    _log('⚙️ 執行 setupTermuxSSH...');
+    _log(l10n.runningSetuptermuxssh);
     final result = await _bridge.setupTermuxSSH();
 
     if (result.success) {
-      _log('✅ SSH 設置成功');
+      _log(l10n.sshSetUp);
     } else {
-      _log('⚠️ 自動設置失敗，嘗試手動命令...');
+      _log(l10n.automaticSetupFailedTryingManualCommands);
 
-      _log('📦 安裝 openssh...');
+      _log(l10n.installingOpenssh);
       final install = await _bridge.executeCommand('pkg install openssh -y');
-      _log(install.success ? '  ✓ 安裝成功' : '  ✗ 安裝失敗');
+      _log(install.success ? l10n.installed : l10n.installationFailed);
 
-      _log('🔐 啟動 sshd...');
+      _log(l10n.startingSshd);
       final sshd = await _bridge.executeCommand('sshd');
-      _log(sshd.success ? '  ✓ 啟動成功' : '  ✗ 啟動失敗');
+      _log(sshd.success ? l10n.started : l10n.startFailed);
     }
 
-    _log('⏳ 等待 5 秒讓 sshd 準備好...');
+    _log(l10n.waiting5SecondsForSshdTo);
     await Future.delayed(const Duration(seconds: 5));
   }
 
   Future<void> _testSSH() async {
-    _log('\n【測試 3】SSH 連接');
+    _log(l10n.test3SshConnection);
 
-    _log('🔐 嘗試連接...');
+    _log(l10n.connecting);
     try {
       await _ssh.connect();
 
       if (_ssh.isConnected) {
-        _log('✅ SSH 連接成功！');
+        _log(l10n.sshConnected);
 
         final result = await _ssh.executeWithDetails('whoami');
-        _log('  用戶: ${result.stdout.trim()}');
+        _log(l10n.user(result.stdout.trim()));
       } else {
-        _log('❌ SSH 連接失敗');
+        _log(l10n.sshConnectionFailed);
       }
     } catch (e) {
-      _log('❌ SSH 錯誤: $e');
+      _log(l10n.sshError(e));
 
-      // 診斷
-      _log('🔍 診斷...');
+      // Diagnose
+      _log(l10n.diagnosing);
       final check = await _bridge.executeCommand(
         'pgrep sshd && echo "running" || echo "not running"'
       );
       _log('  sshd: ${check.stdout.trim()}');
 
-      // 重試
-      _log('🔄 重啟 sshd 並重試...');
+      // Retry
+      _log(l10n.restartingSshdAndRetrying);
       await _bridge.executeCommand('pkill sshd');
       await Future.delayed(const Duration(seconds: 1));
       await _bridge.executeCommand('sshd');
       await Future.delayed(const Duration(seconds: 3));
 
       await _ssh.connect();
-      _log(_ssh.isConnected ? '✅ 重試成功' : '❌ 重試失敗');
+      _log(_ssh.isConnected ? l10n.retrySucceeded : l10n.retryFailed);
     }
   }
 
   Future<void> _testCommands() async {
-    _log('\n【測試 4】命令執行');
+    _log(l10n.test4CommandExecution);
 
-    // TermuxBridge 測試
+    // TermuxBridge test
     _log('1️⃣ TermuxBridge:');
     final echo = await _bridge.executeCommand('echo "Hello Bridge"');
-    _log(echo.success ? '  ✅ ${echo.stdout.trim()}' : '  ❌ 失敗');
+    _log(echo.success ? '  ✅ ${echo.stdout.trim()}' : l10n.failed);
 
     final pwd = await _bridge.executeCommand('pwd');
-    _log(pwd.success ? '  ✅ pwd: ${pwd.stdout.trim()}' : '  ❌ pwd 失敗');
+    _log(pwd.success ? '  ✅ pwd: ${pwd.stdout.trim()}' : l10n.pwdFailed);
 
-    // SSH 測試
+    // SSH test
     if (_ssh.isConnected) {
       _log('2️⃣ SSH:');
       final sshEcho = await _ssh.executeWithDetails('echo "Hello SSH"');
-      _log(sshEcho.exitCode == 0 ? '  ✅ ${sshEcho.stdout.trim()}' : '  ❌ 失敗');
+      _log(sshEcho.exitCode == 0 ? '  ✅ ${sshEcho.stdout.trim()}' : l10n.failed);
 
       final home = await _ssh.executeWithDetails('echo \$HOME');
       _log('  ✅ HOME: ${home.stdout.trim()}');
     }
 
-    // 文件操作測試
-    _log('3️⃣ 文件操作:');
+    // File operation test
+    _log(l10n.n3FileOperations);
     final file = '~/test_${DateTime.now().millisecondsSinceEpoch}.txt';
     final content = 'Test ${DateTime.now()}';
 
@@ -189,15 +190,15 @@ class _TermuxTestRunnerState extends State<TermuxTestRunner> {
     final clean = await _bridge.executeCommand('rm -f $file');
 
     _log(write.success && read.stdout.trim() == content && clean.success
-        ? '  ✅ 寫入/讀取/刪除成功'
-        : '  ❌ 文件操作失敗');
+        ? l10n.writeReadDeleteSucceeded
+        : l10n.fileOperationsFailed);
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Termux 核心服務測試'),
+        title: Text(l10n.termuxCoreServiceTests),
         backgroundColor: Colors.deepPurple,
         foregroundColor: Colors.white,
       ),
@@ -208,7 +209,7 @@ class _TermuxTestRunnerState extends State<TermuxTestRunner> {
             child: ElevatedButton.icon(
               onPressed: _isRunning ? null : _runAllTests,
               icon: Icon(_isRunning ? Icons.hourglass_empty : Icons.play_arrow),
-              label: Text(_isRunning ? '測試運行中...' : '運行所有測試'),
+              label: Text(_isRunning ? l10n.testsRunning : l10n.runAllTests),
               style: ElevatedButton.styleFrom(
                 minimumSize: const Size(double.infinity, 48),
                 backgroundColor: Colors.deepPurple,

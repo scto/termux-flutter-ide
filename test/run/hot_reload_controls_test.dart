@@ -328,10 +328,10 @@ void main() {
         ),
       );
 
-      expect(find.text('執行中'), findsNothing);
-      expect(find.text('連線中...'), findsNothing);
-      expect(find.text('已停止'), findsNothing);
-      expect(find.text('錯誤'), findsNothing);
+      expect(find.text('Running'), findsNothing);
+      expect(find.text('Connecting...'), findsNothing);
+      expect(find.text('Stopped'), findsNothing);
+      expect(find.text('Error'), findsNothing);
     });
 
     testWidgets(
@@ -360,25 +360,25 @@ void main() {
       // Connecting state
       notifier.setState(RunnerState.connecting);
       await tester.pump();
-      expect(find.text('連線中...'), findsOneWidget);
+      expect(find.text('Connecting...'), findsOneWidget);
       expect(find.byIcon(Icons.hourglass_empty), findsOneWidget);
 
       // Running state
       notifier.setState(RunnerState.running);
       await tester.pump();
-      expect(find.text('執行中'), findsOneWidget);
+      expect(find.text('Running'), findsOneWidget);
       expect(find.byIcon(Icons.play_arrow), findsOneWidget);
 
       // Stopped state
       notifier.setState(RunnerState.stopped);
       await tester.pump();
-      expect(find.text('已停止'), findsOneWidget);
+      expect(find.text('Stopped'), findsOneWidget);
       expect(find.byIcon(Icons.stop_circle), findsOneWidget);
 
       // Error state
       notifier.setState(RunnerState.error);
       await tester.pump();
-      expect(find.text('錯誤'), findsOneWidget);
+      expect(find.text('Error'), findsOneWidget);
       expect(find.byIcon(Icons.error), findsOneWidget);
     });
   });

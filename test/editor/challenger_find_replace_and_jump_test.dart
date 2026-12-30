@@ -127,7 +127,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Replace 1st match
-      await tester.tap(find.text('取代'));
+      await tester.tap(find.text('Replace'));
       await tester.pumpAndSettle();
 
       expect(controller.text.contains('print("greetings world")'), isTrue);
@@ -149,7 +149,7 @@ void main() {
       await tester.enterText(replaceField, 'hi');
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('全部取代'));
+      await tester.tap(find.text('Replace all'));
       await tester.pumpAndSettle();
 
       expect(controller.text.contains('print("hi world")'), isTrue);

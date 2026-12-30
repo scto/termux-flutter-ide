@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'termux_test_runner.dart';
+import 'package:termux_flutter_ide/l10n/l10n.dart';
 
-/// 獨立的測試 App - 直接在設備上運行測試
+/// Standalone test app - runs the tests directly on the device
 void main() {
   runApp(const TestApp());
 }
@@ -12,7 +13,7 @@ class TestApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Termux 測試',
+      title: l10n.termuxTests,
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
         useMaterial3: true,

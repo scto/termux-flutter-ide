@@ -4,10 +4,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:termux_flutter_ide/termux/termux_providers.dart';
 import 'package:termux_flutter_ide/file_manager/file_operations.dart';
+import 'package:termux_flutter_ide/l10n/l10n.dart';
 
-// 定義一個全局 logger
+// Define a global logger
 void log(String message) {
-  // 使用特殊前綴方便 adb logcat 過濾
+  // Use a special prefix so adb logcat can filter it
   debugPrint('VERIFY_ZEUS: $message');
 }
 
@@ -42,7 +43,7 @@ class _VerificationAppState extends ConsumerState<VerificationApp> {
     _addLog("=== STARTING FULL SYSTEM VERIFICATION ===");
     
     try {
-      // 1. Termux Bridge 測試
+      // 1. Termux Bridge test
       _addLog("[TEST] Termux Bridge");
       final termuxBridge = ref.read(termuxBridgeProvider);
       
@@ -50,11 +51,11 @@ class _VerificationAppState extends ConsumerState<VerificationApp> {
       _addLog("Termux Installed: $isInstalled");
       if (!isInstalled) throw Exception("Termux not installed");
 
-      // 檢查權限
+      // Check permission
       final hasPermission = await termuxBridge.checkPermission('com.termux.permission.RUN_COMMAND');
       _addLog("RUN_COMMAND Permission: $hasPermission");
 
-      // 執行簡單指令
+      // Run a simple command
       _addLog("Executing 'echo hello' via Bridge...");
       final result = await termuxBridge.executeCommand('echo hello');
       _addLog("Command Result: ${result.exitCode}, stdout: ${result.stdout}");
@@ -65,9 +66,9 @@ class _VerificationAppState extends ConsumerState<VerificationApp> {
         _addLog("✅ Termux Bridge Verified");
       }
 
-      // 2. 檔案系統測試 (Bridge Implementation)
+      // 2. File system test (bridge implementation)
       _addLog("\n[TEST] File System (Bridge)");
-      final fileOps = BridgeFileOperations(termuxBridge); // 直接使用 Bridge 實作
+      final fileOps = BridgeFileOperations(termuxBridge); // Use the bridge implementation directly
       
       final testDir = '/data/data/com.termux/files/home/ide_test_dir';
       final testFile = '$testDir/hello.txt';
@@ -87,12 +88,12 @@ class _VerificationAppState extends ConsumerState<VerificationApp> {
          _addLog("❌ File System Read Failed");
       }
       
-      // 3. Git 測試
+      // 3. Git test
       _addLog("\n[TEST] Git Service");
-      // 注意: GitService 依賴 SSHService，如果 SSH 沒通可能會失敗，我們嘗試用 Bridge 模擬一部分
-      // 或是直接測試 GitService 如果它內部支援切換
+      // Note: GitService depends on SSHService and may fail without SSH, so we emulate part of it with the bridge
+      // or test GitService directly if it supports switching internally
       
-      // 這裡我們暫時用 Bridge 手動測試 git 指令，因為 GitService 強綁定 SSH
+      // For now we test git commands manually via the bridge, because GitService is tied to SSH
       _addLog("Checking git version via Bridge...");
       final gitVersionResult = await termuxBridge.executeCommand('git --version');
       _addLog("Git Version: ${gitVersionResult.stdout.trim()}");
@@ -100,7 +101,7 @@ class _VerificationAppState extends ConsumerState<VerificationApp> {
       if (gitVersionResult.stdout.contains('git version')) {
         _addLog("✅ Git Installed & Executable");
         
-        // 嘗試 init
+        // Try init
         _addLog("Testing 'git init'...");
         await termuxBridge.executeCommand('cd $testDir && git init');
         final gitStatus = await termuxBridge.executeCommand('cd $testDir && git status');
@@ -132,7 +133,7 @@ class _VerificationAppState extends ConsumerState<VerificationApp> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const SizedBox(height: 50),
-              const Text("Running System Check...", style: TextStyle(color: Colors.green, fontSize: 20, fontWeight: FontWeight.bold)),
+              Text(l10n.runningSystemCheck, style: TextStyle(color: Colors.green, fontSize: 20, fontWeight: FontWeight.bold)),
               const Divider(color: Colors.white24),
               Expanded(
                 child: ListView.builder(

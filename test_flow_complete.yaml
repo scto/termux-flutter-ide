@@ -14,38 +14,38 @@ name: Complete IDE Workflow - Setup to Run
 # Check if we're on setup or editor page
 - runFlow:
     when:
-      visible: "歡迎使用"
+      visible: "Welcome to"
     commands:
       # We're on setup wizard
       - takeScreenshot: 02_setup_welcome
-      - tapOn: "開始設"  # Partial match for "開始設置" or "開始設定"
+      - tapOn: "Start setup"
       - takeScreenshot: 03_setup_env_check
 
       # Wait for environment checks to complete
       - extendedWaitUntil:
           visible:
             anyOf:
-              - "繼續"
-              - "下一步"
-              - "失敗"
+              - "Continue"
+              - "Next"
+              - "failed"
           timeout: 45000
 
       - takeScreenshot: 04_env_check_done
 
       # Continue through setup
       - tapOn:
-          text: "繼續.*"
+          text: "Continue.*"
           regex: true
       - takeScreenshot: 05_after_continue
 
       # Handle Termux permission step if present
       - runFlow:
           when:
-            visible: "外部應用"
+            visible: "external apps"
           commands:
             - takeScreenshot: 06_termux_permission
             - tapOn:
-                text: "下一步"
+                text: "Next"
             - takeScreenshot: 07_after_permission
 
       # Handle SSH setup step
@@ -54,39 +54,39 @@ name: Complete IDE Workflow - Setup to Run
             visible:
               anyOf:
                 - "SSH"
-                - "尚未連線"
+                - "Not connected"
           commands:
             - takeScreenshot: 08_ssh_step
 
             # Try auto-configure if available
             - runFlow:
                 when:
-                  visible: "自動配置"
+                  visible: "automatic"
                 commands:
-                  - tapOn: "自動配置"
+                  - tapOn: "automatic"
                   - takeScreenshot: 09_auto_config_clicked
 
                   # Confirm dialog if present
                   - runFlow:
                       when:
-                        visible: "開始"
+                        visible: "Start setup"
                       commands:
-                        - tapOn: "開始"
+                        - tapOn: "Start setup"
                         - takeScreenshot: 10_config_started
 
                         # Wait for setup to complete (may take a while)
                         - extendedWaitUntil:
                             visible:
                               anyOf:
-                                - "成功"
-                                - "已連線"
-                                - "下一步"
-                                - "失敗"
+                                - "Connected"
+                                - "SSH connected"
+                                - "Next"
+                                - "failed"
                             timeout: 90000
 
                         - takeScreenshot: 11_ssh_setup_done
 
-            - tapOn: "下一步"
+            - tapOn: "Next"
             - takeScreenshot: 12_after_ssh
 
       # Handle Flutter installation if needed
@@ -94,14 +94,14 @@ name: Complete IDE Workflow - Setup to Run
           when:
             visible:
               anyOf:
-                - "Flutter.*安裝"
-                - "安裝 Flutter"
+                - "Flutter.*install"
+                - "Install Flutter"
           commands:
             - takeScreenshot: 13_flutter_install
 
             # If Flutter not installed, this could take VERY long
             # For testing, we assume it's installed or skip
-            - tapOn: "下一步"
+            - tapOn: "Next"
             - takeScreenshot: 14_after_flutter
 
       # Complete setup
@@ -109,12 +109,12 @@ name: Complete IDE Workflow - Setup to Run
           when:
             visible:
               anyOf:
-                - "完成"
-                - "開始使用"
+                - "complete"
+                - "Start coding"
           commands:
             - takeScreenshot: 15_setup_complete
             - tapOn:
-                text: "開始使用|完成"
+                text: "Start coding|complete"
                 regex: true
             - takeScreenshot: 16_entering_editor
 
@@ -136,12 +136,12 @@ name: Complete IDE Workflow - Setup to Run
     when:
       visible:
         anyOf:
-          - "開啟專案"
+          - "Open Folder"
           - "Open Project"
     commands:
       # No project loaded, need to open one
       - takeScreenshot: 21_no_project
-      - tapOn: "開啟專案"
+      - tapOn: "Open Folder"
       - takeScreenshot: 22_opening_project
 
       # This will open file picker
@@ -158,11 +158,11 @@ name: Complete IDE Workflow - Setup to Run
         anyOf:
           - id: "terminal_tab"
           - text: "Terminal"
-          - text: "終端"
+          - text: "Terminal"
     commands:
       - takeScreenshot: 24_found_terminal
       - tapOn:
-          text: "Terminal|終端"
+          text: "Terminal"
           regex: true
       - takeScreenshot: 25_terminal_opened
 

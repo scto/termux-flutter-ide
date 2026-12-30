@@ -38,7 +38,7 @@ void main() {
     );
 
     // 3. Find Download Button
-    final downloadBtn = find.text('前往下載');
+    final downloadBtn = find.text('Download');
     expect(downloadBtn, findsOneWidget);
 
     // 4. Tap Verify

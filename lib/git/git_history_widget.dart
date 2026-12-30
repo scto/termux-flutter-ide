@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'git_service.dart';
 import 'git_graph_logic.dart';
 import 'package:intl/intl.dart';
+import 'package:termux_flutter_ide/l10n/l10n.dart';
 
 class GitHistoryWidget extends ConsumerWidget {
   const GitHistoryWidget({super.key});
@@ -15,7 +16,7 @@ class GitHistoryWidget extends ConsumerWidget {
     return historyAsync.when(
       data: (commits) {
         if (commits.isEmpty) {
-          return const Center(child: Text('No commit history found'));
+          return Center(child: Text(l10n.noCommitHistoryFound));
         }
 
         final graphNodes = GitGraphLayouter.layout(commits);
@@ -31,7 +32,7 @@ class GitHistoryWidget extends ConsumerWidget {
         );
       },
       loading: () => const Center(child: CircularProgressIndicator()),
-      error: (e, stack) => Center(child: Text('Error: $e')),
+      error: (e, stack) => Center(child: Text(l10n.error(e))),
     );
   }
 }
@@ -152,33 +153,33 @@ class _GitCommitRow extends StatelessWidget {
       context: context,
       position: position,
       items: [
-        const PopupMenuItem(
+        PopupMenuItem(
           value: 'copy_hash',
           child: Row(
             children: [
               Icon(Icons.copy, size: 16),
               SizedBox(width: 8),
-              Text('Copy Hash'),
+              Text(l10n.copyHash),
             ],
           ),
         ),
-        const PopupMenuItem(
+        PopupMenuItem(
           value: 'view_diff',
           child: Row(
             children: [
               Icon(Icons.difference, size: 16),
               SizedBox(width: 8),
-              Text('View Diff'),
+              Text(l10n.viewDiff),
             ],
           ),
         ),
-        const PopupMenuItem(
+        PopupMenuItem(
           value: 'checkout',
           child: Row(
             children: [
               Icon(Icons.check_circle_outline, size: 16),
               SizedBox(width: 8),
-              Text('Checkout'),
+              Text(l10n.checkout),
             ],
           ),
         ),
@@ -187,7 +188,7 @@ class _GitCommitRow extends StatelessWidget {
       if (value == 'copy_hash') {
         Clipboard.setData(ClipboardData(text: commit.hash));
         messenger.showSnackBar(
-          SnackBar(content: Text('Copied hash: ${commit.shortHash}')),
+          SnackBar(content: Text(l10n.copiedHash(commit.shortHash))),
         );
       }
     });

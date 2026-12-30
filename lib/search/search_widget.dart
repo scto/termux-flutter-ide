@@ -4,6 +4,7 @@ import '../core/providers.dart';
 import '../theme/app_theme.dart';
 import 'search_providers.dart';
 import '../editor/editor_request_provider.dart';
+import 'package:termux_flutter_ide/l10n/l10n.dart';
 
 class SearchWidget extends ConsumerStatefulWidget {
   const SearchWidget({super.key});
@@ -50,8 +51,8 @@ class _SearchWidgetState extends ConsumerState<SearchWidget> {
                   color: AppTheme.secondary,
                 ),
                 const SizedBox(width: 8),
-                const Text(
-                  'SEARCH',
+                Text(
+                  l10n.search3,
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w600,
@@ -67,7 +68,7 @@ class _SearchWidgetState extends ConsumerState<SearchWidget> {
                     color: _showFilter ? AppTheme.secondary : Colors.grey,
                   ),
                   onPressed: () => setState(() => _showFilter = !_showFilter),
-                  tooltip: 'Include/Exclude Filter',
+                  tooltip: l10n.includeExcludeFilter,
                   padding: EdgeInsets.zero,
                   constraints: const BoxConstraints(),
                 ),
@@ -89,7 +90,7 @@ class _SearchWidgetState extends ConsumerState<SearchWidget> {
                         focusNode: _focusNode,
                         style: const TextStyle(fontSize: 13),
                         decoration: InputDecoration(
-                          hintText: 'Search in files...',
+                          hintText: l10n.searchInFiles,
                           prefixIcon: const Icon(Icons.search, size: 18),
                           suffixIcon: _controller.text.isNotEmpty
                               ? IconButton(
@@ -140,7 +141,7 @@ class _SearchWidgetState extends ConsumerState<SearchWidget> {
                     _buildOptionButton(
                       label: 'Aa',
                       isSelected: options.isCaseSensitive,
-                      tooltip: 'Match Case (Case Sensitive)',
+                      tooltip: l10n.matchCaseCaseSensitive,
                       onTap: () => ref
                           .read(searchOptionsProvider.notifier)
                           .toggleCaseSensitive(),
@@ -149,7 +150,7 @@ class _SearchWidgetState extends ConsumerState<SearchWidget> {
                     _buildOptionButton(
                       label: r'\b',
                       isSelected: options.isWholeWord,
-                      tooltip: 'Match Whole Word',
+                      tooltip: l10n.matchWholeWord,
                       onTap: () => ref
                           .read(searchOptionsProvider.notifier)
                           .toggleWholeWord(),
@@ -158,7 +159,7 @@ class _SearchWidgetState extends ConsumerState<SearchWidget> {
                     _buildOptionButton(
                       label: '.*',
                       isSelected: options.isRegex,
-                      tooltip: 'Use Regular Expression',
+                      tooltip: l10n.useRegularExpression,
                       onTap: () => ref
                           .read(searchOptionsProvider.notifier)
                           .toggleRegex(),
@@ -175,7 +176,7 @@ class _SearchWidgetState extends ConsumerState<SearchWidget> {
                       controller: _includeController,
                       style: const TextStyle(fontSize: 12),
                       decoration: InputDecoration(
-                        hintText: 'files to include (e.g. *.dart)',
+                        hintText: l10n.filesToIncludeEGDart,
                         hintStyle: const TextStyle(fontSize: 11),
                         filled: true,
                         fillColor: AppTheme.surfaceVariant,
@@ -199,7 +200,7 @@ class _SearchWidgetState extends ConsumerState<SearchWidget> {
                       controller: _excludeController,
                       style: const TextStyle(fontSize: 12),
                       decoration: InputDecoration(
-                        hintText: 'files to exclude (e.g. *.g.dart)',
+                        hintText: l10n.filesToExcludeEGG,
                         hintStyle: const TextStyle(fontSize: 11),
                         filled: true,
                         fillColor: AppTheme.surfaceVariant,
@@ -226,7 +227,7 @@ class _SearchWidgetState extends ConsumerState<SearchWidget> {
             child: resultsAsync.when(
               data: (results) => _buildResults(results),
               loading: () => const Center(child: CircularProgressIndicator()),
-              error: (e, _) => Center(child: Text('Error: $e')),
+              error: (e, _) => Center(child: Text(l10n.error(e))),
             ),
           ),
         ],
@@ -273,18 +274,18 @@ class _SearchWidgetState extends ConsumerState<SearchWidget> {
   Widget _buildResults(List<SearchResult> results) {
     final query = ref.watch(searchQueryProvider);
     if (query.isEmpty) {
-      return const Center(
+      return Center(
         child: Text(
-          'Type to search in files',
+          l10n.typeToSearchInFiles,
           style: TextStyle(color: AppTheme.textDisabled),
         ),
       );
     }
 
     if (results.isEmpty) {
-      return const Center(
+      return Center(
         child: Text(
-          'No results found',
+          l10n.noResultsFound,
           style: TextStyle(color: AppTheme.textDisabled),
         ),
       );

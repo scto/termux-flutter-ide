@@ -29,6 +29,7 @@ import 'diagnostics_provider.dart';
 import 'find_replace_bar.dart';
 import 'breadcrumb_bar.dart';
 import '../core/scrollable_with_scrollbar.dart';
+import 'package:termux_flutter_ide/l10n/l10n.dart';
 
 class CodeEditorWidget extends ConsumerStatefulWidget {
   const CodeEditorWidget({super.key});
@@ -178,13 +179,13 @@ class _CodeEditorWidgetState extends ConsumerState<CodeEditorWidget> {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Text(
-              'Error loading file: $_error',
+              l10n.errorLoadingFile((_error ?? '')),
               style: const TextStyle(color: Colors.red),
             ),
             const SizedBox(height: 16),
             ElevatedButton(
               onPressed: () => _loadFileContent(currentFile!),
-              child: const Text('Retry'),
+              child: Text(l10n.retry),
             ),
           ],
         ),
@@ -198,8 +199,8 @@ class _CodeEditorWidgetState extends ConsumerState<CodeEditorWidget> {
           children: [
             const Icon(Icons.folder_open, size: 64, color: Colors.grey),
             const SizedBox(height: 16),
-            const Text(
-              'No file selected',
+            Text(
+              l10n.noFileSelected,
               style: TextStyle(color: Colors.grey, fontSize: 18),
             ),
             const SizedBox(height: 24),
@@ -217,7 +218,7 @@ class _CodeEditorWidgetState extends ConsumerState<CodeEditorWidget> {
                 Scaffold.of(context).openDrawer();
               },
               icon: const Icon(Icons.folder_open),
-              label: const Text('Open Project Folder'),
+              label: Text(l10n.openProjectFolder),
               style: ElevatedButton.styleFrom(
                 padding:
                     const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
@@ -482,12 +483,12 @@ class _CodeEditorWidgetState extends ConsumerState<CodeEditorWidget> {
         ref.read(dirtyFilesProvider.notifier).markClean(_currentFilePath!);
 
         // Use global SnackBar service
-        snackBar.success('已儲存: ${_currentFilePath!.split('/').last}');
+        snackBar.success(l10n.saved(_currentFilePath!.split('/').last));
       } else {
-        snackBar.error('儲存失敗');
+        snackBar.error(l10n.saveFailed);
       }
     } catch (e) {
-      snackBar.error('儲存錯誤: $e');
+      snackBar.error(l10n.saveError(e));
     } finally {
       ref.read(isSavingProvider.notifier).set(false);
     }
@@ -587,7 +588,7 @@ class _DiagnosticGutterLayer extends ConsumerWidget {
                   const Icon(Icons.bug_report, color: Colors.amber, size: 20),
                   const SizedBox(width: 8),
                   Text(
-                    'Diagnostics on Line $line',
+                    l10n.diagnosticsOnLine(line),
                     style: const TextStyle(
                       color: Color(0xFFCDD6F4),
                       fontSize: 16,
@@ -634,7 +635,7 @@ class _DiagnosticGutterLayer extends ConsumerWidget {
                         style: const TextStyle(color: Color(0xFFCDD6F4)),
                       ),
                       subtitle: Text(
-                        '${d.severity.name.toUpperCase()}${d.code != null ? ' [${d.code}]' : ''} (Line ${d.range.startLine + 1}, Col ${d.range.startColumn + 1})',
+                        l10n.lineCol(d.severity.name.toUpperCase(), d.code != null ? ' [${d.code}]' : '', d.range.startLine + 1, d.range.startColumn + 1),
                         style: TextStyle(
                             color: color.withValues(alpha: 0.8), fontSize: 12),
                       ),
@@ -814,22 +815,22 @@ class _BreakpointLayer extends ConsumerWidget {
               final condition = await showDialog<String>(
                 context: context,
                 builder: (context) => AlertDialog(
-                  title: Text('Edit Breakpoint at Line $line'),
+                  title: Text(l10n.editBreakpointAtLine(line)),
                   content: TextField(
                     controller: controller,
-                    decoration: const InputDecoration(
-                      labelText: 'Condition (optional)',
-                      hintText: 'e.g. i > 5',
+                    decoration: InputDecoration(
+                      labelText: l10n.conditionOptional,
+                      hintText: l10n.eGI5,
                     ),
                   ),
                   actions: [
                     TextButton(
                         onPressed: () => Navigator.pop(context),
-                        child: const Text('Cancel')),
+                        child: Text(l10n.cancel)),
                     TextButton(
                         onPressed: () =>
                             Navigator.pop(context, controller.text),
-                        child: const Text('Save')),
+                        child: Text(l10n.save)),
                   ],
                 ),
               );

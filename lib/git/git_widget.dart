@@ -6,6 +6,7 @@ import 'git_service.dart';
 import 'git_branch_provider.dart';
 import 'git_history_widget.dart';
 import 'git_diff_dialog.dart';
+import 'package:termux_flutter_ide/l10n/l10n.dart';
 
 class GitWidget extends ConsumerStatefulWidget {
   const GitWidget({super.key});
@@ -26,19 +27,19 @@ class _GitWidgetState extends ConsumerState<GitWidget> {
     final branchAsync = ref.watch(gitBranchProvider);
 
     if (projectPath == null) {
-      return const Center(
+      return Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Icon(Icons.folder_off, size: 48, color: AppTheme.textDisabled),
             SizedBox(height: 16),
             Text(
-              'No Project Selected',
+              l10n.noProjectSelected,
               style: TextStyle(color: AppTheme.textSecondary),
             ),
             SizedBox(height: 8),
             Text(
-              'Open a project to see Git status',
+              l10n.openAProjectToSeeGit,
               style: TextStyle(color: AppTheme.textDisabled, fontSize: 12),
             ),
           ],
@@ -104,11 +105,11 @@ class _GitWidgetState extends ConsumerState<GitWidget> {
                             final items = <PopupMenuEntry<String>>[];
 
                             if (localBranches.isNotEmpty) {
-                              items.add(const PopupMenuItem<String>(
+                              items.add(PopupMenuItem<String>(
                                 enabled: false,
                                 height: 24,
                                 child: Text(
-                                  'LOCAL BRANCHES',
+                                  l10n.localBranches,
                                   style: TextStyle(
                                     fontSize: 10,
                                     fontWeight: FontWeight.bold,
@@ -143,11 +144,11 @@ class _GitWidgetState extends ConsumerState<GitWidget> {
                               if (items.isNotEmpty) {
                                 items.add(const PopupMenuDivider());
                               }
-                              items.add(const PopupMenuItem<String>(
+                              items.add(PopupMenuItem<String>(
                                 enabled: false,
                                 height: 24,
                                 child: Text(
-                                  'REMOTE BRANCHES',
+                                  l10n.remoteBranches,
                                   style: TextStyle(
                                     fontSize: 10,
                                     fontWeight: FontWeight.bold,
@@ -179,14 +180,14 @@ class _GitWidgetState extends ConsumerState<GitWidget> {
                             if (items.isNotEmpty) {
                               items.add(const PopupMenuDivider());
                             }
-                            items.add(const PopupMenuItem<String>(
+                            items.add(PopupMenuItem<String>(
                               value: '__new__',
                               child: Row(
                                 children: [
                                   Icon(Icons.add,
                                       size: 14, color: Color(0xFF89B4FA)),
                                   SizedBox(width: 8),
-                                  Text('New Branch...'),
+                                  Text(l10n.newBranch),
                                 ],
                               ),
                             ));
@@ -199,7 +200,7 @@ class _GitWidgetState extends ConsumerState<GitWidget> {
                   ),
                   IconButton(
                     icon: const Icon(Icons.sync, size: 16),
-                    tooltip: 'Pull',
+                    tooltip: l10n.pull,
                     onPressed: () => _pull(currentDir),
                     constraints:
                         const BoxConstraints(minWidth: 28, minHeight: 28),
@@ -207,7 +208,7 @@ class _GitWidgetState extends ConsumerState<GitWidget> {
                   ),
                   IconButton(
                     icon: const Icon(Icons.cloud_upload_outlined, size: 16),
-                    tooltip: 'Push',
+                    tooltip: l10n.push,
                     onPressed: () => _push(currentDir),
                     constraints:
                         const BoxConstraints(minWidth: 28, minHeight: 28),
@@ -215,7 +216,7 @@ class _GitWidgetState extends ConsumerState<GitWidget> {
                   ),
                   IconButton(
                     icon: const Icon(Icons.refresh, size: 16),
-                    tooltip: 'Refresh',
+                    tooltip: l10n.refresh,
                     onPressed: () {
                       ref.invalidate(gitStatusProvider);
                       ref.invalidate(gitBranchProvider);
@@ -232,10 +233,10 @@ class _GitWidgetState extends ConsumerState<GitWidget> {
             ),
             const Divider(height: 1),
             // Tabs
-            const TabBar(
+            TabBar(
               tabs: [
-                Tab(text: 'CHANGES'),
-                Tab(text: 'HISTORY'),
+                Tab(text: l10n.changes),
+                Tab(text: l10n.history),
               ],
               labelStyle: TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
               indicatorColor: AppTheme.secondary,
@@ -261,7 +262,7 @@ class _GitWidgetState extends ConsumerState<GitWidget> {
                           },
                           loading: () =>
                               const Center(child: CircularProgressIndicator()),
-                          error: (e, stack) => Center(child: Text('Error: $e')),
+                          error: (e, stack) => Center(child: Text(l10n.error(e))),
                         ),
                       ),
                       if (statusAsync.hasValue && statusAsync.value!.isNotEmpty)
@@ -281,59 +282,59 @@ class _GitWidgetState extends ConsumerState<GitWidget> {
 
   Future<void> _pull(String path) async {
     final scaffold = ScaffoldMessenger.of(context);
-    scaffold.showSnackBar(const SnackBar(content: Text('Pulling...')));
+    scaffold.showSnackBar(SnackBar(content: Text(l10n.pulling)));
     try {
       final result = await ref.read(gitServiceProvider).pull(path);
       scaffold.hideCurrentSnackBar();
       if (result.success) {
         scaffold
-            .showSnackBar(SnackBar(content: Text('Pulled: ${result.stdout}')));
+            .showSnackBar(SnackBar(content: Text(l10n.pulled(result.stdout))));
       } else {
         scaffold.showSnackBar(
-            SnackBar(content: Text('Pull Failed: ${result.stderr}')));
+            SnackBar(content: Text(l10n.pullFailed(result.stderr))));
       }
       ref.invalidate(gitStatusProvider);
       ref.invalidate(gitHistoryProvider);
     } catch (e) {
-      scaffold.showSnackBar(SnackBar(content: Text('Error: $e')));
+      scaffold.showSnackBar(SnackBar(content: Text(l10n.error(e))));
     }
   }
 
   Future<void> _push(String path) async {
     final scaffold = ScaffoldMessenger.of(context);
-    scaffold.showSnackBar(const SnackBar(content: Text('Pushing...')));
+    scaffold.showSnackBar(SnackBar(content: Text(l10n.pushing)));
     try {
       final result = await ref.read(gitServiceProvider).push(path);
       scaffold.hideCurrentSnackBar();
       if (result.success) {
-        scaffold.showSnackBar(const SnackBar(content: Text('Push Successful')));
+        scaffold.showSnackBar(SnackBar(content: Text(l10n.pushSuccessful)));
       } else {
         scaffold.showSnackBar(
-            SnackBar(content: Text('Push Failed: ${result.stderr}')));
+            SnackBar(content: Text(l10n.pushFailed(result.stderr))));
       }
     } catch (e) {
-      scaffold.showSnackBar(SnackBar(content: Text('Error: $e')));
+      scaffold.showSnackBar(SnackBar(content: Text(l10n.error(e))));
     }
   }
 
   Future<void> _checkout(String path, String branch) async {
     final scaffold = ScaffoldMessenger.of(context);
-    scaffold.showSnackBar(SnackBar(content: Text('Switching to $branch...')));
+    scaffold.showSnackBar(SnackBar(content: Text(l10n.switchingTo(branch))));
     try {
       final result = await ref.read(gitServiceProvider).checkout(path, branch);
       scaffold.hideCurrentSnackBar();
       if (result.success) {
-        scaffold.showSnackBar(SnackBar(content: Text('Now on $branch')));
+        scaffold.showSnackBar(SnackBar(content: Text(l10n.nowOn(branch))));
       } else {
         scaffold.showSnackBar(
-            SnackBar(content: Text('Checkout Failed: ${result.stderr}')));
+            SnackBar(content: Text(l10n.checkoutFailed(result.stderr))));
       }
       ref.invalidate(gitBranchProvider);
       ref.invalidate(gitBranchListProvider);
       ref.invalidate(branchProvider);
       ref.invalidate(gitStatusProvider);
     } catch (e) {
-      scaffold.showSnackBar(SnackBar(content: Text('Error: $e')));
+      scaffold.showSnackBar(SnackBar(content: Text(l10n.error(e))));
     }
   }
 
@@ -342,18 +343,18 @@ class _GitWidgetState extends ConsumerState<GitWidget> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Create New Branch'),
+        title: Text(l10n.createNewBranch),
         content: TextField(
           controller: controller,
-          decoration: const InputDecoration(
-            labelText: 'Branch Name',
-            hintText: 'e.g. feature/new-feature',
+          decoration: InputDecoration(
+            labelText: l10n.branchName,
+            hintText: l10n.eGFeatureNewFeature,
           ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
+            child: Text(l10n.cancel),
           ),
           ElevatedButton(
             onPressed: () async {
@@ -363,7 +364,7 @@ class _GitWidgetState extends ConsumerState<GitWidget> {
 
               final scaffold = ScaffoldMessenger.of(this.context);
               scaffold.showSnackBar(
-                  SnackBar(content: Text('Creating branch $name...')));
+                  SnackBar(content: Text(l10n.creatingBranch(name))));
 
               try {
                 final result =
@@ -371,19 +372,19 @@ class _GitWidgetState extends ConsumerState<GitWidget> {
                 scaffold.hideCurrentSnackBar();
                 if (result.success) {
                   scaffold.showSnackBar(
-                      SnackBar(content: Text('Now on branch $name')));
+                      SnackBar(content: Text(l10n.nowOnBranch(name))));
                 } else {
                   scaffold.showSnackBar(SnackBar(
-                      content: Text('Create Failed: ${result.stderr}')));
+                      content: Text(l10n.createFailed(result.stderr))));
                 }
                 ref.invalidate(gitBranchProvider);
                 ref.invalidate(gitBranchListProvider);
                 ref.invalidate(branchProvider);
               } catch (e) {
-                scaffold.showSnackBar(SnackBar(content: Text('Error: $e')));
+                scaffold.showSnackBar(SnackBar(content: Text(l10n.error(e))));
               }
             },
-            child: const Text('Create'),
+            child: Text(l10n.create),
           ),
         ],
       ),
@@ -397,21 +398,21 @@ class _GitWidgetState extends ConsumerState<GitWidget> {
         children: [
           const Icon(Icons.check_circle_outline, size: 48, color: Colors.green),
           const SizedBox(height: 16),
-          const Text(
-            'No changes detected',
+          Text(
+            l10n.noChangesDetected,
             style: TextStyle(color: Colors.grey),
           ),
           const SizedBox(height: 16),
           TextButton.icon(
             icon: const Icon(Icons.refresh),
-            label: const Text('Initialize Repo'),
+            label: Text(l10n.initializeRepo),
             onPressed: () async {
               final confirm = await showDialog<bool>(
                 context: context,
                 builder: (c) => AlertDialog(
-                  title: const Text('Init Git Repo?'),
-                  content: const Text(
-                    'Initialize a new git repository in this folder?',
+                  title: Text(l10n.initGitRepo),
+                  content: Text(
+                    l10n.initializeANewGitRepositoryIn,
                   ),
                   actions: [
                     TextButton(
@@ -420,7 +421,7 @@ class _GitWidgetState extends ConsumerState<GitWidget> {
                     ),
                     TextButton(
                       onPressed: () => Navigator.pop(c, true),
-                      child: const Text('Yes'),
+                      child: Text(l10n.yes),
                     ),
                   ],
                 ),
@@ -559,24 +560,24 @@ class _GitWidgetState extends ConsumerState<GitWidget> {
                 size: 18,
                 color: AppTheme.textSecondary,
               ),
-              tooltip: 'Discard Changes',
+              tooltip: l10n.discardChanges,
               onPressed: () async {
                 final confirm = await showDialog<bool>(
                   context: context,
                   builder: (c) => AlertDialog(
-                    title: const Text('Discard Changes'),
+                    title: Text(l10n.discardChanges),
                     content: Text(
-                        'Are you sure you want to discard changes in ${change.path}?'),
+                        l10n.areYouSureYouWantTo2(change.path)),
                     actions: [
                       TextButton(
                         onPressed: () => Navigator.pop(c, false),
-                        child: const Text('Cancel'),
+                        child: Text(l10n.cancel),
                       ),
                       TextButton(
                         onPressed: () => Navigator.pop(c, true),
                         style: TextButton.styleFrom(
                             foregroundColor: AppTheme.error),
-                        child: const Text('Discard'),
+                        child: Text(l10n.discard),
                       ),
                     ],
                   ),
@@ -639,8 +640,8 @@ class _GitWidgetState extends ConsumerState<GitWidget> {
         children: [
           TextField(
             controller: _commitController,
-            decoration: const InputDecoration(
-              hintText: 'Message (Ctrl+Enter to commit)',
+            decoration: InputDecoration(
+              hintText: l10n.messageCtrlEnterToCommit,
               border: OutlineInputBorder(),
               contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               isDense: true,
@@ -660,7 +661,7 @@ class _GitWidgetState extends ConsumerState<GitWidget> {
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
                   : const Icon(Icons.check, size: 16),
-              label: const Text('Commit'),
+              label: Text(l10n.commit),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppTheme.secondary, // Blue
                 foregroundColor: Colors.black,
@@ -694,7 +695,7 @@ class _GitWidgetState extends ConsumerState<GitWidget> {
         showDialog(
           context: context,
           builder: (c) => AlertDialog(
-            title: const Text('No Staged Changes'),
+            title: Text(l10n.noStagedChanges),
             content: Text(validationError),
             actions: [
               TextButton(
@@ -720,7 +721,7 @@ class _GitWidgetState extends ConsumerState<GitWidget> {
         ref.invalidate(gitHistoryProvider);
         if (mounted) {
           scaffold.showSnackBar(
-            const SnackBar(content: Text('Commit successful')),
+            SnackBar(content: Text(l10n.commitSuccessful)),
           );
         }
       } else {
@@ -728,7 +729,7 @@ class _GitWidgetState extends ConsumerState<GitWidget> {
           showDialog(
             context: context,
             builder: (c) => AlertDialog(
-              title: const Text('Commit Failed'),
+              title: Text(l10n.commitFailed),
               content: Text(result.stderr.isNotEmpty
                   ? result.stderr
                   : 'Unknown error during commit.'),
@@ -745,7 +746,7 @@ class _GitWidgetState extends ConsumerState<GitWidget> {
     } catch (e) {
       if (mounted) {
         scaffold.showSnackBar(
-          SnackBar(content: Text('Commit Error: $e')),
+          SnackBar(content: Text(l10n.commitError(e))),
         );
       }
     } finally {

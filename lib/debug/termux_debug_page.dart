@@ -2,13 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../termux/termux_bridge.dart';
 import '../termux/termux_providers.dart';
+import 'package:termux_flutter_ide/l10n/l10n.dart';
 
-/// Termux 互動測試頁面
+/// Termux interaction test page
 ///
-/// 這個頁面可以單獨測試每一個 Termux Bridge 的功能，
-/// 確認所有交互都正常運作。
+/// This page tests every Termux Bridge feature individually
+/// to confirm that all interactions work.
 ///
-/// 使用方式：在 App 中導航到這個頁面即可開始測試。
+/// Usage: navigate to this page in the app to start testing.
 class TermuxDebugPage extends ConsumerStatefulWidget {
   const TermuxDebugPage({super.key});
 
@@ -27,24 +28,24 @@ class _TermuxDebugPageState extends ConsumerState<TermuxDebugPage> {
     return Scaffold(
       backgroundColor: const Color(0xFF1E1E2E),
       appBar: AppBar(
-        title: const Text('🔧 Termux Debug'),
+        title: Text(l10n.termuxDebug),
         backgroundColor: const Color(0xFF181825),
         actions: [
           IconButton(
             icon: const Icon(Icons.play_arrow),
             onPressed: _isRunning ? null : _runAllTests,
-            tooltip: '執行所有測試',
+            tooltip: l10n.runAllTests,
           ),
           IconButton(
             icon: const Icon(Icons.delete),
             onPressed: () => setState(() => _results.clear()),
-            tooltip: '清除結果',
+            tooltip: l10n.clearResults,
           ),
         ],
       ),
       body: Column(
         children: [
-          // 自訂指令輸入區
+          // Custom command input
           Container(
             padding: const EdgeInsets.all(16),
             color: const Color(0xFF181825),
@@ -54,8 +55,8 @@ class _TermuxDebugPageState extends ConsumerState<TermuxDebugPage> {
                   child: TextField(
                     style: const TextStyle(
                         color: Colors.white, fontFamily: 'monospace'),
-                    decoration: const InputDecoration(
-                      hintText: '輸入自訂指令...',
+                    decoration: InputDecoration(
+                      hintText: l10n.enterCustomCommand,
                       hintStyle: TextStyle(color: Colors.grey),
                       border: OutlineInputBorder(),
                       contentPadding:
@@ -68,12 +69,12 @@ class _TermuxDebugPageState extends ConsumerState<TermuxDebugPage> {
                 const SizedBox(width: 8),
                 ElevatedButton(
                   onPressed: _runCustomCommand,
-                  child: const Text('執行'),
+                  child: Text(l10n.run),
                 ),
               ],
             ),
           ),
-          // 自訂指令輸出
+          // Custom command output
           if (_customOutput.isNotEmpty)
             Container(
               width: double.infinity,
@@ -82,7 +83,7 @@ class _TermuxDebugPageState extends ConsumerState<TermuxDebugPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('📤 輸出:', style: TextStyle(color: Colors.amber)),
+                  Text(l10n.output2, style: TextStyle(color: Colors.amber)),
                   const SizedBox(height: 4),
                   SelectableText(
                     _customOutput,
@@ -95,12 +96,12 @@ class _TermuxDebugPageState extends ConsumerState<TermuxDebugPage> {
               ),
             ),
           const Divider(height: 1, color: Colors.grey),
-          // 測試結果列表
+          // Test result list
           Expanded(
             child: _results.isEmpty
-                ? const Center(
+                ? Center(
                     child: Text(
-                      '點擊右上角 ▶ 執行所有測試\n或輸入自訂指令測試',
+                      l10n.tapInTheTopRightTo,
                       textAlign: TextAlign.center,
                       style: TextStyle(color: Colors.grey),
                     ),
@@ -153,7 +154,7 @@ class _TermuxDebugPageState extends ConsumerState<TermuxDebugPage> {
     if (_customCommand.isEmpty) return;
 
     final bridge = ref.read(termuxBridgeProvider);
-    setState(() => _customOutput = '執行中...');
+    setState(() => _customOutput = l10n.running);
 
     final result =
         await bridge.executeCommand(_customCommand, background: true);
@@ -177,12 +178,12 @@ ${result.stderr}''';
     final bridge = ref.read(termuxBridgeProvider);
 
     // Test 1: isTermuxInstalled
-    await _runTest('1. Termux 安裝檢查', () async {
+    await _runTest(l10n.n1TermuxInstallationCheck, () async {
       final installed = await bridge.isTermuxInstalled();
       return _TestResult(
-        name: '1. Termux 安裝檢查',
+        name: l10n.n1TermuxInstallationCheck,
         status: installed ? _TestStatus.pass : _TestStatus.fail,
-        summary: installed ? '✅ 已安裝' : '❌ 未安裝',
+        summary: installed ? l10n.installed2 : l10n.notInstalled,
         details: 'isTermuxInstalled() = $installed',
       );
     });
@@ -196,91 +197,91 @@ ${result.stderr}''';
             ? _TestStatus.pass
             : _TestStatus.fail,
         summary:
-            status == ExternalAppsStatus.allowed ? '✅ 已啟用' : '❌ 未啟用 ($status)',
+            status == ExternalAppsStatus.allowed ? l10n.enabled : l10n.notEnabled(status),
         details: 'checkExternalAppsAllowed() = $status',
       );
     });
 
     // Test 3: canDrawOverlays
-    await _runTest('3. 懸浮視窗權限', () async {
+    await _runTest(l10n.n3OverlayPermission, () async {
       final canOverlay = await bridge.canDrawOverlays();
       return _TestResult(
-        name: '3. 懸浮視窗權限',
+        name: l10n.n3OverlayPermission,
         status: canOverlay ? _TestStatus.pass : _TestStatus.warning,
-        summary: canOverlay ? '✅ 已授權' : '⚠️ 未授權',
+        summary: canOverlay ? l10n.granted : l10n.notGranted,
         details: 'canDrawOverlays() = $canOverlay',
       );
     });
 
     // Test 4: checkTermuxPrefix
-    await _runTest('4. Termux 環境變數', () async {
+    await _runTest(l10n.n4TermuxEnvironmentVariables, () async {
       final prefixOk = await bridge.checkTermuxPrefix();
       return _TestResult(
-        name: '4. Termux 環境變數',
+        name: l10n.n4TermuxEnvironmentVariables,
         status: prefixOk ? _TestStatus.pass : _TestStatus.fail,
-        summary: prefixOk ? '✅ 正常' : '❌ 異常',
+        summary: prefixOk ? l10n.ok : l10n.problem,
         details: 'checkTermuxPrefix() = $prefixOk',
       );
     });
 
     // Test 5: checkSSHServiceStatus
-    await _runTest('5. SSH 服務狀態', () async {
+    await _runTest(l10n.n5SshServiceStatus, () async {
       final sshOk = await bridge.checkSSHServiceStatus();
       return _TestResult(
-        name: '5. SSH 服務狀態',
+        name: l10n.n5SshServiceStatus,
         status: sshOk ? _TestStatus.pass : _TestStatus.warning,
-        summary: sshOk ? '✅ 運作中' : '⚠️ 未啟動',
+        summary: sshOk ? l10n.running2 : l10n.notStarted,
         details: 'checkSSHServiceStatus() = $sshOk',
       );
     });
 
     // Test 6: executeCommand (echo)
-    await _runTest('6. 基本指令 (echo)', () async {
+    await _runTest(l10n.n6BasicCommandEcho, () async {
       final result =
           await bridge.executeCommand('echo "Hello Termux"', background: true);
       return _TestResult(
-        name: '6. 基本指令 (echo)',
+        name: l10n.n6BasicCommandEcho,
         status: result.success && result.stdout.contains('Hello Termux')
             ? _TestStatus.pass
             : _TestStatus.fail,
-        summary: result.success ? '✅ 成功' : '❌ 失敗 (exit ${result.exitCode})',
+        summary: result.success ? l10n.success2 : l10n.failedExit(result.exitCode),
         details: 'stdout: ${result.stdout}\nstderr: ${result.stderr}',
       );
     });
 
     // Test 7: executeCommand (ls)
-    await _runTest('7. 檔案系統 (ls)', () async {
+    await _runTest(l10n.n7FileSystemLs, () async {
       final result = await bridge.executeCommand(
           'ls -la /data/data/com.termux/files/home',
           background: true);
       return _TestResult(
-        name: '7. 檔案系統 (ls)',
+        name: l10n.n7FileSystemLs,
         status: result.success ? _TestStatus.pass : _TestStatus.fail,
-        summary: result.success ? '✅ 成功' : '❌ 失敗',
+        summary: result.success ? l10n.success2 : l10n.failed2,
         details: result.stdout,
       );
     });
 
     // Test 8: executeCommand (which)
-    await _runTest('8. PATH 檢查', () async {
+    await _runTest(l10n.n8PathCheck, () async {
       final result =
           await bridge.executeCommand('echo \$PATH', background: true);
       final hasPath = result.stdout.contains('/data/data/com.termux');
       return _TestResult(
-        name: '8. PATH 檢查',
+        name: l10n.n8PathCheck,
         status: hasPath ? _TestStatus.pass : _TestStatus.warning,
-        summary: hasPath ? '✅ 正確' : '⚠️ 可能異常',
+        summary: hasPath ? l10n.correct : l10n.possiblyWrong,
         details: 'PATH = ${result.stdout}',
       );
     });
 
     // Test 9: isFlutterInstalled
-    await _runTest('9. Flutter 安裝', () async {
+    await _runTest(l10n.n9FlutterInstallation, () async {
       final flutterOk = await bridge.isFlutterInstalled();
       return _TestResult(
-        name: '9. Flutter 安裝',
+        name: l10n.n9FlutterInstallation,
         status: flutterOk ? _TestStatus.pass : _TestStatus.warning,
-        summary: flutterOk ? '✅ 已安裝' : '⚠️ 未安裝',
+        summary: flutterOk ? l10n.installed2 : l10n.notInstalled2,
         details: 'isFlutterInstalled() = $flutterOk',
       );
     });
@@ -295,7 +296,7 @@ ${result.stderr}''';
       _results.add(_TestResult(
         name: name,
         status: _TestStatus.running,
-        summary: '執行中...',
+        summary: l10n.running,
         details: '',
       ));
     });
@@ -310,7 +311,7 @@ ${result.stderr}''';
         _results[_results.length - 1] = _TestResult(
           name: name,
           status: _TestStatus.fail,
-          summary: '❌ 例外錯誤',
+          summary: l10n.exception,
           details: e.toString(),
         );
       });

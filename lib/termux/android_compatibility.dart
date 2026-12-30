@@ -1,17 +1,18 @@
 import 'dart:io';
+import 'package:termux_flutter_ide/l10n/l10n.dart';
 
-/// Android 裝置相容性服務
+/// Android device compatibility service
 ///
-/// 提供 Android 系統和 OEM 廠商特定問題的偵測和解決方案
+/// Detects and solves Android and OEM-specific problems
 class AndroidCompatibilityService {
-  /// Android 版本
+  /// Android version
   static int get androidVersion {
-    // Platform.version 不適用於 Android SDK 版本
-    // 我們通過 MethodChannel 獲取或使用預設值
-    return 12; // 預設假設 Android 12+
+    // Platform.version does not give the Android SDK version
+    // We get it via a MethodChannel or use a default
+    return 12; // Assume Android 12+ by default
   }
 
-  /// 偵測 OEM 廠商
+  /// Detects the OEM vendor
   static OemVendor detectOemVendor() {
     final brand = _getBrand().toLowerCase();
     final manufacturer = _getManufacturer().toLowerCase();
@@ -41,8 +42,8 @@ class AndroidCompatibilityService {
   }
 
   static String _getBrand() {
-    // 在實際 Android 環境中這會通過 MethodChannel 獲取
-    // 這裡提供 fallback
+    // On a real Android device this comes from a MethodChannel
+    // This is the fallback
     try {
       return Platform.environment['BRAND'] ?? 'unknown';
     } catch (_) {
@@ -58,112 +59,112 @@ class AndroidCompatibilityService {
     }
   }
 
-  /// 獲取 OEM 廠商特定的省電設定指引
+  /// Returns the vendor-specific battery saver guide
   static OemGuidance getOemGuidance(OemVendor vendor) {
     switch (vendor) {
       case OemVendor.xiaomi:
-        return const OemGuidance(
-          vendorName: '小米/Redmi/POCO',
+        return OemGuidance(
+          vendorName: l10n.xiaomiRedmiPoco,
           hasAggressiveBatteryManagement: true,
           steps: [
-            '設定 → 應用設定 → 應用管理 → Termux',
-            '關閉「省電策略」- 選擇「無限制」',
-            '啟用「自動啟動」',
-            '鎖定 Termux 在最近任務列表（向下拖動）',
+            l10n.oemPathXiaomiApps,
+            l10n.turnOffBatterySaverChooseNo,
+            l10n.enableAutostart,
+            l10n.lockTermuxInTheRecentApps,
           ],
-          settingsPath: '設定 → 電池與性能 → 場景配置',
+          settingsPath: l10n.settingsBatteryPerformanceScenarioSettings,
           dontkillmyappUrl: 'https://dontkillmyapp.com/xiaomi',
         );
       case OemVendor.huawei:
-        return const OemGuidance(
-          vendorName: '華為/榮耀',
+        return OemGuidance(
+          vendorName: l10n.huaweiHonor,
           hasAggressiveBatteryManagement: true,
           steps: [
-            '設定 → 應用 → 應用啟動管理',
-            '找到 Termux → 切換為「手動管理」',
-            '啟用所有三個選項（自動啟動、關聯啟動、背景活動）',
-            '設定 → 電池 → 啟動管理 → 允許 Termux 背景運行',
+            l10n.oemPathHuaweiAppLaunch,
+            l10n.findTermuxSwitchToManageManually,
+            l10n.enableAllThreeOptionsAutoLaunch,
+            l10n.settingsBatteryAppLaunchAllowTermux,
           ],
-          settingsPath: '設定 → 電池 → 應用啟動管理',
+          settingsPath: l10n.settingsBatteryAppLaunch,
           dontkillmyappUrl: 'https://dontkillmyapp.com/huawei',
         );
       case OemVendor.oppo:
-        return const OemGuidance(
+        return OemGuidance(
           vendorName: 'OPPO/realme/OnePlus',
           hasAggressiveBatteryManagement: true,
           steps: [
-            '設定 → 電池 → 更多電池設定',
-            '關閉「優化電池使用」for Termux',
-            '設定 → 應用管理 → Termux → 省電',
-            '選擇「允許背景活動」',
+            l10n.oemPathOppoBattery,
+            l10n.turnOffOptimizeBatteryUsageFor,
+            l10n.settingsAppsTermuxBattery,
+            l10n.chooseAllowBackgroundActivity,
           ],
-          settingsPath: '設定 → 電池',
+          settingsPath: l10n.settingsBattery,
           dontkillmyappUrl: 'https://dontkillmyapp.com/oppo',
         );
       case OemVendor.samsung:
-        return const OemGuidance(
-          vendorName: '三星',
+        return OemGuidance(
+          vendorName: l10n.samsung,
           hasAggressiveBatteryManagement: true,
           steps: [
-            '設定 → 電池與裝置維護 → 電池',
-            '背景使用限制 → 「永不休眠的應用程式」',
-            '添加 Termux',
-            '(可選) 關閉「自動優化」',
+            l10n.oemPathSamsungBattery,
+            l10n.backgroundUsageLimitsNeverSleepingApps,
+            l10n.addTermux,
+            l10n.optionalTurnOffAutoOptimization,
           ],
-          settingsPath: '設定 → 電池',
+          settingsPath: l10n.settingsBattery,
           dontkillmyappUrl: 'https://dontkillmyapp.com/samsung',
         );
       case OemVendor.vivo:
-        return const OemGuidance(
+        return OemGuidance(
           vendorName: 'Vivo',
           hasAggressiveBatteryManagement: true,
           steps: [
-            '設定 → 更多設定 → 應用程式 → 高耗電',
-            '將 Termux 設為「允許」',
-            '設定 → 電池 → 高耗電管理',
+            l10n.oemPathVivoHighPower,
+            l10n.setTermuxToAllow,
+            l10n.settingsBatteryHighPowerConsumption,
           ],
-          settingsPath: '設定 → 電池',
+          settingsPath: l10n.settingsBattery,
           dontkillmyappUrl: 'https://dontkillmyapp.com/vivo',
         );
       case OemVendor.asus:
-        return const OemGuidance(
+        return OemGuidance(
           vendorName: 'ASUS',
           hasAggressiveBatteryManagement: true,
           steps: [
-            '設定 → 電池 → PowerMaster',
-            '自動啟動管理器 → 啟用 Termux',
+            l10n.oemPathAsusPowerMaster,
+            l10n.autostartManagerEnableTermux,
           ],
-          settingsPath: '設定 → 電池',
+          settingsPath: l10n.settingsBattery,
           dontkillmyappUrl: 'https://dontkillmyapp.com/asus',
         );
       case OemVendor.google:
-        return const OemGuidance(
+        return OemGuidance(
           vendorName: 'Google Pixel',
           hasAggressiveBatteryManagement: false,
           steps: [
-            '設定 → 應用程式 → Termux → 電池',
-            '選擇「無限制」',
+            l10n.oemPathAppsTermuxBattery,
+            l10n.chooseUnrestricted,
           ],
-          settingsPath: '設定 → 電池',
+          settingsPath: l10n.settingsBattery,
           dontkillmyappUrl: 'https://dontkillmyapp.com/google',
         );
       case OemVendor.other:
-        return const OemGuidance(
-          vendorName: '其他',
+        return OemGuidance(
+          vendorName: l10n.other,
           hasAggressiveBatteryManagement: false,
           steps: [
-            '設定 → 應用程式 → Termux → 電池',
-            '選擇「無限制」或「不優化」',
+            l10n.oemPathAppsTermuxBattery,
+            l10n.chooseUnrestrictedOrDonTOptimize,
           ],
-          settingsPath: '設定 → 電池',
+          settingsPath: l10n.settingsBattery,
           dontkillmyappUrl: 'https://dontkillmyapp.com',
         );
     }
   }
 
-  /// 檢測是否是 Phantom Process Killer 導致的問題
+  /// Detects whether a problem is caused by the Phantom Process Killer
   static bool isPhantomProcessKillerIssue(String errorMessage) {
-    // Signal 9 (SIGKILL) 通常是 Phantom Process Killer 的標誌
+    // Signal 9 (SIGKILL) is usually a sign of the Phantom Process Killer
     final patterns = [
       'signal 9',
       'SIGKILL',
@@ -175,27 +176,13 @@ class AndroidCompatibilityService {
     return patterns.any((p) => lowerError.contains(p.toLowerCase()));
   }
 
-  /// 獲取 Phantom Process Killer 修復指南
+  /// Returns the Phantom Process Killer fix guide
   static String getPhantomProcessKillerFix() {
-    return '''
-Android 12+ 的「Phantom Process Killer」正在終止 Termux 進程。
-
-修復方法：
-
-方法 1：開發者選項（推薦）
-1. 設定 → 關於手機 → 點擊「版本號碼」7 次啟用開發者選項
-2. 設定 → 開發者選項 → 停用子程序限制
-
-方法 2：ADB 指令（需連接電腦）
-\$ adb shell "settings put global settings_enable_monitor_phantom_procs false"
-
-方法 3：保持 Termux 前景運行
-執行 termux-wake-lock 指令
-''';
+    return l10n.theAndroid12PhantomProcessKiller;
   }
 }
 
-/// OEM 廠商枚舉
+/// OEM vendor enum
 enum OemVendor {
   xiaomi,
   huawei,
@@ -207,7 +194,7 @@ enum OemVendor {
   other,
 }
 
-/// OEM 指引資料類
+/// OEM guidance data class
 class OemGuidance {
   final String vendorName;
   final bool hasAggressiveBatteryManagement;

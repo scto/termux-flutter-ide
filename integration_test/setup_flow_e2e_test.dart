@@ -72,9 +72,9 @@ void main() {
     expect(find.byType(SetupWizardPage), findsOneWidget);
 
     // 2. Welcome Step
-    expect(find.text('歡迎使用 Termux Flutter IDE'), findsOneWidget);
+    expect(find.text('Welcome to Termux Flutter IDE'), findsOneWidget);
 
-    final startButton = find.text('開始設置');
+    final startButton = find.text('Start setup');
     // Ensure visibility in case of small screens (though we set large size)
     await tester.scrollUntilVisible(startButton, 50);
     await tester.tap(startButton);
@@ -85,25 +85,25 @@ void main() {
     // Let's verify current step by looking for UI
 
     // Logic: Welcome -> nextStep -> checkEnvironment -> if installed -> Permission
-    expect(find.text('啟用外部應用權限'), findsOneWidget);
+    expect(find.text('Allow external apps'), findsOneWidget);
 
     // 4. Permission Step
-    final permissionNext = find.text('我已啟用，下一步'); // Button text from code
+    final permissionNext = find.text('I\'ve enabled it, next'); // Button text from code
     await tester.scrollUntilVisible(permissionNext, 50);
     await tester.tap(permissionNext);
     await tester.pumpAndSettle();
 
     // 5. SSH Step
-    expect(find.text('尚未連線到 Termux'), findsOneWidget); // Initial state
+    expect(find.text('Not connected to Termux yet'), findsOneWidget); // Initial state
 
     // Tap "Start Auto Configure" (Background)
-    final autoConfigButton = find.text('2. 嘗試自動配置 SSH'); // Button text
+    final autoConfigButton = find.text('2. Try automatic SSH setup'); // Button text
     await tester.tap(autoConfigButton);
     await tester.pumpAndSettle();
 
     // Verify confirmation dialog
-    expect(find.text('開始自動配置'), findsOneWidget);
-    await tester.tap(find.text('開始')); // Confirm dialog
+    expect(find.text('Start automatic setup'), findsOneWidget);
+    await tester.tap(find.text('Start setup')); // Confirm dialog
     await tester.pumpAndSettle();
 
     // Installing state... wait a bit simulating installation

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../file_manager/file_operations.dart';
 import '../core/providers.dart';
 import 'flutter_missing_dialog.dart';
+import 'package:termux_flutter_ide/l10n/l10n.dart';
 
 class FlutterCreateDialog extends ConsumerStatefulWidget {
   final String initialPath;
@@ -49,11 +50,11 @@ class _FlutterCreateDialogState extends ConsumerState<FlutterCreateDialog> {
           ref.read(projectPathProvider.notifier).set(newPath);
           Navigator.of(context).pop(true);
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('專案創建成功')),
+            SnackBar(content: Text(l10n.projectCreated)),
           );
         } else {
           // Check if error is Flutter not found
-          final error = result.error ?? '未知錯誤';
+          final error = result.error ?? l10n.unknownError;
           if (isFlutterNotFoundError(error)) {
             Navigator.of(context).pop(false);
             if (mounted) {
@@ -62,7 +63,7 @@ class _FlutterCreateDialogState extends ConsumerState<FlutterCreateDialog> {
           } else {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
-                content: Text('創建專案失敗: $error'),
+                content: Text(l10n.failedToCreateProject(error)),
                 backgroundColor: Colors.red,
               ),
             );
@@ -72,7 +73,7 @@ class _FlutterCreateDialogState extends ConsumerState<FlutterCreateDialog> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('錯誤: $e'), backgroundColor: Colors.red),
+          SnackBar(content: Text(l10n.error(e)), backgroundColor: Colors.red),
         );
       }
     } finally {
@@ -85,7 +86,7 @@ class _FlutterCreateDialogState extends ConsumerState<FlutterCreateDialog> {
     return AlertDialog(
       backgroundColor: const Color(0xFF1E1E2E),
       title:
-          const Text('創建新 Flutter 專案', style: TextStyle(color: Colors.white)),
+          Text(l10n.createNewFlutterProject, style: TextStyle(color: Colors.white)),
       content: Form(
         key: _formKey,
         child: Column(
@@ -95,17 +96,17 @@ class _FlutterCreateDialogState extends ConsumerState<FlutterCreateDialog> {
               controller: _nameController,
               autofocus: true,
               style: const TextStyle(color: Colors.white),
-              decoration: const InputDecoration(
-                labelText: '專案名稱 (snake_case)',
+              decoration: InputDecoration(
+                labelText: l10n.projectNameSnakeCase,
                 labelStyle: TextStyle(color: Color(0xFFBAC2DE)),
                 enabledBorder: UnderlineInputBorder(
                   borderSide: BorderSide(color: Color(0xFF313244)),
                 ),
               ),
               validator: (value) {
-                if (value == null || value.isEmpty) return '請輸入名稱';
+                if (value == null || value.isEmpty) return l10n.pleaseEnterAName;
                 if (!RegExp(r'^[a-z][a-z0-9_]*$').hasMatch(value)) {
-                  return '名稱必須是小寫字母開頭，僅含數字與下劃線';
+                  return l10n.theNameMustStartWithA;
                 }
                 return null;
               },
@@ -114,8 +115,8 @@ class _FlutterCreateDialogState extends ConsumerState<FlutterCreateDialog> {
             TextFormField(
               controller: _orgController,
               style: const TextStyle(color: Colors.white),
-              decoration: const InputDecoration(
-                labelText: '組織標記 (Organization ID)',
+              decoration: InputDecoration(
+                labelText: l10n.organizationId,
                 labelStyle: TextStyle(color: Color(0xFFBAC2DE)),
                 enabledBorder: UnderlineInputBorder(
                   borderSide: BorderSide(color: Color(0xFF313244)),
@@ -123,21 +124,21 @@ class _FlutterCreateDialogState extends ConsumerState<FlutterCreateDialog> {
               ),
               validator: (value) {
                 if (value == null || value.isEmpty) {
-                  return '請輸入 Organization ID';
+                  return l10n.pleaseEnterAnOrganizationId;
                 }
                 return null;
               },
             ),
             const SizedBox(height: 8),
             Text(
-              '位置: ${widget.initialPath}',
+              l10n.location(widget.initialPath),
               style: const TextStyle(fontSize: 12, color: Colors.grey),
             ),
             if (_isCreating) ...[
               const SizedBox(height: 24),
               const CircularProgressIndicator(),
               const SizedBox(height: 8),
-              const Text('正在創建中...', style: TextStyle(color: Colors.grey)),
+              Text(l10n.creating, style: TextStyle(color: Colors.grey)),
             ],
           ],
         ),
@@ -145,7 +146,7 @@ class _FlutterCreateDialogState extends ConsumerState<FlutterCreateDialog> {
       actions: [
         TextButton(
           onPressed: _isCreating ? null : () => Navigator.of(context).pop(),
-          child: const Text('取消', style: TextStyle(color: Color(0xFFF38BA8))),
+          child: Text(l10n.cancel, style: TextStyle(color: Color(0xFFF38BA8))),
         ),
         ElevatedButton(
           onPressed: _isCreating ? null : _handleCreate,
@@ -153,7 +154,7 @@ class _FlutterCreateDialogState extends ConsumerState<FlutterCreateDialog> {
             backgroundColor: const Color(0xFF89B4FA),
             foregroundColor: const Color(0xFF1E1E2E),
           ),
-          child: const Text('開始創建'),
+          child: Text(l10n.create),
         ),
       ],
     );

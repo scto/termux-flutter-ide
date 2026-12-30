@@ -9,6 +9,7 @@ import 'editor_providers.dart';
 import 'diagnostics_provider.dart';
 import '../services/lsp_service.dart';
 import '../core/providers.dart';
+import 'package:termux_flutter_ide/l10n/l10n.dart';
 
 class CodingToolbar extends ConsumerWidget {
   final CodeController controller;
@@ -170,7 +171,7 @@ class CodingToolbar extends ConsumerWidget {
                   TextButton(
                     onPressed: () =>
                         _showQuickFixes(context, ref, currentDiagnostics),
-                    child: const Text('Quick Fix',
+                    child: Text(l10n.quickFix,
                         style: TextStyle(color: Color(0xFF89B4FA))),
                   ),
                 ],
@@ -213,7 +214,7 @@ class CodingToolbar extends ConsumerWidget {
 
     if (actions.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('No quick fixes available')),
+        SnackBar(content: Text(l10n.noQuickFixesAvailable)),
       );
       return;
     }

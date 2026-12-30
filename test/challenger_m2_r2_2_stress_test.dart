@@ -121,7 +121,7 @@ void main() {
 
       expect(result, isNull);
       expect(container.read(runnerStateProvider), equals(RunnerState.error));
-      expect(container.read(runnerErrorProvider), equals('Flutter build apk 執行失敗'));
+      expect(container.read(runnerErrorProvider), equals('flutter build apk failed'));
     });
 
     test('EMPIRICAL-3: buildApk completes via exitCode 0 if output string was missed', () async {

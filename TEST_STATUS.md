@@ -183,7 +183,7 @@ The visual test app can test Termux integration without requiring SSH:
 fvm flutter run -t lib/debug/test_app.dart --device-id=RFCNC0WNT9H
 ```
 
-Then tap "運行所有測試" on the device.
+Then tap "Run all tests" on the device.
 
 ## Known Issues
 

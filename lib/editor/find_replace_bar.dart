@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_code_editor/flutter_code_editor.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:termux_flutter_ide/l10n/l10n.dart';
 
 class FindReplaceBar extends ConsumerStatefulWidget {
   final CodeController controller;
@@ -199,7 +200,7 @@ class _FindReplaceBarState extends ConsumerState<FindReplaceBar> {
                     size: 20,
                   ),
                   onPressed: () => setState(() => _showReplace = !_showReplace),
-                  tooltip: 'Toggle Replace',
+                  tooltip: l10n.toggleReplace,
                 ),
                 // Find Input
                 Expanded(
@@ -209,7 +210,7 @@ class _FindReplaceBarState extends ConsumerState<FindReplaceBar> {
                       controller: _findController,
                       focusNode: _findFocusNode,
                       decoration: InputDecoration(
-                        hintText: '搜尋...',
+                        hintText: l10n.search,
                         hintStyle:
                             const TextStyle(color: Colors.grey, fontSize: 14),
                         contentPadding:
@@ -242,19 +243,19 @@ class _FindReplaceBarState extends ConsumerState<FindReplaceBar> {
                 IconButton(
                   icon: const Icon(Icons.keyboard_arrow_up, size: 20),
                   onPressed: _findPrevious,
-                  tooltip: '上一個',
+                  tooltip: l10n.previous,
                 ),
                 // Next
                 IconButton(
                   icon: const Icon(Icons.keyboard_arrow_down, size: 20),
                   onPressed: _findNext,
-                  tooltip: '下一個',
+                  tooltip: l10n.next,
                 ),
                 // Case Sensitive Toggle
                 _buildToggleButton(
                   label: 'Aa',
                   isSelected: _caseSensitive,
-                  tooltip: '區分大小寫',
+                  tooltip: l10n.matchCase,
                   onTap: () {
                     setState(() => _caseSensitive = !_caseSensitive);
                     _search();
@@ -265,7 +266,7 @@ class _FindReplaceBarState extends ConsumerState<FindReplaceBar> {
                 _buildToggleButton(
                   label: r'\b',
                   isSelected: _isWholeWord,
-                  tooltip: '全字匹配',
+                  tooltip: l10n.wholeWord,
                   onTap: () {
                     setState(() => _isWholeWord = !_isWholeWord);
                     _search();
@@ -276,7 +277,7 @@ class _FindReplaceBarState extends ConsumerState<FindReplaceBar> {
                 _buildToggleButton(
                   label: '.*',
                   isSelected: _isRegex,
-                  tooltip: '正則表達式',
+                  tooltip: l10n.regularExpression,
                   onTap: () {
                     setState(() => _isRegex = !_isRegex);
                     _search();
@@ -287,7 +288,7 @@ class _FindReplaceBarState extends ConsumerState<FindReplaceBar> {
                 IconButton(
                   icon: const Icon(Icons.close, size: 20),
                   onPressed: widget.onClose,
-                  tooltip: '關閉',
+                  tooltip: l10n.close,
                 ),
               ],
             ),
@@ -304,7 +305,7 @@ class _FindReplaceBarState extends ConsumerState<FindReplaceBar> {
                         child: TextField(
                           controller: _replaceController,
                           decoration: InputDecoration(
-                            hintText: '取代...',
+                            hintText: l10n.replace,
                             hintStyle:
                                 const TextStyle(color: Colors.grey, fontSize: 14),
                             contentPadding:
@@ -325,12 +326,12 @@ class _FindReplaceBarState extends ConsumerState<FindReplaceBar> {
                     // Replace Single
                     TextButton(
                       onPressed: _replaceCurrent,
-                      child: const Text('取代', style: TextStyle(fontSize: 12)),
+                      child: Text(l10n.replace2, style: TextStyle(fontSize: 12)),
                     ),
                     // Replace All
                     TextButton(
                       onPressed: _replaceAll,
-                      child: const Text('全部取代', style: TextStyle(fontSize: 12)),
+                      child: Text(l10n.replaceAll, style: TextStyle(fontSize: 12)),
                     ),
                   ],
                 ),

@@ -1,11 +1,11 @@
 #!/usr/bin/env dart
-// 測試 SSH 連接到 Termux
-// 運行方式: dart run scripts/test_ssh_connection.dart
+// Test the SSH connection to Termux
+// Run with: dart run scripts/test_ssh_connection.dart
 
 import 'dart:io';
 
 void main() async {
-  print('\n🔐 測試 SSH 連接到 Termux\n');
+  print('\n🔐 Testing SSH connection to Termux\n');
   print('=' * 60);
 
   final tester = SSHConnectionTester();
@@ -23,57 +23,57 @@ class SSHConnectionTester {
   }
 
   Future<void> testConnection() async {
-    _log('測試 SSH 連接...');
-    _log('  主機: $host:$port');
-    _log('  密碼: $password');
+    _log('Testing SSH connection...');
+    _log('  Host: $host:$port');
+    _log('  Password: $password');
 
-    // 測試 1: 檢查端口是否監聽
+    // Test 1: check whether the port is listening
     await _testPort();
 
-    // 測試 2: 嘗試 SSH 連接
+    // Test 2: try an SSH connection
     await _testSSHCommand();
   }
 
   Future<void> _testPort() async {
-    _log('\n【測試 1】檢查 SSH 端口');
+    _log('\n[Test 1] Check SSH port');
 
     try {
       final socket = await Socket.connect(host, port, timeout: const Duration(seconds: 5));
-      _log('✅ 端口 $port 可以連接');
+      _log('✅ Port $port is reachable');
       socket.destroy();
     } catch (e) {
-      _log('❌ 端口 $port 無法連接: $e');
+      _log('❌ Port $port is not reachable: $e');
     }
   }
 
   Future<void> _testSSHCommand() async {
-    _log('\n【測試 2】SSH 命令執行');
+    _log('\n[Test 2] SSH command execution');
 
     try {
-      // 使用 sshpass 執行 SSH 命令（如果有安裝）
+      // Run the SSH command with sshpass (if installed)
       var result = await Process.run(
         'sshpass',
         ['-p', password, 'ssh', '-p', port.toString(), '-o', 'StrictHostKeyChecking=no', 'localhost', 'whoami']
       );
 
       if (result.exitCode == 0) {
-        _log('✅ SSH 命令成功');
-        _log('  輸出: ${result.stdout.toString().trim()}');
+        _log('✅ SSH command succeeded');
+        _log('  Output: ${result.stdout.toString().trim()}');
       } else {
-        _log('⚠️ SSH 命令失敗');
+        _log('⚠️ SSH command failed');
         _log('  Exit code: ${result.exitCode}');
         _log('  Stderr: ${result.stderr}');
       }
     } catch (e) {
       if (e.toString().contains('No such file')) {
-        _log('ℹ️ sshpass 未安裝，嘗試其他方式...');
+        _log('ℹ️ sshpass is not installed, trying another way...');
 
-        // 嘗試直接使用 ssh（需要手動輸入密碼）
-        _log('\n請手動測試:');
+        // Try ssh directly (password must be typed manually)
+        _log('\nPlease test manually:');
         _log('  ssh -p $port localhost');
-        _log('  密碼: $password');
+        _log('  Password: $password');
       } else {
-        _log('❌ 測試失敗: $e');
+        _log('❌ Test failed: $e');
       }
     }
   }

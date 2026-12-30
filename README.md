@@ -3,86 +3,89 @@
 **Development, issues & merge requests:** https://gitlab.com/aa22396584/termux-flutter-ide  
 **Mirror:** [Codeberg](https://codeberg.org/ImL1s/termux-flutter-ide)
 
-🚀 **Android 上的 Flutter IDE** - 基於 Termux 提供完整的 Flutter 開發環境
+**Languages:** English · [Deutsch](README_DE.md)
 
-> 📖 **文檔**
-> - [開發指南](DEVELOPMENT.md) - 專案結構、待辦任務
-> - [背景與資源](docs/CONTEXT.md) - 資源研究、技術決策、參考專案
+🚀 **A Flutter IDE on Android** - a complete Flutter development environment built on Termux
 
-## 專案願景
+> 📖 **Documentation**
+> - [Development guide](DEVELOPMENT.md) - project structure, open tasks
+> - [Background & resources](docs/CONTEXT.md) - resource research, technical decisions, reference projects
 
-結合 [termux-flutter-wsl](https://gitlab.com/aa22396584/termux-flutter-wsl) 專案，在 Android 設備上實現完整的 Flutter IDE：
+## Vision
+
+Together with [termux-flutter-wsl](https://gitlab.com/aa22396584/termux-flutter-wsl), this project brings a complete Flutter IDE to Android devices:
 
 ```
-📱 你的 Android 設備
+📱 Your Android device
     ↓
 🖥️ Termux Flutter IDE
     ↓
-✍️ 編寫程式碼 (語法高亮、自動完成)
+✍️ Write code (syntax highlighting, completion)
     ↓
 🔥 flutter run → Hot Reload!
     ↓
-📦 flutter build apk → 產出 APK
+📦 flutter build apk → build the APK
     ↓
-📲 直接安裝測試
+📲 Install and test right away
 ```
 
-**不需要電腦、不需要模擬器、不需要雲端服務！**
+**No computer, no emulator, no cloud service needed!**
 
 ---
 
-## 功能與完成度
+## Features and progress
 
-### ✅ Phase 1: 基礎框架與架構 (已完成)
-- [x] Flutter 專案結構與 FVM 3.38.5 相容
-- [x] 完整 Riverpod 狀態管理架構
-- [x] 多主題系統（Catppuccin Mocha 深色、Light Latte 明亮、High Contrast Dark 高對比）
+### ✅ Phase 1: Foundation and architecture (done)
+- [x] Flutter project structure compatible with FVM 3.38.5
+- [x] Complete Riverpod state management architecture
+- [x] Multiple themes (Catppuccin Mocha dark, Latte light, High Contrast Dark)
+- [x] User interface in English and German (follows the device language, English fallback)
 
-### ✅ Phase 2: 程式碼編輯器 (已完成)
-- [x] 整合 `flutter_code_editor` (100+ 語言語法高亮)
-- [x] 多檔案分頁管理、變更標記與動態儲存
-- [x] 編輯器診斷 Marker (錯誤/警告點擊顯示詳情)
-- [x] 快捷鍵面板索引與自訂 (`ShortcutViewer`)
+### ✅ Phase 2: Code editor (done)
+- [x] `flutter_code_editor` integration (syntax highlighting for 100+ languages)
+- [x] Multi-file tabs, change markers and saving
+- [x] Editor diagnostic markers (tap errors/warnings for details)
+- [x] Keyboard shortcut overview (`ShortcutViewer`)
 
-### ✅ Phase 3: 檔案與專案管理 (已完成)
-- [x] 專案檔案樹 Widget 與真實檔案系統 (`FileSystemService`) 整合
-- [x] 檔案/資料夾新增、刪除、重新命名與快速搜尋導覽
-- [x] 自動比對未儲存變更 (Dirty files tracking)
+### ✅ Phase 3: File and project management (done)
+- [x] Project file tree widget integrated with the real file system (`FileSystemService`)
+- [x] Create, delete and rename files/folders, quick search navigation
+- [x] Tracking of unsaved changes (dirty files)
 
-### ✅ Phase 4: Termux 終端與 Flutter 執行整合 (已完成)
-- [x] 多 Session 終端機 Widget (`xterm.dart`)
-- [x] Termux Bridge (Intent IPC) + SSH Tunnel (dartssh2) 雙通道通訊
-- [x] 一鍵觸發 `flutter run` / `flutter build apk`，stdout/stderr 即時串流至終端
-- [x] 整合 Dart VM Service (Port 54321)，支援 Hot Reload 與 Hot Restart
+### ✅ Phase 4: Termux terminal and Flutter run integration (done)
+- [x] Multi-session terminal widget (`xterm.dart`)
+- [x] Dual-channel communication: Termux Bridge (Intent IPC) + SSH tunnel (dartssh2)
+- [x] One-tap `flutter run` / `flutter build apk` with stdout/stderr streamed live to the terminal
+- [x] Dart VM Service integration (port 54321) with Hot Reload and Hot Restart
 
-### ✅ Phase 5: Dart 分析器 & 高級 IDE 工具 (已完成)
-- [x] 整合 Dart Analysis Server (`--lsp`)
-- [x] 即時錯誤與警告診斷 (Diagnostics)
-- [x] 跳轉到定義 (Go to Definition)、類型懸浮提示 (Hover Tooltip)、程式碼補全 (Snippets)
-- [x] 全專案文字搜尋與取代 (Ctrl+Shift+F & Ctrl+F/H)，結果點擊跳轉至目標行號
-- [x] Visual Git 整合 (Status 變更檔清單、Diff 對話框、Commit、Branch 切換與 Push/Pull)
+### ✅ Phase 5: Dart analyzer & advanced IDE tools (done)
+- [x] Dart Analysis Server integration (`--lsp`)
+- [x] Live error and warning diagnostics
+- [x] Go to Definition, hover tooltips, code completion (snippets)
+- [x] Project-wide search and replace (Ctrl+Shift+F & Ctrl+F/H); tapping a result jumps to the line
+- [x] Visual Git integration (changed files, diff dialog, commit, branch switching, push/pull)
 
 ---
 
-## 技術架構
+## Architecture
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
 │                     Termux Flutter IDE                       │
 ├─────────────────────────────────────────────────────────────┤
 │  📝 Editor Layer                                             │
-│  ├── flutter_code_editor (語法高亮、摺疊)                     │
-│  ├── file_tabs_widget (多檔案分頁)                           │
-│  └── CodeController (編輯狀態管理)                            │
+│  ├── flutter_code_editor (highlighting, folding)            │
+│  ├── file_tabs_widget (multi-file tabs)                     │
+│  └── CodeController (editor state)                          │
 ├─────────────────────────────────────────────────────────────┤
 │  📁 File Manager Layer                                       │
-│  ├── file_tree_widget (專案結構)                              │
-│  ├── file_picker (開啟專案)                                   │
-│  └── path_provider (檔案系統)                                 │
+│  ├── file_tree_widget (project structure)                   │
+│  ├── file_picker (open project)                             │
+│  └── path_provider (file system)                            │
 ├─────────────────────────────────────────────────────────────┤
 │  🖥️ Terminal Layer                                           │
-│  ├── xterm (終端機模擬)                                       │
-│  └── TermuxBridge (與 Termux 通訊)                           │
+│  ├── xterm (terminal emulation)                             │
+│  └── TermuxBridge (communication with Termux)               │
 ├─────────────────────────────────────────────────────────────┤
 │  🔧 State Management                                         │
 │  └── Riverpod 3.x (NotifierProvider)                         │
@@ -91,50 +94,57 @@
 
 ---
 
-## 開發環境
+## Development environment
 
 ```bash
-# 使用 FVM 確保一致的 Flutter 版本
+# Use FVM for a consistent Flutter version
 fvm use 3.38.5
 
-# 安裝依賴
+# Install dependencies
 fvm flutter pub get
 
-# 運行
+# Run
 fvm flutter run
 
-# 建置 APK
+# Build an APK
 fvm flutter build apk
 ```
 
+### Translations
+
+UI texts live in `lib/l10n/app_en.arb` (template) and `lib/l10n/app_de.arb`. After changing them run
+`fvm flutter gen-l10n`. In code use the global getter `l10n` (`import 'package:termux_flutter_ide/l10n/l10n.dart';`),
+e.g. `Text(l10n.settings)`. To add a language, add `app_<code>.arb` and the locale to `supportedAppLocales`.
+
 ---
 
-## 依賴套件
+## Dependencies
 
-| 套件 | 版本 | 用途 |
+| Package | Version | Purpose |
 |------|------|------|
-| flutter_code_editor | 0.3.5 | 程式碼編輯器核心 |
-| flutter_highlight | 0.7.0 | 語法高亮 |
-| flutter_riverpod | 3.1.0 | 狀態管理 |
-| go_router | 17.0.1 | 路由管理 |
-| xterm | 4.0.0 | 終端機模擬 |
-| file_picker | 10.3.8 | 檔案選擇器 |
-| path_provider | 2.1.5 | 路徑管理 |
+| flutter_code_editor | 0.3.5 | Code editor core |
+| flutter_highlight | 0.7.0 | Syntax highlighting |
+| flutter_riverpod | 3.1.0 | State management |
+| go_router | 17.0.1 | Routing |
+| xterm | 4.0.0 | Terminal emulation |
+| file_picker | 10.3.8 | File picker |
+| path_provider | 2.1.5 | Paths |
+| flutter_localizations | SDK | Localization (EN/DE) |
 
 ---
 
-## 相關專案
+## Related projects
 
-- [termux-flutter-wsl](https://gitlab.com/aa22396584/termux-flutter-wsl) - Termux ARM64 Flutter 開發環境
-- [termux-app](https://github.com/termux/termux-app) - Android 終端模擬器
-- [flutter_code_editor](https://github.com/akvelon/flutter-code-editor) - Flutter 程式碼編輯器套件
+- [termux-flutter-wsl](https://gitlab.com/aa22396584/termux-flutter-wsl) - Flutter development environment for Termux ARM64
+- [termux-app](https://github.com/termux/termux-app) - Android terminal emulator
+- [flutter_code_editor](https://github.com/akvelon/flutter-code-editor) - Flutter code editor package
 
 ---
 
-## 支持
+## Support
 
-如果這個專案幫你省了點時間，可以[請我喝杯咖啡](https://buymeacoffee.com/iml1s)。
+If this project saved you some time, you can [buy me a coffee](https://buymeacoffee.com/iml1s).
 
-## 授權
+## License
 
 MIT License

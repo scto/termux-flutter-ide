@@ -1,27 +1,27 @@
 appId: com.iml1s.termux_flutter_ide
 # E2E: Setup Wizard Flow
-# 此測試驗證 Setup Wizard 的完整流程
-# 從 Welcome → Environment Check → SSH → External Apps → Flutter → Complete
+# This test verifies the full Setup Wizard flow
+# From Welcome → Environment Check → SSH → External Apps → Flutter → Complete
 ---
 
 # Welcome Screen
 - extendedWaitUntil:
-    visible: "開始設置"
+    visible: "Start setup"
     timeout: 10000
-- assertVisible: "開始設置"
+- assertVisible: "Start setup"
 - tapOn:
-    text: "開始設置"
+    text: "Start setup"
 
 # Environment Check Step
 - extendedWaitUntil:
-    visible: "環境檢測"
+    visible: "Environment check"
     timeout: 10000
     optional: true
 - tapOn:
-    text: "下一步"
+    text: "Next"
     optional: true
 - tapOn:
-    text: "繼續設定"
+    text: "Continue setup"
     optional: true
 
 # SSH Step
@@ -30,19 +30,19 @@ appId: com.iml1s.termux_flutter_ide
     timeout: 10000
     optional: true
 - tapOn:
-    text: "跳過"
+    text: "Skip"
     optional: true
 - tapOn:
-    text: "下一步"
+    text: "Next"
     optional: true
 
 # External Apps Permission
 - extendedWaitUntil:
-    visible: "外部"
+    visible: "external"
     timeout: 10000
     optional: true
 - tapOn:
-    text: "我已啟用"
+    text: "I've enabled it"
     optional: true
 
 # X11 Detection (if shown)
@@ -51,7 +51,7 @@ appId: com.iml1s.termux_flutter_ide
     timeout: 5000
     optional: true
 - tapOn:
-    text: "我已安裝 (重試)"
+    text: "Installed (retry)"
     optional: true
 
 # Flutter Step
@@ -60,15 +60,15 @@ appId: com.iml1s.termux_flutter_ide
     timeout: 10000
     optional: true
 - tapOn:
-    text: "跳過"
+    text: "Skip"
     optional: true
 
 # Complete Screen
 - extendedWaitUntil:
-    visible: "開始 Coding"
+    visible: "Start coding"
     timeout: 10000
 - tapOn:
-    text: "開始 Coding"
+    text: "Start coding"
 
 # Verify Editor Loaded
 - extendedWaitUntil:

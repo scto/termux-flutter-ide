@@ -3,8 +3,9 @@ import '../setup/setup_wizard.dart';
 import '../setup/setup_service.dart';
 import '../termux/termux_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:termux_flutter_ide/l10n/l10n.dart';
 
-/// 當 Flutter 未安裝時顯示的引導對話框
+/// Guide dialog shown when Flutter is not installed
 class FlutterMissingDialog extends ConsumerWidget {
   final String errorMessage;
 
@@ -18,12 +19,12 @@ class FlutterMissingDialog extends ConsumerWidget {
     return AlertDialog(
       backgroundColor: const Color(0xFF1E1E2E),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      title: const Row(
+      title: Row(
         children: [
           Icon(Icons.warning_amber_rounded, color: Color(0xFFF9E2AF), size: 28),
           SizedBox(width: 12),
           Text(
-            'Flutter 尚未安裝',
+            l10n.flutterIsNotInstalled,
             style: TextStyle(color: Color(0xFFCDD6F4), fontSize: 18),
           ),
         ],
@@ -32,8 +33,8 @@ class FlutterMissingDialog extends ConsumerWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            '要創建 Flutter 專案，需要先在 Termux 中安裝 Flutter SDK。',
+          Text(
+            l10n.toCreateAFlutterProjectInstall,
             style: TextStyle(color: Color(0xFFBAC2DE), height: 1.5),
           ),
           const SizedBox(height: 16),
@@ -69,7 +70,7 @@ class FlutterMissingDialog extends ConsumerWidget {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('稍後再說', style: TextStyle(color: Color(0xFF6C7086))),
+          child: Text(l10n.later, style: TextStyle(color: Color(0xFF6C7086))),
         ),
         TextButton.icon(
           onPressed: () {
@@ -77,14 +78,14 @@ class FlutterMissingDialog extends ConsumerWidget {
             // Open Termux and show install command
             ref.read(termuxBridgeProvider).openTermux();
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text('請在 Termux 中執行安裝指令'),
+              SnackBar(
+                content: Text(l10n.runTheInstallCommandInTermux),
                 duration: Duration(seconds: 5),
               ),
             );
           },
           icon: const Icon(Icons.terminal, size: 16),
-          label: const Text('手動安裝'),
+          label: Text(l10n.manualInstall),
           style: TextButton.styleFrom(foregroundColor: const Color(0xFFBAC2DE)),
         ),
         ElevatedButton.icon(
@@ -98,7 +99,7 @@ class FlutterMissingDialog extends ConsumerWidget {
             );
           },
           icon: const Icon(Icons.download, size: 16),
-          label: const Text('前往安裝'),
+          label: Text(l10n.installNow),
           style: ElevatedButton.styleFrom(
             backgroundColor: const Color(0xFF89B4FA),
             foregroundColor: const Color(0xFF1E1E2E),
@@ -109,7 +110,7 @@ class FlutterMissingDialog extends ConsumerWidget {
   }
 }
 
-/// 顯示 Flutter 未安裝對話框
+/// Shows the Flutter-not-installed dialog
 Future<void> showFlutterMissingDialog(
   BuildContext context,
   String errorMessage,
@@ -120,7 +121,7 @@ Future<void> showFlutterMissingDialog(
   );
 }
 
-/// 檢查錯誤訊息是否表示 Flutter 未安裝
+/// Checks whether an error message means Flutter is not installed
 bool isFlutterNotFoundError(String error) {
   final lowerError = error.toLowerCase();
   return lowerError.contains('flutter: command not found') ||

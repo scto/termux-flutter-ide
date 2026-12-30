@@ -188,7 +188,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Tap single replace button
-      await tester.tap(find.text('取代'));
+      await tester.tap(find.text('Replace'));
       await tester.pumpAndSettle();
 
       // First '100' should be replaced with '999'
@@ -210,7 +210,7 @@ void main() {
       await tester.enterText(replaceField, 'final');
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('全部取代'));
+      await tester.tap(find.text('Replace all'));
       await tester.pumpAndSettle();
 
       expect(controller.text.contains('final a = 100;'), isTrue);
@@ -232,7 +232,7 @@ void main() {
       await tester.enterText(replaceField, '');
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('全部取代'));
+      await tester.tap(find.text('Replace all'));
       await tester.pumpAndSettle();
 
       expect(controller.text.contains('a = 100;\nb = 200;\nc = 300;'), isTrue);
@@ -257,7 +257,7 @@ void main() {
       await tester.enterText(replaceField, 'NUM');
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('全部取代'));
+      await tester.tap(find.text('Replace all'));
       await tester.pumpAndSettle();
 
       expect(controller.text.contains('const a = NUM;'), isTrue);
@@ -276,7 +276,7 @@ void main() {
       await tester.enterText(replaceField, 'SOMETHING');
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('全部取代'));
+      await tester.tap(find.text('Replace all'));
       await tester.pumpAndSettle();
 
       expect(controller.text, equals(initialText));
@@ -296,7 +296,7 @@ void main() {
       await tester.enterText(replaceField, 'REPLACEMENT');
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('全部取代'));
+      await tester.tap(find.text('Replace all'));
       await tester.pumpAndSettle();
 
       expect(tester.takeException(), isNull);

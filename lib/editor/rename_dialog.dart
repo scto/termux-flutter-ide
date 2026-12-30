@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/providers.dart';
 import 'editor_providers.dart';
 import '../services/lsp_service.dart';
+import 'package:termux_flutter_ide/l10n/l10n.dart';
 
 /// Shows a mobile-friendly rename dialog and applies the refactoring.
 Future<void> showRenameDialog(
@@ -10,7 +11,7 @@ Future<void> showRenameDialog(
   final cursorPosition = ref.read(cursorPositionProvider);
   if (cursorPosition == null) {
     ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Place cursor on a symbol to rename.')));
+        SnackBar(content: Text(l10n.placeCursorOnASymbolTo)));
     return;
   }
 
@@ -19,18 +20,18 @@ Future<void> showRenameDialog(
     context: context,
     builder: (context) => AlertDialog(
       backgroundColor: const Color(0xFF1E1E2E),
-      title: const Row(
+      title: Row(
         children: [
           Icon(Icons.edit, color: Color(0xFFCBA6F7)),
           SizedBox(width: 8),
-          Text('Rename Symbol', style: TextStyle(fontSize: 18)),
+          Text(l10n.renameSymbol, style: TextStyle(fontSize: 18)),
         ],
       ),
       content: TextField(
         controller: controller,
         autofocus: true,
         decoration: InputDecoration(
-          hintText: 'New name',
+          hintText: l10n.newName,
           filled: true,
           fillColor: const Color(0xFF313244),
           border: OutlineInputBorder(
@@ -43,7 +44,7 @@ Future<void> showRenameDialog(
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Cancel'),
+          child: Text(l10n.cancel),
         ),
         ElevatedButton(
           onPressed: () {
@@ -52,7 +53,7 @@ Future<void> showRenameDialog(
               Navigator.pop(context, newName);
             }
           },
-          child: const Text('Rename'),
+          child: Text(l10n.rename),
         ),
       ],
     ),
@@ -71,7 +72,7 @@ Future<void> showRenameDialog(
   if (workspaceEdit == null) {
     if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Rename failed or symbol not found.')));
+          SnackBar(content: Text(l10n.renameFailedOrSymbolNotFound)));
     }
     return;
   }
@@ -92,13 +93,13 @@ Future<void> showRenameDialog(
     if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
           content: Text(
-              'Renamed to "$result" ($editsApplied edits in $filesChanged files)')));
+              l10n.renamedToEditsInFiles(result, editsApplied, filesChanged))));
       ref.invalidate(currentFileProvider);
     }
   } else if (workspaceEdit.containsKey('documentChanges')) {
     if (context.mounted) {
       ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text('Renamed to "$result"')));
+          .showSnackBar(SnackBar(content: Text(l10n.renamedTo(result))));
       ref.invalidate(currentFileProvider);
     }
   }

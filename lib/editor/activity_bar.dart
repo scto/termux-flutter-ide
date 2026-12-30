@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../ai/ai_providers.dart';
 import '../theme/app_theme.dart';
 import 'command_palette.dart';
+import 'package:termux_flutter_ide/l10n/l10n.dart';
 
 enum ActivityItem {
   analyzer,
@@ -57,7 +58,7 @@ class ActivityBar extends ConsumerWidget {
             context,
             ref,
             icon: Icons.analytics_outlined,
-            tooltip: 'Project Health',
+            tooltip: l10n.projectHealth,
             isSelected: selected == ActivityItem.analyzer,
             onTap: () => ref
                 .read(selectedActivityProvider.notifier)
@@ -67,7 +68,7 @@ class ActivityBar extends ConsumerWidget {
             context,
             ref,
             icon: Icons.copy_all_outlined,
-            tooltip: 'Explorer',
+            tooltip: l10n.explorer,
             isSelected: selected == ActivityItem.explorer,
             onTap: () => ref
                 .read(selectedActivityProvider.notifier)
@@ -77,7 +78,7 @@ class ActivityBar extends ConsumerWidget {
             context,
             ref,
             icon: Icons.search,
-            tooltip: 'Search',
+            tooltip: l10n.search2,
             isSelected: selected == ActivityItem.search,
             onTap: () => ref
                 .read(selectedActivityProvider.notifier)
@@ -87,7 +88,7 @@ class ActivityBar extends ConsumerWidget {
             context,
             ref,
             icon: Icons.source_outlined,
-            tooltip: 'Source Control',
+            tooltip: l10n.sourceControl,
             isSelected: selected == ActivityItem.sourceControl,
             onTap: () => ref
                 .read(selectedActivityProvider.notifier)
@@ -97,7 +98,7 @@ class ActivityBar extends ConsumerWidget {
             context,
             ref,
             icon: Icons.bug_report_outlined,
-            tooltip: 'Run and Debug',
+            tooltip: l10n.runAndDebug,
             isSelected: selected == ActivityItem.debug,
             onTap: () => ref
                 .read(selectedActivityProvider.notifier)
@@ -108,7 +109,7 @@ class ActivityBar extends ConsumerWidget {
             context,
             ref,
             icon: Icons.terminal,
-            tooltip: 'Command Palette',
+            tooltip: l10n.commandPalette,
             isSelected: false,
             onTap: () => showCommandPalette(context, ref),
           ),
@@ -117,7 +118,7 @@ class ActivityBar extends ConsumerWidget {
             context,
             ref,
             icon: aiVisible ? Icons.psychology : Icons.psychology_outlined,
-            tooltip: 'AI Assistant',
+            tooltip: l10n.aiAssistant,
             isSelected: aiVisible,
             onTap: () => ref.read(aiPanelVisibleProvider.notifier).toggle(),
           ),
@@ -125,7 +126,7 @@ class ActivityBar extends ConsumerWidget {
             context,
             ref,
             icon: Icons.settings_outlined,
-            tooltip: 'Settings',
+            tooltip: l10n.settings,
             isSelected: false,
             onTap: () => context.push('/settings'),
           ),

@@ -10,6 +10,7 @@ import '../terminal/terminal_session.dart';
 import 'vm_service_manager.dart';
 import '../core/providers.dart';
 import '../file_manager/file_operations.dart';
+import 'package:termux_flutter_ide/l10n/l10n.dart';
 
 /// Runner State Enum
 enum RunnerState {
@@ -115,14 +116,14 @@ class FlutterRunnerService {
     final projectPath = _ref.read(projectPathProvider);
     if (projectPath == null) {
       stateNotifier.setState(RunnerState.error);
-      errorNotifier.setError('請先開啟 Flutter 專案');
+      errorNotifier.setError(l10n.pleaseOpenAFlutterProjectFirst);
       return;
     }
 
     // 2. Check if valid Flutter project
     // if (!await isValidFlutterProject()) {
     //   stateNotifier.setState(RunnerState.error);
-    //   errorNotifier.setError('此目錄不是有效的 Flutter 專案 (缺少 pubspec.yaml)');
+    //   errorNotifier.setError('This folder is not a valid Flutter project (pubspec.yaml missing)');
     //   return;
     // }
 
@@ -163,10 +164,10 @@ class FlutterRunnerService {
       // Check if session connected successfully
       if (session.state == SessionState.failed) {
         stateNotifier.setState(RunnerState.error);
-        final err = session.lastError ?? "Bridge 連線失敗";
+        final err = session.lastError ?? l10n.bridgeConnectionFailed;
         session.onDataReceived(
             '\x1B[31m[IDE] ❌ Bridge connection failed: $err\x1B[0m\r\n');
-        errorNotifier.setError('Bridge 連線失敗: $err');
+        errorNotifier.setError(l10n.bridgeConnectionFailed2(err));
         return;
       }
 
@@ -179,7 +180,7 @@ class FlutterRunnerService {
         session.onDataReceived(
             '\x1B[31m[IDE] ❌ Not a valid Flutter project (missing pubspec.yaml)\x1B[0m\r\n');
         stateNotifier.setState(RunnerState.error);
-        errorNotifier.setError('此目錄不是有效的 Flutter 專案');
+        errorNotifier.setError(l10n.thisFolderIsNotAValid);
         return;
       }
 
@@ -220,7 +221,7 @@ class FlutterRunnerService {
               '\x1B[1;34m[IDE] 🔗 Please download it from: https://github.com/termux/termux-x11/releases\x1B[0m\r\n');
 
           stateNotifier.setState(RunnerState.error);
-          errorNotifier.setError('請先安裝 Termux:X11 APP (請參考設定嚮導)');
+          errorNotifier.setError(l10n.pleaseInstallTheTermuxX11App);
           // Dispatch action to UI
           _ref
               .read(runnerActionProvider.notifier)
@@ -296,7 +297,7 @@ class FlutterRunnerService {
       _sendToSession(session, cmd);
     } catch (e) {
       stateNotifier.setState(RunnerState.error);
-      errorNotifier.setError('執行錯誤: $e');
+      errorNotifier.setError(l10n.runError(e));
     }
   }
 
@@ -335,7 +336,7 @@ class FlutterRunnerService {
     final workingDir = cwd ?? projectPath;
     if (workingDir == null) {
       stateNotifier.setState(RunnerState.error);
-      errorNotifier.setError('請先開啟 Flutter 專案');
+      errorNotifier.setError(l10n.pleaseOpenAFlutterProjectFirst);
       return null;
     }
 
@@ -425,7 +426,7 @@ class FlutterRunnerService {
           data.contains('FAILURE: Build failed')) {
         if (!completer.isCompleted) {
           stateNotifier.setState(RunnerState.error);
-          errorNotifier.setError('Flutter build apk 執行失敗');
+          errorNotifier.setError(l10n.flutterBuildApkFailed);
           completer.complete(null);
         }
       }
@@ -445,7 +446,7 @@ class FlutterRunnerService {
               completer.complete(finalPath);
             } else {
               stateNotifier.setState(RunnerState.error);
-              errorNotifier.setError('Flutter build apk 執行失敗');
+              errorNotifier.setError(l10n.flutterBuildApkFailed);
               completer.complete(null);
             }
           }

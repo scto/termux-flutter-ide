@@ -1,72 +1,72 @@
-# UI 測試腳本使用指南
+# UI test script guide
 
-## 概述
+## Overview
 
-`test_ide_ui.sh` 是一個自動化 UI 測試腳本，通過 ADB 命令對 Termux Flutter IDE 進行功能測試。
+`test_ide_ui.sh` is an automated UI test script that tests the Termux Flutter IDE functionally via ADB commands.
 
-## 前置條件
+## Prerequisites
 
-1. **ADB 已安裝並配置**
+1. **ADB installed and configured**
    ```bash
-   # 檢查 ADB 是否可用
+   # Check whether ADB is available
    which adb
    ```
 
-2. **設備已連接**
+2. **Device connected**
    ```bash
-   # 查看已連接的設備
+   # List connected devices
    adb devices
    ```
 
-3. **Flutter 環境 (使用 fvm)**
+3. **Flutter environment (using fvm)**
    ```bash
-   # 確認 fvm 可用
+   # Check that fvm works
    fvm flutter --version
    ```
 
-4. **Termux 已安裝在測試設備上**
+4. **Termux installed on the test device**
 
-## 快速開始
+## Quick start
 
-### 運行完整測試
+### Run the full test
 
 ```bash
 cd <repo>
 ./scripts/test_ide_ui.sh
 ```
 
-### 指定設備 ID
+### Choose a device ID
 
 ```bash
 DEVICE_ID=YOUR_DEVICE_ID ./scripts/test_ide_ui.sh
 ```
 
-## 測試流程
+## Test flow
 
-腳本將自動執行以下步驟：
+The script runs these steps automatically:
 
-### 1. Setup Phase (設置階段)
-- ✓ 檢查設備連接
-- ✓ 設置 Termux SSH 密碼
-- ✓ 授予 RUN_COMMAND 權限
-- ✓ 構建並安裝 APK
-- ✓ 創建測試項目
+### 1. Setup phase
+- ✓ Check the device connection
+- ✓ Set the Termux SSH password
+- ✓ Grant the RUN_COMMAND permission
+- ✓ Build and install the APK
+- ✓ Create a test project
 
-### 2. Testing Phase (測試階段)
-- ✓ 測試 IDE 啟動
-- ✓ 測試導航抽屜
-- ✓ 測試 Explorer 標籤
-- ✓ 測試 Terminal 標籤
-- ✓ 測試 Search 標籤
-- ✓ 測試 Open Folder 功能
+### 2. Testing phase
+- ✓ Test IDE start-up
+- ✓ Test the navigation drawer
+- ✓ Test the Explorer tab
+- ✓ Test the Terminal tab
+- ✓ Test the Search tab
+- ✓ Test Open Folder
 
-### 3. Cleanup Phase (清理階段)
-- ✓ 關閉 IDE 應用
-- ✓ 生成測試報告
+### 3. Cleanup phase
+- ✓ Close the IDE app
+- ✓ Generate the test report
 
-## 輸出文件
+## Output files
 
-### 截圖目錄
+### Screenshot directory
 ```
 /tmp/ide_test_screenshots/
 ├── 01_ide_launched.png
@@ -78,89 +78,89 @@ DEVICE_ID=YOUR_DEVICE_ID ./scripts/test_ide_ui.sh
 └── test_report.md
 ```
 
-### 日誌文件
+### Log file
 ```
 /tmp/ide_ui_test.log
 ```
 
-## 腳本配置
+## Configuration
 
-可通過環境變量自定義配置：
+Customize the configuration with environment variables:
 
 ```bash
-# 設備 ID（默認: RFCNC0WNT9H）
+# Device ID (default: RFCNC0WNT9H)
 export DEVICE_ID="YOUR_DEVICE_ID"
 
-# 截圖保存目錄（默認: /tmp/ide_test_screenshots）
+# Screenshot directory (default: /tmp/ide_test_screenshots)
 export SCREENSHOT_DIR="/custom/path/screenshots"
 
-# 日誌文件路徑（默認: /tmp/ide_ui_test.log）
+# Log file path (default: /tmp/ide_ui_test.log)
 export LOG_FILE="/custom/path/test.log"
 ```
 
-## 測試函數說明
+## Test functions
 
-### 核心函數
+### Core functions
 
 #### `check_device()`
-檢查 ADB 設備連接狀態
+Checks the ADB device connection
 
 #### `setup_ssh_password()`
-在 Termux 中設置 SSH 密碼為 "termux"
+Sets the SSH password in Termux to "termux"
 
 #### `grant_permissions()`
-授予 IDE 應用 Termux RUN_COMMAND 權限
+Grants the IDE app the Termux RUN_COMMAND permission
 
 #### `install_apk()`
-構建 Debug APK 並安裝到設備
+Builds the debug APK and installs it on the device
 
 #### `launch_ide()`
-啟動 IDE 應用
+Starts the IDE app
 
 #### `test_ide_launch()`
-驗證 IDE 成功啟動
+Verifies that the IDE started
 
 #### `test_drawer_menu()`
-測試側邊導航抽屜
+Tests the side navigation drawer
 
 #### `test_explorer_tab()`
-測試 Explorer 標籤功能
+Tests the Explorer tab
 
 #### `test_terminal_tab()`
-測試 Terminal 標籤功能
+Tests the Terminal tab
 
 #### `test_search_tab()`
-測試 Search 標籤功能
+Tests the Search tab
 
 #### `test_open_folder()`
-測試 Open Folder 功能
+Tests Open Folder
 
 #### `create_test_project()`
-在 Termux 中創建測試項目結構
+Creates a test project structure in Termux
 
-### 工具函數
+### Helper functions
 
 #### `log(message)`
-記錄訊息到日誌文件
+Writes a message to the log file
 
 #### `success(message)`
-顯示成功訊息（綠色）
+Shows a success message (green)
 
 #### `fail(message)`
-顯示失敗訊息（紅色）
+Shows a failure message (red)
 
 #### `info(message)`
-顯示信息訊息（黃色）
+Shows an info message (yellow)
 
 #### `take_screenshot(name)`
-捕獲螢幕截圖並保存
+Captures and saves a screenshot
 
 #### `tap(x, y, description)`
-模擬點擊操作
+Simulates a tap
 
-## 座標參考
+## Coordinate reference
 
-測試腳本使用以下螢幕座標（基於 1080x2400 解析度）：
+The test script uses these screen coordinates (based on a 1080x2400 resolution):
 
 ```
 UI Element          X      Y
@@ -175,57 +175,57 @@ New Project       237   1013
 Settings          160   1379
 ```
 
-## 故障排除
+## Troubleshooting
 
-### 問題: 設備未連接
+### Problem: device not connected
 ```bash
-# 檢查 USB 調試是否啟用
+# Check that USB debugging is enabled
 adb devices
 
-# 重新連接設備
+# Reconnect the device
 adb kill-server
 adb start-server
 ```
 
-### 問題: 權限被拒絕
+### Problem: permission denied
 ```bash
-# 手動授予權限
+# Grant the permission manually
 adb shell pm grant com.iml1s.termux_flutter_ide com.termux.permission.RUN_COMMAND
 ```
 
-### 問題: APK 構建失敗
+### Problem: APK build fails
 ```bash
-# 清理並重新構建
+# Clean and rebuild
 fvm flutter clean
 fvm flutter pub get
 fvm flutter build apk --debug
 ```
 
-### 問題: Termux SSH 設置失敗
+### Problem: Termux SSH setup fails
 ```bash
-# 手動進入 Termux 設置密碼
+# Set the password manually in Termux
 adb shell
 run-as com.termux
 passwd
-# 輸入: termux
+# Enter: termux
 ```
 
-## 擴展測試
+## Extending the tests
 
-### 添加新測試函數
+### Add a new test function
 
 ```bash
 test_my_feature() {
     info "Testing my feature..."
 
-    # 執行操作
+    # Perform the action
     tap 100 200 "My button"
     sleep 1
 
-    # 捕獲結果
+    # Capture the result
     take_screenshot "my_feature"
 
-    # 驗證
+    # Verify
     if [ some_condition ]; then
         success "My feature works"
     else
@@ -234,7 +234,7 @@ test_my_feature() {
 }
 ```
 
-### 在 main() 中調用
+### Call it from main()
 
 ```bash
 main() {
@@ -244,9 +244,9 @@ main() {
 }
 ```
 
-## 持續集成
+## Continuous integration
 
-### 在 CI/CD 中使用
+### Use in CI/CD
 
 ```yaml
 # .github/workflows/ui-test.yml
@@ -263,22 +263,22 @@ jobs:
         run: ./scripts/test_ide_ui.sh
 ```
 
-## 相關文檔
+## Related documents
 
-- [測試報告範例](../docs/ide-ui-test-report-2026-01-07.md)
-- [IDE 開發指南](../README.md)
-- [ADB 官方文檔](https://developer.android.com/studio/command-line/adb)
+- [Sample test report](../docs/ide-ui-test-report-2026-01-07.md)
+- [IDE README](../README.md)
+- [Official ADB documentation](https://developer.android.com/studio/command-line/adb)
 
-## 貢獻
+## Contributing
 
-歡迎改進測試腳本！請遵循以下指南：
+Improvements to the test script are welcome! Please follow these guidelines:
 
-1. 保持函數簡潔，單一職責
-2. 添加適當的錯誤處理
-3. 記錄所有操作到日誌
-4. 為新功能添加截圖
-5. 更新此 README
+1. Keep functions small with a single responsibility
+2. Add proper error handling
+3. Log every action
+4. Add screenshots for new features
+5. Update this README
 
-## 授權
+## License
 
-與主項目相同的授權協議。
+Same license as the main project.

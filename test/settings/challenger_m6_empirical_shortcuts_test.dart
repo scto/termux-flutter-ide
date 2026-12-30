@@ -27,23 +27,23 @@ void main() {
       await tester.pumpWidget(buildViewerApp());
 
       // Verify all 4 category headers
-      expect(find.text('檔案'), findsOneWidget);
-      expect(find.text('編輯'), findsOneWidget);
-      expect(find.text('導航'), findsOneWidget);
-      expect(find.text('除錯與建置'), findsOneWidget);
+      expect(find.text('File'), findsOneWidget);
+      expect(find.text('Edit'), findsOneWidget);
+      expect(find.text('Navigation'), findsOneWidget);
+      expect(find.text('Debug & build'), findsOneWidget);
 
       // Verify sample shortcut items from different categories
       expect(find.text('Ctrl + S'), findsOneWidget);
-      expect(find.text('儲存檔案'), findsOneWidget);
+      expect(find.text('Save file'), findsOneWidget);
 
       expect(find.text('Ctrl + Shift + F'), findsOneWidget);
-      expect(find.text('專案搜尋'), findsOneWidget);
+      expect(find.text('Search project'), findsOneWidget);
 
       expect(find.text('F12'), findsOneWidget);
-      expect(find.text('跳至定義'), findsOneWidget);
+      expect(find.text('Go to definition'), findsOneWidget);
 
       expect(find.text('Ctrl + Shift + B'), findsOneWidget);
-      expect(find.text('建置 APK'), findsOneWidget);
+      expect(find.text('Build APK'), findsOneWidget);
     });
 
     testWidgets('R1.2: Search filter text input filters items by key, description, category and handles empty state', (tester) async {
@@ -52,30 +52,30 @@ void main() {
       final textField = find.byType(TextField);
       expect(textField, findsOneWidget);
 
-      // Search by description: "專案搜尋"
-      await tester.enterText(textField, '專案搜尋');
+      // Search by description: "Search project"
+      await tester.enterText(textField, 'Search project');
       await tester.pumpAndSettle();
 
       expect(find.text('Ctrl + Shift + F'), findsOneWidget);
-      expect(find.widgetWithText(Row, '專案搜尋'), findsOneWidget);
-      expect(find.text('儲存檔案'), findsNothing);
-      expect(find.text('檔案'), findsNothing);
+      expect(find.widgetWithText(Row, 'Search project'), findsOneWidget);
+      expect(find.text('Save file'), findsNothing);
+      expect(find.text('File'), findsNothing);
 
       // Search by key (case-insensitive): "ctrl + z"
       await tester.enterText(textField, 'ctrl + z');
       await tester.pumpAndSettle();
 
       expect(find.text('Ctrl + Z'), findsOneWidget);
-      expect(find.widgetWithText(Row, '復原'), findsOneWidget);
-      expect(find.text('建置 APK'), findsNothing);
+      expect(find.widgetWithText(Row, 'Undo'), findsOneWidget);
+      expect(find.text('Build APK'), findsNothing);
 
       // Non-matching search query -> Empty state
       await tester.enterText(textField, 'non_existent_query_999');
       await tester.pumpAndSettle();
 
-      expect(find.text('沒有找到符合的快捷鍵'), findsOneWidget);
-      expect(find.text('檔案'), findsNothing);
-      expect(find.text('編輯'), findsNothing);
+      expect(find.text('No matching shortcuts found'), findsOneWidget);
+      expect(find.text('File'), findsNothing);
+      expect(find.text('Edit'), findsNothing);
     });
 
     testWidgets('R1.3: Clear search button toggles visibility and clears query when tapped', (tester) async {
@@ -87,14 +87,14 @@ void main() {
       expect(find.byIcon(Icons.clear), findsNothing);
 
       // Type text into search
-      await tester.enterText(textField, '復原');
+      await tester.enterText(textField, 'Undo');
       await tester.pumpAndSettle();
 
       // Clear button is now visible
       final clearButton = find.byIcon(Icons.clear);
       expect(clearButton, findsOneWidget);
       expect(find.text('Ctrl + Z'), findsOneWidget);
-      expect(find.text('儲存檔案'), findsNothing);
+      expect(find.text('Save file'), findsNothing);
 
       // Tap clear button
       await tester.tap(clearButton);
@@ -103,9 +103,9 @@ void main() {
       // Query cleared, clear button hidden, all items restored
       expect(find.byIcon(Icons.clear), findsNothing);
       expect(find.text('Ctrl + S'), findsOneWidget);
-      expect(find.text('儲存檔案'), findsOneWidget);
-      expect(find.text('檔案'), findsOneWidget);
-      expect(find.text('除錯與建置'), findsOneWidget);
+      expect(find.text('Save file'), findsOneWidget);
+      expect(find.text('File'), findsOneWidget);
+      expect(find.text('Debug & build'), findsOneWidget);
     });
   });
 
@@ -297,7 +297,7 @@ void main() {
       // Verify dialog title and contents are displayed
       expect(find.text('Keyboard Shortcuts'), findsOneWidget);
       expect(find.byType(ShortcutViewer), findsOneWidget);
-      expect(find.text('檔案'), findsOneWidget);
+      expect(find.text('File'), findsOneWidget);
     });
 
     testWidgets('R3.2: Keyboard shortcut dialog handles Escape dismissal', (tester) async {

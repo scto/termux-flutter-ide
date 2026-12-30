@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/recent_files_provider.dart';
 import '../core/providers.dart';
 import '../theme/app_theme.dart';
+import 'package:termux_flutter_ide/l10n/l10n.dart';
 
 /// Shows a mobile-friendly recent files dialog.
 Future<void> showRecentFilesDialog(BuildContext context, WidgetRef ref) async {
@@ -35,13 +36,13 @@ Future<void> showRecentFilesDialog(BuildContext context, WidgetRef ref) async {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Row(
+                Row(
                   children: [
                     Icon(Icons.history,
                         color: AppTheme.textSecondary, size: 20),
                     SizedBox(width: 8),
                     Text(
-                      'Recent Files',
+                      l10n.recentFiles,
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
@@ -55,7 +56,7 @@ Future<void> showRecentFilesDialog(BuildContext context, WidgetRef ref) async {
                     if (context.mounted) Navigator.pop(context);
                   },
                   icon: const Icon(Icons.clear_all, size: 16),
-                  label: const Text('Clear'),
+                  label: Text(l10n.clear),
                 ),
               ],
             ),
@@ -66,12 +67,12 @@ Future<void> showRecentFilesDialog(BuildContext context, WidgetRef ref) async {
           Expanded(
             child: recentFilesAsync.when(
               loading: () => const Center(child: CircularProgressIndicator()),
-              error: (e, _) => Center(child: Text('Error: $e')),
+              error: (e, _) => Center(child: Text(l10n.error(e))),
               data: (files) {
                 if (files.isEmpty) {
-                  return const Center(
+                  return Center(
                     child: Text(
-                      'No recent files',
+                      l10n.noRecentFiles,
                       style: TextStyle(color: AppTheme.textSecondary),
                     ),
                   );

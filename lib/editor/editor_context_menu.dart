@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:termux_flutter_ide/l10n/l10n.dart';
 
 /// Context menu for code editor
 class EditorContextMenu extends StatelessWidget {
@@ -51,33 +52,33 @@ class EditorContextMenu extends StatelessWidget {
           children: [
             _MenuItem(
               icon: Icons.content_cut,
-              label: '剪下',
+              label: l10n.cut,
               shortcut: 'Ctrl+X',
               onTap: onCut,
             ),
             _MenuItem(
               icon: Icons.content_copy,
-              label: '複製',
+              label: l10n.copy,
               shortcut: 'Ctrl+C',
               onTap: onCopy,
             ),
             _MenuItem(
               icon: Icons.content_paste,
-              label: '貼上',
+              label: l10n.paste,
               shortcut: 'Ctrl+V',
               onTap: onPaste,
             ),
             const _Divider(),
             _MenuItem(
               icon: Icons.select_all,
-              label: '全選',
+              label: l10n.selectAll,
               shortcut: 'Ctrl+A',
               onTap: onSelectAll,
             ),
             const _Divider(),
             _MenuItem(
               icon: Icons.auto_fix_high,
-              label: '格式化',
+              label: l10n.format,
               shortcut: 'Shift+Alt+F',
               onTap: onFormat,
             ),

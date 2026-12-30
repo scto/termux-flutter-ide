@@ -1,0 +1,1393 @@
+{
+  "@@locale": "en",
+  "appTitle": "Termux Flutter IDE",
+  "quickFix": "Quick Fix",
+  "noQuickFixesAvailable": "No quick fixes available",
+  "searchSymbolsClassFunction": "Search symbols: class, function...",
+  "keyboardShortcuts": "Keyboard Shortcuts",
+  "recentFiles": "Recent Files",
+  "clear": "Clear",
+  "error": "Error: {error}",
+  "@error": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "noRecentFiles": "No recent files",
+  "addDependency": "Add Dependency",
+  "searchPackagesOnPubDev": "Search packages on pub.dev...",
+  "toggleReplace": "Toggle Replace",
+  "search": "Search...",
+  "previous": "Previous",
+  "next": "Next",
+  "matchCase": "Match case",
+  "wholeWord": "Whole word",
+  "regularExpression": "Regular expression",
+  "close": "Close",
+  "replace": "Replace...",
+  "replace2": "Replace",
+  "replaceAll": "Replace all",
+  "typeACommand": "Type a command...",
+  "flutterIsNotInstalled": "Flutter is not installed",
+  "toCreateAFlutterProjectInstall": "To create a Flutter project, install the Flutter SDK in Termux first.",
+  "later": "Later",
+  "runTheInstallCommandInTermux": "Run the install command in Termux",
+  "manualInstall": "Manual install",
+  "installNow": "Install now",
+  "codeActions": "Code Actions",
+  "noActionsAvailable": "No actions available",
+  "moveCursorToALineWith": "Move cursor to a line with issues to see suggestions",
+  "failedToLoadActions": "Failed to load actions",
+  "applying": "Applying: {title}",
+  "@applying": {
+    "placeholders": {
+      "title": {
+        "type": "Object"
+      }
+    }
+  },
+  "actionAppliedSuccessfully": "✓ Action applied successfully",
+  "failedToApplyAction": "Failed to apply action: {error}",
+  "@failedToApplyAction": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "quickInfo": "Quick Info",
+  "noHoverInformationAvailable": "No hover information available",
+  "projectHealth": "Project Health",
+  "explorer": "Explorer",
+  "search2": "Search",
+  "sourceControl": "Source Control",
+  "runAndDebug": "Run and Debug",
+  "commandPalette": "Command Palette",
+  "aiAssistant": "AI Assistant",
+  "settings": "Settings",
+  "cut": "Cut",
+  "copy": "Copy",
+  "paste": "Paste",
+  "selectAll": "Select all",
+  "format": "Format",
+  "variables": "VARIABLES",
+  "watch": "WATCH",
+  "callStack": "CALL STACK",
+  "breakpoints": "BREAKPOINTS",
+  "stepOver": "Step Over",
+  "stepInto": "Step Into",
+  "stepOut": "Step Out",
+  "stop": "Stop",
+  "noVariables": "No variables",
+  "noCallStack": "No call stack",
+  "noBreakpoints": "No breakpoints",
+  "line": "Line {line}",
+  "@line": {
+    "placeholders": {
+      "line": {
+        "type": "Object"
+      }
+    }
+  },
+  "condition": "Condition: {condition}",
+  "@condition": {
+    "placeholders": {
+      "condition": {
+        "type": "Object"
+      }
+    }
+  },
+  "noWatchExpressions": "No watch expressions",
+  "addWatch": "Add Watch",
+  "add": "Add",
+  "addWatchExpression": "Add Watch Expression",
+  "eGMyvariableLength": "e.g., myVariable.length",
+  "cancel": "Cancel",
+  "result": "Result: {result}",
+  "@result": {
+    "placeholders": {
+      "result": {
+        "type": "Object"
+      }
+    }
+  },
+  "evaluateExpression": "Evaluate expression...",
+  "projectCreated": "Project created",
+  "unknownError": "Unknown error",
+  "failedToCreateProject": "Failed to create project: {error}",
+  "@failedToCreateProject": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "createNewFlutterProject": "Create new Flutter project",
+  "projectNameSnakeCase": "Project name (snake_case)",
+  "pleaseEnterAName": "Please enter a name",
+  "theNameMustStartWithA": "The name must start with a lowercase letter and contain only lowercase letters, digits and underscores",
+  "organizationId": "Organization ID",
+  "pleaseEnterAnOrganizationId": "Please enter an Organization ID",
+  "location": "Location: {initialPath}",
+  "@location": {
+    "placeholders": {
+      "initialPath": {
+        "type": "Object"
+      }
+    }
+  },
+  "creating": "Creating...",
+  "create": "Create",
+  "noProblemsDetected": "No problems detected",
+  "lineColumn": "Line {startLine}, Column {startColumn}",
+  "@lineColumn": {
+    "placeholders": {
+      "startLine": {
+        "type": "Object"
+      },
+      "startColumn": {
+        "type": "Object"
+      }
+    }
+  },
+  "errorLoadingFile": "Error loading file: {error}",
+  "@errorLoadingFile": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "retry": "Retry",
+  "noFileSelected": "No file selected",
+  "openProjectFolder": "Open Project Folder",
+  "saved": "Saved: {currentFilePath}",
+  "@saved": {
+    "placeholders": {
+      "currentFilePath": {
+        "type": "Object"
+      }
+    }
+  },
+  "saveFailed": "Save failed",
+  "saveError": "Save error: {error}",
+  "@saveError": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "diagnosticsOnLine": "Diagnostics on Line {line}",
+  "@diagnosticsOnLine": {
+    "placeholders": {
+      "line": {
+        "type": "Object"
+      }
+    }
+  },
+  "lineCol": "{severity}{code} (Line {startLine}, Col {startColumn})",
+  "@lineCol": {
+    "placeholders": {
+      "severity": {
+        "type": "Object"
+      },
+      "code": {
+        "type": "Object"
+      },
+      "startLine": {
+        "type": "Object"
+      },
+      "startColumn": {
+        "type": "Object"
+      }
+    }
+  },
+  "editBreakpointAtLine": "Edit Breakpoint at Line {line}",
+  "@editBreakpointAtLine": {
+    "placeholders": {
+      "line": {
+        "type": "Object"
+      }
+    }
+  },
+  "conditionOptional": "Condition (optional)",
+  "eGI5": "e.g. i > 5",
+  "save": "Save",
+  "references": "References: {symbolName}",
+  "@references": {
+    "placeholders": {
+      "symbolName": {
+        "type": "Object"
+      }
+    }
+  },
+  "found": "{references} found",
+  "@found": {
+    "placeholders": {
+      "references": {
+        "type": "Object"
+      }
+    }
+  },
+  "noReferencesFound": "No references found",
+  "noFilesOpen": "No files open",
+  "runFlutterApp": "Run Flutter App",
+  "buildApk": "Build APK",
+  "toggleTerminal": "Toggle Terminal",
+  "toggleAiAssistant": "Toggle AI Assistant",
+  "saveFile": "Save File",
+  "newFlutterProject": "New Flutter Project",
+  "addDependencyPubspecAssist": "Add Dependency (Pubspec Assist)",
+  "goToDefinition": "Go to Definition",
+  "findReferences": "Find References",
+  "formatDocument": "Format Document",
+  "findInFile": "Find in File",
+  "replaceInFile": "Replace in File",
+  "searchInWorkspace": "Search in Workspace",
+  "renameSymbol": "Rename Symbol",
+  "searchSymbols": "Search Symbols",
+  "verifyFlutterToolchain": "Verify Flutter Toolchain",
+  "run": "Run",
+  "terminal": "Terminal",
+  "problems": "Problems",
+  "debug": "Debug",
+  "runner": "Runner",
+  "termuxFlutterIde": "Termux Flutter IDE",
+  "flutterRun": "Flutter Run",
+  "verifyFlutter": "Verify Flutter",
+  "openFolder": "Open Folder",
+  "cloneFromGithub": "Clone from GitHub",
+  "runProject": "Run Project",
+  "noProjectOpen": "No project open",
+  "setupWizard": "Setup Wizard",
+  "terminal2": "TERMINAL",
+  "problems2": "PROBLEMS",
+  "hidePanel": "Hide Panel",
+  "closePanel": "Close Panel",
+  "runningFlutterDoctor": "Running flutter doctor...",
+  "flutterToolchainVerification": "Flutter Toolchain Verification",
+  "success": "Success: {success}",
+  "@success": {
+    "placeholders": {
+      "success": {
+        "type": "Object"
+      }
+    }
+  },
+  "exitCode": "Exit Code: {exitCode}",
+  "@exitCode": {
+    "placeholders": {
+      "exitCode": {
+        "type": "Object"
+      }
+    }
+  },
+  "output": "Output:",
+  "error2": "Error:",
+  "noProjectOpen2": "No Project Open",
+  "runningFlutterRequiresAnOpenProject": "Running Flutter requires an open project.\n\nPlease open a project folder via the Explorer.",
+  "preparingProjectEnvironment": "Preparing project environment...",
+  "noDefinitionFound": "No definition found",
+  "placeCursorOnASymbolTo": "Place cursor on a symbol to rename.",
+  "newName": "New name",
+  "rename": "Rename",
+  "renameFailedOrSymbolNotFound": "Rename failed or symbol not found.",
+  "renamedToEditsInFiles": "Renamed to \"{result}\" ({editsApplied} edits in {filesChanged} files)",
+  "@renamedToEditsInFiles": {
+    "placeholders": {
+      "result": {
+        "type": "Object"
+      },
+      "editsApplied": {
+        "type": "Object"
+      },
+      "filesChanged": {
+        "type": "Object"
+      }
+    }
+  },
+  "renamedTo": "Renamed to \"{result}\"",
+  "@renamedTo": {
+    "placeholders": {
+      "result": {
+        "type": "Object"
+      }
+    }
+  },
+  "thisIsASimulatedAiResponse": "This is a simulated AI response.\nYou said: \"{message}\"\n\nI can help you write code, explain code or debug.",
+  "@thisIsASimulatedAiResponse": {
+    "placeholders": {
+      "message": {
+        "type": "Object"
+      }
+    }
+  },
+  "hiIMYourAiCoding": "Hi! I'm your AI coding assistant. How can I help you?",
+  "anErrorOccurred": "An error occurred: {error}",
+  "@anErrorOccurred": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "aiAssistant2": "AI ASSISTANT",
+  "clearChat": "Clear Chat",
+  "askAiAnything": "Ask AI anything...",
+  "runningSystemCheck": "Running System Check...",
+  "allTestsFinished": "\n🎉 All tests finished!",
+  "testFailed": "❌ Test failed: {error}",
+  "@testFailed": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "test1TermuxbridgeBasics": "\n[Test 1] TermuxBridge basics",
+  "checkingTermuxInstallation": "📱 Checking Termux installation...",
+  "termuxIsInstalled": "✅ Termux is installed",
+  "termuxIsNotInstalled": "❌ Termux is not installed",
+  "gettingUid": "🔢 Getting UID...",
+  "checkingExternalAppsPermission": "🔍 Checking external apps permission...",
+  "status": "  Status: {status}",
+  "@status": {
+    "placeholders": {
+      "status": {
+        "type": "Object"
+      }
+    }
+  },
+  "allowExternalAppsMustBeEnabled": "⚠️ allow-external-apps must be enabled",
+  "openingTermux": "📱 Opening Termux...",
+  "enableAllowExternalAppsInThe": "💡 Enable \"Allow external apps\" in the Termux settings",
+  "waiting10Seconds": "⏳ Waiting 10 seconds...",
+  "runningWhoami": "👤 Running whoami...",
+  "whoamiFailedExitcode": "❌ whoami failed: exitCode={exitCode}",
+  "@whoamiFailedExitcode": {
+    "placeholders": {
+      "exitCode": {
+        "type": "Object"
+      }
+    }
+  },
+  "test2AutomaticSshSetup": "\n[Test 2] Automatic SSH setup",
+  "runningSetuptermuxssh": "⚙️ Running setupTermuxSSH...",
+  "sshSetUp": "✅ SSH set up",
+  "automaticSetupFailedTryingManualCommands": "⚠️ Automatic setup failed, trying manual commands...",
+  "installingOpenssh": "📦 Installing openssh...",
+  "installed": "  ✓ Installed",
+  "installationFailed": "  ✗ Installation failed",
+  "startingSshd": "🔐 Starting sshd...",
+  "started": "  ✓ Started",
+  "startFailed": "  ✗ Start failed",
+  "waiting5SecondsForSshdTo": "⏳ Waiting 5 seconds for sshd to get ready...",
+  "test3SshConnection": "\n[Test 3] SSH connection",
+  "connecting": "🔐 Connecting...",
+  "sshConnected": "✅ SSH connected!",
+  "user": "  User: {trim}",
+  "@user": {
+    "placeholders": {
+      "trim": {
+        "type": "Object"
+      }
+    }
+  },
+  "sshConnectionFailed": "❌ SSH connection failed",
+  "sshError": "❌ SSH error: {error}",
+  "@sshError": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "diagnosing": "🔍 Diagnosing...",
+  "restartingSshdAndRetrying": "🔄 Restarting sshd and retrying...",
+  "retrySucceeded": "✅ Retry succeeded",
+  "retryFailed": "❌ Retry failed",
+  "test4CommandExecution": "\n[Test 4] Command execution",
+  "failed": "  ❌ Failed",
+  "pwdFailed": "  ❌ pwd failed",
+  "n3FileOperations": "3️⃣ File operations:",
+  "writeReadDeleteSucceeded": "  ✅ Write/read/delete succeeded",
+  "fileOperationsFailed": "  ❌ File operations failed",
+  "termuxCoreServiceTests": "Termux core service tests",
+  "testsRunning": "Tests running...",
+  "runAllTests": "Run all tests",
+  "termuxTests": "Termux tests",
+  "termuxDebug": "🔧 Termux Debug",
+  "clearResults": "Clear results",
+  "enterCustomCommand": "Enter custom command...",
+  "output2": "📤 Output:",
+  "tapInTheTopRightTo": "Tap ▶ in the top right to run all tests\nor enter a custom command",
+  "running": "Running...",
+  "n1TermuxInstallationCheck": "1. Termux installation check",
+  "installed2": "✅ Installed",
+  "notInstalled": "❌ Not installed",
+  "enabled": "✅ Enabled",
+  "notEnabled": "❌ Not enabled ({status})",
+  "@notEnabled": {
+    "placeholders": {
+      "status": {
+        "type": "Object"
+      }
+    }
+  },
+  "n3OverlayPermission": "3. Overlay permission",
+  "granted": "✅ Granted",
+  "notGranted": "⚠️ Not granted",
+  "n4TermuxEnvironmentVariables": "4. Termux environment variables",
+  "ok": "✅ OK",
+  "problem": "❌ Problem",
+  "n5SshServiceStatus": "5. SSH service status",
+  "running2": "✅ Running",
+  "notStarted": "⚠️ Not started",
+  "n6BasicCommandEcho": "6. Basic command (echo)",
+  "success2": "✅ Success",
+  "failedExit": "❌ Failed (exit {exitCode})",
+  "@failedExit": {
+    "placeholders": {
+      "exitCode": {
+        "type": "Object"
+      }
+    }
+  },
+  "n7FileSystemLs": "7. File system (ls)",
+  "failed2": "❌ Failed",
+  "n8PathCheck": "8. PATH check",
+  "correct": "✅ Correct",
+  "possiblyWrong": "⚠️ Possibly wrong",
+  "n9FlutterInstallation": "9. Flutter installation",
+  "notInstalled2": "⚠️ Not installed",
+  "exception": "❌ Exception",
+  "pleaseOpenAProjectFirst": "Please open a project first",
+  "restartSession": "Restart Session",
+  "noActiveSession": "No active session",
+  "newSession": "New Session",
+  "retryConnection": "Retry Connection",
+  "termuxNotInstalled": "Termux Not Installed",
+  "thisIdeRequiresTermuxToProvide": "This IDE requires Termux to provide a Linux environment.",
+  "installTermuxFDroid": "Install Termux (F-Droid)",
+  "iHaveInstalledItRetry": "I have installed it, Retry",
+  "explorer2": "EXPLORER",
+  "noFolderOpened": "No folder opened",
+  "noFiles": "No files",
+  "newFile": "New File",
+  "newFolder": "New Folder",
+  "refresh": "Refresh",
+  "delete": "Delete",
+  "areYouSureYouWantTo": "Are you sure you want to delete \"{item}\"?",
+  "@areYouSureYouWantTo": {
+    "placeholders": {
+      "item": {
+        "type": "Object"
+      }
+    }
+  },
+  "failedToOpenFolderBrowser": "Failed to open folder browser: {error}",
+  "@failedToOpenFolderBrowser": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "fixPermissions": "Fix Permissions",
+  "folderName": "Folder name",
+  "selectProjectFolder": "Select Project Folder",
+  "goUp": "Go up",
+  "noSubdirectories": "No subdirectories",
+  "selectThisFolder": "Select This Folder",
+  "xiaomiRedmiPoco": "Xiaomi/Redmi/POCO",
+  "turnOffBatterySaverChooseNo": "Turn off \"Battery saver\" – choose \"No restrictions\"",
+  "enableAutostart": "Enable \"Autostart\"",
+  "lockTermuxInTheRecentApps": "Lock Termux in the recent apps list (drag down)",
+  "settingsBatteryPerformanceScenarioSettings": "Settings → Battery & performance → Scenario settings",
+  "huaweiHonor": "Huawei/Honor",
+  "findTermuxSwitchToManageManually": "Find Termux → switch to \"Manage manually\"",
+  "enableAllThreeOptionsAutoLaunch": "Enable all three options (auto-launch, secondary launch, run in background)",
+  "settingsBatteryAppLaunchAllowTermux": "Settings → Battery → App launch → allow Termux to run in background",
+  "settingsBatteryAppLaunch": "Settings → Battery → App launch",
+  "turnOffOptimizeBatteryUsageFor": "Turn off \"Optimize battery usage\" for Termux",
+  "settingsAppsTermuxBattery": "Settings → Apps → Termux → Battery",
+  "chooseAllowBackgroundActivity": "Choose \"Allow background activity\"",
+  "settingsBattery": "Settings → Battery",
+  "samsung": "Samsung",
+  "backgroundUsageLimitsNeverSleepingApps": "Background usage limits → \"Never sleeping apps\"",
+  "addTermux": "Add Termux",
+  "optionalTurnOffAutoOptimization": "(Optional) Turn off \"Auto optimization\"",
+  "setTermuxToAllow": "Set Termux to \"Allow\"",
+  "settingsBatteryHighPowerConsumption": "Settings → Battery → High power consumption",
+  "autostartManagerEnableTermux": "Autostart manager → enable Termux",
+  "chooseUnrestricted": "Choose \"Unrestricted\"",
+  "other": "Other",
+  "chooseUnrestrictedOrDonTOptimize": "Choose \"Unrestricted\" or \"Don't optimize\"",
+  "theAndroid12PhantomProcessKiller": "\nThe Android 12+ \"Phantom Process Killer\" is terminating Termux processes.\n\nHow to fix:\n\nOption 1: Developer options (recommended)\n1. Settings → About phone → tap \"Build number\" 7 times to enable developer options\n2. Settings → Developer options → disable child process restrictions\n\nOption 2: ADB command (requires a computer)\n$ adb shell \"settings put global settings_enable_monitor_phantom_procs false\"\n\nOption 3: Keep Termux in the foreground\nRun the termux-wake-lock command\n",
+  "x11EnvironmentSetup": "X11 environment setup",
+  "step1InstallX11InTermux": "Step 1: Install X11 in Termux",
+  "runTheFollowingCommandsInThe": "Run the following commands in the Termux terminal:",
+  "step2InstallTheTermuxX11": "Step 2: Install the Termux:X11 app",
+  "downloadAndInstallTheTermuxX11": "Download and install the Termux:X11 Android app from GitHub:",
+  "x11IsInstalledButTheService": "X11 is installed, but the service is not running",
+  "pleaseDoTheFollowing": "Please do the following:",
+  "openTheTermuxX11App": "Open the Termux:X11 app",
+  "runInTermux": "Run in Termux:",
+  "returnToTheIdeAndRun": "Return to the IDE and run again",
+  "tryStartingX11": "Try starting X11",
+  "iHaveInstalledIt": "I have installed it",
+  "startingX11Service": "Starting X11 service...",
+  "x11ServiceStarted": "X11 service started!",
+  "startFailedPleaseOpenTheTermux": "Start failed. Please open the Termux:X11 app manually.",
+  "copiedToClipboard": "Copied to clipboard",
+  "sshConnectionFailed2": "SSH connection failed",
+  "anUnknownConnectionErrorOccurredPlease": "An unknown connection error occurred. Please try the following steps:",
+  "authenticationFailed": "Authentication failed",
+  "termuxMayNotBeFullyConfigured": "Termux may not be fully configured (e.g. password authentication is disabled).\nYou can try the \"Auto fix\" or set it up manually:",
+  "recommendedFixConfigurationAutomatically": "Recommended: fix configuration automatically",
+  "theIdeWillAutomaticallyTryTo": " The IDE will automatically try to:\n • enable password authentication in sshd_config\n • reset the password to \"termux\"\n • restart the SSH service",
+  "fixingSshConfigurationWatchForTermux": "Fixing SSH configuration... watch for Termux permission requests",
+  "runAutoFix": "Run auto fix",
+  "orTroubleshootManually": "Or troubleshoot manually:",
+  "checkUsername": "Check username",
+  "runWhoamiInTermuxIfIt": "Run whoami in Termux (if it differs from the detected value, enter it below)",
+  "connectionRefused": "Connection refused",
+  "theTermuxSshServiceSshdMay": "The Termux SSH service (sshd) may not be running.\nFollow these steps to start it:",
+  "openTermux": "Open Termux",
+  "tapTheButtonBelowToOpen": "Tap the button below to open the Termux terminal",
+  "startSshd": "Start SSHD",
+  "typeTheSshdCommandAndPress": "Type the sshd command and press Enter",
+  "checkTheService": "Check the service",
+  "ifTheCommandIsNotFound": "If the command is not found, install it with pkg install openssh",
+  "networkUnreachable": "Network unreachable",
+  "cannotConnectToTermuxMakeSure": "Cannot connect to Termux. Make sure Termux is running in the background.\nTry waking Termux up:",
+  "tapTheButtonBelowAndMake": "Tap the button below and make sure the Termux window is open",
+  "preventSleep": "Prevent sleep",
+  "tapAcquireWakelockInTheTermux": "Tap \"Acquire wakelock\" in the Termux notification",
+  "ifThisIsYourFirstTime": "If this is your first time, or the steps above did not help, run the full repair command:",
+  "runTheFullRepairCommand": "Run the full repair command",
+  "copyAndPasteTheFollowingCommand": "Copy and paste the following command (set the password to termux):",
+  "commandCopied": "Command copied",
+  "copyCommand": "Copy command",
+  "permissionSetup": "Permission setup",
+  "retryConnection2": "Retry connection",
+  "enterUsernameManuallyOptional": "Enter username manually (optional)",
+  "eGU0A1192": "e.g. u0_a1192",
+  "usernameSavedRetryingConnection": "Username saved: {username}, retrying connection...",
+  "@usernameSavedRetryingConnection": {
+    "placeholders": {
+      "username": {
+        "type": "Object"
+      }
+    }
+  },
+  "saveAndRetry": "Save and retry",
+  "connectionOk": "Connection OK",
+  "termuxNotInstalled2": "Termux not installed",
+  "permissionDenied": "Permission denied",
+  "sshServiceNotRunning": "SSH service not running",
+  "passwordAuthenticationFailed": "Password authentication failed",
+  "connectionTimedOut": "Connection timed out",
+  "phantomProcessKillerProcessTerminated": "Phantom Process Killer (process terminated)",
+  "connectedToTheTermuxSshService": "Connected to the Termux SSH service.",
+  "theIdeNeedsTheTermuxApp": "The IDE needs the Termux app to work. Please install Termux from F-Droid.",
+  "termuxDoesNotAllowExternalApps": "Termux does not allow external apps to run commands. This permission must be enabled in Termux.",
+  "theSshServiceSshdIsNot": "The SSH service (sshd) is not running in Termux. OpenSSH must be installed and the service started.",
+  "theSshPasswordIsIncorrectThe": "The SSH password is incorrect. The IDE uses \"termux\" as the default password; please reset the password in Termux.",
+  "termuxMayBeAsleepOrNot": "Termux may be asleep or not running in the background. Please open Termux and acquire a WakeLock.",
+  "theAndroid12PhantomProcessKiller2": "The Android 12+ Phantom Process Killer terminated the Termux process (signal 9). This feature must be disabled.",
+  "anUnexpectedErrorOccurredCheckThe": "An unexpected error occurred. Check the detailed error message or try the full repair command.",
+  "pleaseInstallTermuxFromFDroid": "# Please install Termux from F-Droid",
+  "settingsDeveloperOptionsDisableChildProcess": "# Settings → Developer options → disable child process restrictions",
+  "search3": "SEARCH",
+  "includeExcludeFilter": "Include/Exclude Filter",
+  "searchInFiles": "Search in files...",
+  "matchCaseCaseSensitive": "Match Case (Case Sensitive)",
+  "matchWholeWord": "Match Whole Word",
+  "useRegularExpression": "Use Regular Expression",
+  "filesToIncludeEGDart": "files to include (e.g. *.dart)",
+  "filesToExcludeEGG": "files to exclude (e.g. *.g.dart)",
+  "typeToSearchInFiles": "Type to search in files",
+  "noResultsFound": "No results found",
+  "noCommitHistoryFound": "No commit history found",
+  "copyHash": "Copy Hash",
+  "viewDiff": "View Diff",
+  "checkout": "Checkout",
+  "copiedHash": "Copied hash: {shortHash}",
+  "@copiedHash": {
+    "placeholders": {
+      "shortHash": {
+        "type": "Object"
+      }
+    }
+  },
+  "noProjectSelected": "No Project Selected",
+  "openAProjectToSeeGit": "Open a project to see Git status",
+  "localBranches": "LOCAL BRANCHES",
+  "remoteBranches": "REMOTE BRANCHES",
+  "newBranch": "New Branch...",
+  "pull": "Pull",
+  "push": "Push",
+  "changes": "CHANGES",
+  "history": "HISTORY",
+  "pulling": "Pulling...",
+  "pulled": "Pulled: {stdout}",
+  "@pulled": {
+    "placeholders": {
+      "stdout": {
+        "type": "Object"
+      }
+    }
+  },
+  "pullFailed": "Pull Failed: {stderr}",
+  "@pullFailed": {
+    "placeholders": {
+      "stderr": {
+        "type": "Object"
+      }
+    }
+  },
+  "pushing": "Pushing...",
+  "pushSuccessful": "Push Successful",
+  "pushFailed": "Push Failed: {stderr}",
+  "@pushFailed": {
+    "placeholders": {
+      "stderr": {
+        "type": "Object"
+      }
+    }
+  },
+  "switchingTo": "Switching to {branch}...",
+  "@switchingTo": {
+    "placeholders": {
+      "branch": {
+        "type": "Object"
+      }
+    }
+  },
+  "nowOn": "Now on {branch}",
+  "@nowOn": {
+    "placeholders": {
+      "branch": {
+        "type": "Object"
+      }
+    }
+  },
+  "checkoutFailed": "Checkout Failed: {stderr}",
+  "@checkoutFailed": {
+    "placeholders": {
+      "stderr": {
+        "type": "Object"
+      }
+    }
+  },
+  "createNewBranch": "Create New Branch",
+  "branchName": "Branch Name",
+  "eGFeatureNewFeature": "e.g. feature/new-feature",
+  "creatingBranch": "Creating branch {name}...",
+  "@creatingBranch": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
+  "nowOnBranch": "Now on branch {name}",
+  "@nowOnBranch": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
+  "createFailed": "Create Failed: {stderr}",
+  "@createFailed": {
+    "placeholders": {
+      "stderr": {
+        "type": "Object"
+      }
+    }
+  },
+  "noChangesDetected": "No changes detected",
+  "initializeRepo": "Initialize Repo",
+  "initGitRepo": "Init Git Repo?",
+  "initializeANewGitRepositoryIn": "Initialize a new git repository in this folder?",
+  "yes": "Yes",
+  "discardChanges": "Discard Changes",
+  "areYouSureYouWantTo2": "Are you sure you want to discard changes in {path}?",
+  "@areYouSureYouWantTo2": {
+    "placeholders": {
+      "path": {
+        "type": "Object"
+      }
+    }
+  },
+  "discard": "Discard",
+  "messageCtrlEnterToCommit": "Message (Ctrl+Enter to commit)",
+  "commit": "Commit",
+  "noStagedChanges": "No Staged Changes",
+  "commitSuccessful": "Commit successful",
+  "commitFailed": "Commit Failed",
+  "commitError": "Commit Error: {error}",
+  "@commitError": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "httpsGithubComUserRepoGit": "https://github.com/user/repo.git",
+  "repositoryUrl": "Repository URL",
+  "willCloneTo": "Will clone to: {currentDirectoryProvider}",
+  "@willCloneTo": {
+    "placeholders": {
+      "currentDirectoryProvider": {
+        "type": "Object"
+      }
+    }
+  },
+  "cloningRepository": "Cloning repository...",
+  "clonedTo": "Cloned to {clonedPath}",
+  "@clonedTo": {
+    "placeholders": {
+      "clonedPath": {
+        "type": "Object"
+      }
+    }
+  },
+  "clone": "Clone",
+  "fontSize": "Font size",
+  "appTheme": "App theme",
+  "editorTheme": "Editor theme",
+  "keyboardShortcuts2": "Keyboard shortcuts",
+  "developerTools": "Developer tools",
+  "termuxDiagnostics": "Termux diagnostics",
+  "testAllTermuxInteractions": "Test all Termux interactions",
+  "about": "About",
+  "saveFile2": "Save file",
+  "file": "File",
+  "quickOpenFile": "Quick open file",
+  "closeTab": "Close tab",
+  "newTerminal": "New terminal",
+  "find": "Find",
+  "edit": "Edit",
+  "searchProject": "Search project",
+  "findAndReplace": "Find and replace",
+  "undo": "Undo",
+  "redo": "Redo",
+  "formatDocument2": "Format document",
+  "commandPalette2": "Command palette",
+  "navigation": "Navigation",
+  "toggleSidebar": "Toggle sidebar",
+  "goToDefinition2": "Go to definition",
+  "findReferences2": "Find references",
+  "runProject2": "Run project",
+  "debugBuild": "Debug & build",
+  "toggleBreakpoint": "Toggle breakpoint",
+  "cancelClose": "Cancel / close",
+  "searchShortcuts": "Search shortcuts...",
+  "noMatchingShortcutsFound": "No matching shortcuts found",
+  "projectHealth2": "PROJECT HEALTH",
+  "refreshAnalysis": "Refresh Analysis",
+  "openAProjectToSeeAnalysis": "Open a project to see analysis",
+  "complexFilesRefactorCandidates": "Complex Files (Refactor Candidates)",
+  "maintainabilityScore": "Maintainability Score",
+  "lines": "{loc} lines",
+  "@lines": {
+    "placeholders": {
+      "loc": {
+        "type": "Object"
+      }
+    }
+  },
+  "establishingSshConnection": "Establishing SSH connection...\n",
+  "sshConnectionFailedCannotContinueInstalling": "{installLog}SSH connection failed: {error}\nCannot continue installing X11.\n",
+  "@sshConnectionFailedCannotContinueInstalling": {
+    "placeholders": {
+      "installLog": {
+        "type": "Object"
+      },
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "installingTheX11GraphicalEnvironmentThis": "Installing the X11 graphical environment...\nThis installs several packages, please wait.\n\n",
+  "enablingTheX11Repository": "{installLog}Enabling the X11 repository...\n",
+  "@enablingTheX11Repository": {
+    "placeholders": {
+      "installLog": {
+        "type": "Object"
+      }
+    }
+  },
+  "checkingAndRepairingPackageDependenciesApt": "{installLog}Checking and repairing package dependencies (apt --fix-broken)...\n",
+  "@checkingAndRepairingPackageDependenciesApt": {
+    "placeholders": {
+      "installLog": {
+        "type": "Object"
+      }
+    }
+  },
+  "installingTermuxX11NightlyAndPulseaudio": "{installLog}Installing termux-x11-nightly and pulseaudio...\n",
+  "@installingTermuxX11NightlyAndPulseaudio": {
+    "placeholders": {
+      "installLog": {
+        "type": "Object"
+      }
+    }
+  },
+  "installationFailed2": "Installation failed: {stderr}",
+  "@installationFailed2": {
+    "placeholders": {
+      "stderr": {
+        "type": "Object"
+      }
+    }
+  },
+  "settingEnvironmentVariablesBashrc": "{installLog}Setting environment variables (.bashrc)...\n",
+  "@settingEnvironmentVariablesBashrc": {
+    "placeholders": {
+      "installLog": {
+        "type": "Object"
+      }
+    }
+  },
+  "addedDisplayAndTmpdirSettingsTo": "{installLog}Added DISPLAY and TMPDIR settings to .bashrc\n",
+  "@addedDisplayAndTmpdirSettingsTo": {
+    "placeholders": {
+      "installLog": {
+        "type": "Object"
+      }
+    }
+  },
+  "environmentVariablesAlreadyExistSkipping": "{installLog}Environment variables already exist, skipping.\n",
+  "@environmentVariablesAlreadyExistSkipping": {
+    "placeholders": {
+      "installLog": {
+        "type": "Object"
+      }
+    }
+  },
+  "x11InstallationCompleteRememberToInstall": "{installLog}X11 installation complete!\nRemember to install the Termux:X11 app on Android.\n",
+  "@x11InstallationCompleteRememberToInstall": {
+    "placeholders": {
+      "installLog": {
+        "type": "Object"
+      }
+    }
+  },
+  "x11InstallationError": "{installLog}X11 installation error: {error}\n",
+  "@x11InstallationError": {
+    "placeholders": {
+      "installLog": {
+        "type": "Object"
+      },
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "sshConnectionFailedTryingToInstall": "{installLog}SSH connection failed: {error}\nTrying to install via Bridge...\n",
+  "@sshConnectionFailedTryingToInstall": {
+    "placeholders": {
+      "installLog": {
+        "type": "Object"
+      },
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "initializingInstallerPleaseDoNotClose": "Initializing installer...\nPlease do not close the app.\n\n",
+  "downloadingInstallScript": "{installLog}Downloading install script...\n",
+  "@downloadingInstallScript": {
+    "placeholders": {
+      "installLog": {
+        "type": "Object"
+      }
+    }
+  },
+  "downloadFailedCode": "Download failed (Code {exitCode}): {stderr}\n{downloadResult}",
+  "@downloadFailedCode": {
+    "placeholders": {
+      "exitCode": {
+        "type": "Object"
+      },
+      "stderr": {
+        "type": "Object"
+      },
+      "downloadResult": {
+        "type": "Object"
+      }
+    }
+  },
+  "downloadCompleteSettingExecutePermission": "{installLog}Download complete, setting execute permission...\n",
+  "@downloadCompleteSettingExecutePermission": {
+    "placeholders": {
+      "installLog": {
+        "type": "Object"
+      }
+    }
+  },
+  "repairingDependenciesAndInstallingTermuxTools": "{installLog}Repairing dependencies and installing termux-tools...\n",
+  "@repairingDependenciesAndInstallingTermuxTools": {
+    "placeholders": {
+      "installLog": {
+        "type": "Object"
+      }
+    }
+  },
+  "runningInstallScriptThisMayTake": "{installLog}Running install script...\nThis may take 5-10 minutes.\n",
+  "@runningInstallScriptThisMayTake": {
+    "placeholders": {
+      "installLog": {
+        "type": "Object"
+      }
+    }
+  },
+  "initializingInstallerPleaseDoNotClose2": "Initializing installer...\nPlease do not close the app.\n\nDownloading install script...\nDownload complete, setting execute permission...\nRunning install script...\nThis may take 5-10 minutes.\n{logResult}",
+  "@initializingInstallerPleaseDoNotClose2": {
+    "placeholders": {
+      "logResult": {
+        "type": "Object"
+      }
+    }
+  },
+  "fixingExecutablePathsShebangsOfFlutter": "{installLog}Fixing executable paths (shebangs) of Flutter and its SDK...\n",
+  "@fixingExecutablePathsShebangsOfFlutter": {
+    "placeholders": {
+      "installLog": {
+        "type": "Object"
+      }
+    }
+  },
+  "installScriptFinishedFlutterIsReady": "{installLog}Install script finished, Flutter is ready.\n",
+  "@installScriptFinishedFlutterIsReady": {
+    "placeholders": {
+      "installLog": {
+        "type": "Object"
+      }
+    }
+  },
+  "installScriptFinishedButTheFlutter": "{installLog}Install script finished, but the flutter command was not found.\nSee the log above for details.\n",
+  "@installScriptFinishedButTheFlutter": {
+    "placeholders": {
+      "installLog": {
+        "type": "Object"
+      }
+    }
+  },
+  "errorDuringInstallation": "{installLog}Error during installation: {error}\n",
+  "@errorDuringInstallation": {
+    "placeholders": {
+      "installLog": {
+        "type": "Object"
+      },
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "startingInstallScriptFallbackSwitchTo": "{installLog}Starting install script (fallback)...\nSwitch to Termux to see the progress\n",
+  "@startingInstallScriptFallbackSwitchTo": {
+    "placeholders": {
+      "installLog": {
+        "type": "Object"
+      }
+    }
+  },
+  "installCommandSentToTermuxCheck": "{installLog}Install command sent to Termux\nCheck the Termux app to follow the progress\n",
+  "@installCommandSentToTermuxCheck": {
+    "placeholders": {
+      "installLog": {
+        "type": "Object"
+      }
+    }
+  },
+  "sendingFailed": "{installLog}Sending failed: {error}\n",
+  "@sendingFailed": {
+    "placeholders": {
+      "installLog": {
+        "type": "Object"
+      },
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "sshConnectionFailedPleaseCheckThe": "{installLog}SSH connection failed: {error}\nPlease check the connection settings first.\n",
+  "@sshConnectionFailedPleaseCheckThe": {
+    "placeholders": {
+      "installLog": {
+        "type": "Object"
+      },
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "updatingSystemPackagesAndInstallingGit": "Updating system packages and installing Git...\nThis may take a few minutes, please do not close the app.\n\n",
+  "runningPkgUpgradeYPkgInstall": "{installLog}Running: pkg upgrade -y && pkg install git curl wget\n(config file overwrites are declined automatically to keep the defaults)\n\n",
+  "@runningPkgUpgradeYPkgInstall": {
+    "placeholders": {
+      "installLog": {
+        "type": "Object"
+      }
+    }
+  },
+  "installationSuccessfulGitIsReadyThe": "{installLog}Installation successful!\nGit is ready.\nThe system has been updated.\n",
+  "@installationSuccessfulGitIsReadyThe": {
+    "placeholders": {
+      "installLog": {
+        "type": "Object"
+      }
+    }
+  },
+  "installationFailedCode": "{installLog}Installation failed (Code {exitCode}):\n{stderr}\n{stdout}\n",
+  "@installationFailedCode": {
+    "placeholders": {
+      "installLog": {
+        "type": "Object"
+      },
+      "exitCode": {
+        "type": "Object"
+      },
+      "stderr": {
+        "type": "Object"
+      },
+      "stdout": {
+        "type": "Object"
+      }
+    }
+  },
+  "anErrorOccurred2": "{installLog}An error occurred: {error}\n",
+  "@anErrorOccurred2": {
+    "placeholders": {
+      "installLog": {
+        "type": "Object"
+      },
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "configuringTermuxPermissionsPleaseDoNot": "Configuring Termux permissions...\nPlease do not close the app.\n\n",
+  "tryingToConnect": "{installLog}Trying to connect...\n",
+  "@tryingToConnect": {
+    "placeholders": {
+      "installLog": {
+        "type": "Object"
+      }
+    }
+  },
+  "sshConnectionFailedCannotConfigureAutomatically": "{installLog}SSH connection failed, cannot configure automatically.\nPlease run the command manually.\n",
+  "@sshConnectionFailedCannotConfigureAutomatically": {
+    "placeholders": {
+      "installLog": {
+        "type": "Object"
+      }
+    }
+  },
+  "sshConnectedWritingConfigFile": "{installLog}SSH connected, writing config file...\n",
+  "@sshConnectedWritingConfigFile": {
+    "placeholders": {
+      "installLog": {
+        "type": "Object"
+      }
+    }
+  },
+  "configurationSuccessfulAllowExternalAppsIs": "{installLog}Configuration successful!\nallow-external-apps is enabled.\nSettings reloaded.\n",
+  "@configurationSuccessfulAllowExternalAppsIs": {
+    "placeholders": {
+      "installLog": {
+        "type": "Object"
+      }
+    }
+  },
+  "configurationFailedCode": "{installLog}Configuration failed (Code {exitCode}):\n{stderr}\n{stdout}\n",
+  "@configurationFailedCode": {
+    "placeholders": {
+      "installLog": {
+        "type": "Object"
+      },
+      "exitCode": {
+        "type": "Object"
+      },
+      "stderr": {
+        "type": "Object"
+      },
+      "stdout": {
+        "type": "Object"
+      }
+    }
+  },
+  "verifyingTermuxConnectionPermission": "Verifying Termux connection permission...\n",
+  "connectionVerifiedPermissionsAreSetCorrectly": "{installLog}✅ Connection verified!\nPermissions are set correctly.\n",
+  "@connectionVerifiedPermissionsAreSetCorrectly": {
+    "placeholders": {
+      "installLog": {
+        "type": "Object"
+      }
+    }
+  },
+  "verificationFailedMakeSureYouRan": "{installLog}❌ Verification failed.\nMake sure you ran the command manually and granted permission.\n",
+  "@verificationFailedMakeSureYouRan": {
+    "placeholders": {
+      "installLog": {
+        "type": "Object"
+      }
+    }
+  },
+  "anErrorOccurredPermissionMayHave": "{installLog}❌ An error occurred (permission may have been denied):\nMake sure the app has the \"Run commands\" permission in Android settings.\n",
+  "@anErrorOccurredPermissionMayHave": {
+    "placeholders": {
+      "installLog": {
+        "type": "Object"
+      }
+    }
+  },
+  "connect": "Connect",
+  "authenticate": "Authenticate",
+  "getTerminal": "Get terminal",
+  "connected": "✓ Connected",
+  "connectionFailed": "Connection failed",
+  "openingSocketConnection": "Opening socket connection...",
+  "verifyingSshCredentials": "Verifying SSH credentials...",
+  "openingTerminalShell": "Opening terminal shell...",
+  "incompatibleTermuxVersion": "Incompatible Termux version",
+  "googlePlayVersionDetectedThisVersion": "Google Play version detected. This version is no longer maintained and does not support external commands.\nPlease uninstall it and use the GitHub or F-Droid version instead.",
+  "downloadLatestGithub": "Download latest (GitHub)",
+  "termuxInstalled": "Termux installed",
+  "termuxAppDetected": "Termux app detected",
+  "pleaseInstallTheTermuxAppFirst": "Please install the Termux app first (GitHub or F-Droid version recommended)",
+  "runCommandPermission": "RUN_COMMAND permission",
+  "runCommandPermissionGranted": "Run command permission granted",
+  "youMustGrantTheRunCommands": "You must grant the \"Run commands\" permission manually (App info → Permissions → More)",
+  "checkAgain": "Check again",
+  "externalAppsMayRunCommands": "External apps may run commands",
+  "permissionDetectedButTermuxRefusesTo": "Permission detected, but Termux refuses to run commands. Run the command, then tap \"Check again\"",
+  "grantTheRunCommandPermissionAbove": "Grant the RUN_COMMAND permission above first",
+  "copyAndOpenTermux": "Copy and open Termux",
+  "copiedOpeningTermux": "Copied! Opening Termux...",
+  "drawOverAppsPermission": "Draw over apps permission",
+  "overlayPermissionGranted": "Overlay permission granted",
+  "android10NeedsThisPermissionTo": "Android 10+ needs this permission to start the foreground terminal automatically",
+  "openSettings": "Open settings",
+  "termuxEnvironmentVariables": "Termux environment variables",
+  "prefixIsSetCorrectly": "PREFIX is set correctly",
+  "cannotAccessPrefixUsrBin": "Cannot access $PREFIX/usr/bin",
+  "fix": "Fix",
+  "sshServiceStatus": "SSH service status",
+  "sshdIsRunningPort8022": "sshd is running (port 8022)",
+  "sshdServiceNotDetected": "sshd service not detected",
+  "start": "Start",
+  "batteryOptimization": "Battery optimization ({oem})",
+  "@batteryOptimization": {
+    "placeholders": {
+      "oem": {
+        "type": "Object"
+      }
+    }
+  },
+  "batteryOptimizationExemption": "Battery optimization exemption",
+  "deviceDetectedTurnOffTheBattery": "{oem} device detected. Turn off the battery restrictions manually to keep Termux from disconnecting",
+  "@deviceDetectedTurnOffTheBattery": {
+    "placeholders": {
+      "oem": {
+        "type": "Object"
+      }
+    }
+  },
+  "exemptingTermuxFromBatteryOptimizationIs": "Exempting Termux from battery optimization is recommended so the system does not kill the service",
+  "setupGuide": "{vendor} setup guide",
+  "@setupGuide": {
+    "placeholders": {
+      "vendor": {
+        "type": "Object"
+      }
+    }
+  },
+  "followTheseStepsToKeepThe": "Follow these steps to keep the system from killing background apps:",
+  "settingsPath": "Settings path: {settingsPath}",
+  "@settingsPath": {
+    "placeholders": {
+      "settingsPath": {
+        "type": "Object"
+      }
+    }
+  },
+  "guideCopied": "Guide copied",
+  "copyGuide": "Copy guide",
+  "openBatterySettings": "Open battery settings",
+  "cannotOpenTheBrowserTheGithub": "Cannot open the browser, the GitHub download link was copied",
+  "termuxEnvironmentProblem": "Termux environment problem",
+  "cannotAccessPrefixUsrBin2": "Cannot access $PREFIX/usr/bin.\n\n",
+  "thisMayBeBecauseTermuxIs": "This may be because Termux is not installed correctly, or storage permission is not granted.\n\n",
+  "tryReinstallingTermuxOrRunningTermux": "Try reinstalling Termux or running termux-setup-storage.",
+  "fixCommandCopied": "Fix command copied",
+  "copyFixCommandTermuxSetupStorage": "Copy fix command (termux-setup-storage)",
+  "tryingToStartTheSshService": "Trying to start the SSH service...",
+  "environmentCheck": "Environment check",
+  "checkingTheTermuxEnvironment": "Checking the Termux environment...",
+  "continueSetup": "Continue setup",
+  "copied": "Copied",
+  "afterwardsComeBackHereAndTap": "Afterwards, come back here and tap \"Retry connection\"",
+  "gotIt": "Got it",
+  "detectedSshUsername": "Detected SSH username",
+  "cannotDetectUsernameAutomatically": "Cannot detect username automatically",
+  "uid": "UID: {uid}",
+  "@uid": {
+    "placeholders": {
+      "uid": {
+        "type": "Object"
+      }
+    }
+  },
+  "pleaseEnterItManually": "Please enter it manually",
+  "change": "Change",
+  "ifTheConnectionFailsRunWhoami": "💡 If the connection fails, run whoami in Termux to check the username",
+  "setSshUsername": "Set SSH username",
+  "enterTheUsernameThatWhoamiShows": "Enter the username that whoami shows in Termux:",
+  "usernameSaved": "Username saved: {username}",
+  "@usernameSaved": {
+    "placeholders": {
+      "username": {
+        "type": "Object"
+      }
+    }
+  },
+  "settingUpPermissions": "Setting up permissions...",
+  "allowExternalApps": "Allow external apps",
+  "soTheIdeCanRunCommands": "So the IDE can run commands in Termux,\nexternal app access must be enabled in Termux.",
+  "runTheFollowingCommandInTermux": "Run the following command in Termux:",
+  "tipThisPermissionCanOnlyBe": "💡 Tip: this permission can only be set manually, not automatically.\nContinue with the next step afterwards.",
+  "testConnectionTapWhenDone": "Test connection (tap when done)",
+  "commandCopiedToClipboard": "Command copied to clipboard",
+  "copyCommandAndOpenTermux": "Copy command and open Termux",
+  "iMDoneContinue": "I'm done, continue",
+  "repairingEnvironmentAndInstallingDependencies": "Repairing environment and installing dependencies...",
+  "dependencyCheck": "Dependency check",
+  "toMakeSureTheIdeWorks": "To make sure the IDE works, the following components need to be checked and installed:\n\n• Git (version control)\n• Compilers (Clang, CMake, Ninja)\n• GUI libraries (GTK3)\n• System package update (pkg upgrade)",
+  "gitIsInstalledAndTheEnvironment": "Git is installed and the environment is OK",
+  "nextStep": "Next step",
+  "gitIsMissingOrDependenciesAre": "Git is missing or dependencies are not met",
+  "fixEnvironmentWithOneTapRecommended": "Fix environment with one tap (recommended)",
+  "skipNotRecommended": "Skip (not recommended)",
+  "termuxNotDetected": "Termux not detected",
+  "thisAppNeedsTheTermuxEnvironment": "This app needs the Termux environment.\nPlease install Termux first (F-Droid version recommended).",
+  "downloadFromFDroid": "Download from F-Droid",
+  "iHaveInstalledItContinue": "I have installed it, continue",
+  "graphicalInterfaceX11Setup": "Graphical interface (X11) setup",
+  "toDisplayTheScreensOfFlutter": "To display the screens of Flutter apps,\nthe X11 display server must be installed.",
+  "n1RequiredPackages": "1. Required packages",
+  "installX11WithOneTapAuto": "Install X11 with one tap (auto fix)",
+  "n2InstallTheTermuxX11App": "2. Install the Termux:X11 app",
+  "downloadAndInstallTheCompanionAndroid": "Download and install the companion Android app:",
+  "downloadFromGithub": "Download from GitHub",
+  "skipCommandLineOnly": "Skip (command line only)",
+  "iMDoneNext": "I'm done, next",
+  "welcomeToTermuxFlutterIde": "Welcome to Termux Flutter IDE",
+  "thisWizardHelpsYouSetUp": "This wizard helps you set up a Flutter development environment in Termux.\nWe will check the SSH connection and install the required tools.",
+  "sshConnected2": "SSH connected",
+  "notConnectedToTermuxYet": "Not connected to Termux yet",
+  "n1RunTheCommandInTermux": "1. Run the command in Termux (Port: 8022)",
+  "noteIfYouSetItUp": "Note: if you set it up manually, set the password to termux",
+  "startAutomaticSetup": "Start automatic setup",
+  "theIdeWillTryToSet": "The IDE will try to set up the Termux SSH environment in the background.",
+  "watchTheNotificationBarAndAllow": "Watch the notification bar and allow any Termux permission requests.",
+  "startSetup": "Start setup",
+  "connected2": "Connected!",
+  "theSshEnvironmentIsSetUp": "The SSH environment is set up, you can continue.",
+  "great": "Great",
+  "settingUp": "Setting up...",
+  "n2TryAutomaticSshSetup": "2. Try automatic SSH setup",
+  "havingTroublePermissionsAndPassword": "Having trouble? (permissions and password)",
+  "ifAutomaticSshSetupDoesNothing": "If \"Automatic SSH setup\" does nothing:",
+  "makeSureYouRanTheCommand": "Make sure you ran the command in the \"Permission setup\" step and enabled \"Allow external apps\", otherwise the IDE cannot control Termux.",
+  "ifYouSeeADisplayOver": "If you see a \"Display over other apps\" error:",
+  "grantOverlayPermission": "Grant overlay permission",
+  "manualSetupReminder": "Manual setup reminder:",
+  "ifAutomaticSetupFailsRunPasswd": "If automatic setup fails, run passwd in Termux and set the password to termux, then run sshd to start the service.",
+  "flutterInstalled": "Flutter installed",
+  "yourDevelopmentEnvironmentIsReady": "Your development environment is ready!",
+  "installingFlutter": "Installing Flutter...",
+  "installationMayTake1020Minutes": "Installation may take 10-20 minutes\nKeep a stable network connection and Termux in the foreground",
+  "iFinishedInstallingInTermuxCheck": "I finished installing in Termux, check now",
+  "installFlutterSdk": "Install Flutter SDK",
+  "tapTheButtonBelowToInstall": "Tap the button below to install the Flutter development environment automatically\n(using the termux-flutter-wsl script)",
+  "installationStartedCheckTheTermuxApp": "Installation started, check the Termux app",
+  "installFlutterWithOneTap": "Install Flutter with one tap",
+  "alreadyInstalledSkip": "Already installed (skip)",
+  "advancedManualInstallation": "Advanced: manual installation",
+  "runTheFollowingCommandsInTermux": "Run the following commands in Termux:",
+  "setupComplete": "Setup complete!",
+  "youCanNowStartDevelopingApps": "You can now start developing apps with Termux Flutter IDE.",
+  "iVeEnabledItNext": "I've enabled it, next",
+  "next2": "Next",
+  "skipUseBridge": "Skip (use Bridge)",
+  "startCoding": "Start coding",
+  "noConfigurations": "No Configurations",
+  "failedToOpenConfig": "Failed to open config: {error}",
+  "@failedToOpenConfig": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "editConfigurations": "Edit Configurations",
+  "adbWirelessConnect": "ADB Wireless Connect",
+  "enterIpPortEG192": "Enter IP:Port (e.g. 192.168.1.5:5555)",
+  "ipPort": "IP:Port",
+  "adbConnect": "ADB Connect",
+  "hotReloadR": "Hot Reload (r)",
+  "hotRestartR": "Hot Restart (R)",
+  "debugConsole": "Debug Console",
+  "filter": "Filter",
+  "clearConsole": "Clear Console",
+  "pleaseOpenAFlutterProjectFirst": "Please open a Flutter project first",
+  "bridgeConnectionFailed": "Bridge connection failed",
+  "bridgeConnectionFailed2": "Bridge connection failed: {error}",
+  "@bridgeConnectionFailed2": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "thisFolderIsNotAValid": "This folder is not a valid Flutter project",
+  "pleaseInstallTheTermuxX11App": "Please install the Termux:X11 app first (see the setup wizard)",
+  "runError": "Run error: {error}",
+  "@runError": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "flutterBuildApkFailed": "flutter build apk failed",
+  "termuxX11Required": "Termux:X11 required",
+  "termuxCannotShowGraphicalInterfacesBy": "Termux cannot show graphical interfaces by itself; Termux:X11 is needed to display windows on Android.",
+  "termuxX11IsNotInstalledOn": "Termux:X11 is not installed on your device.",
+  "download": "Download",
+  "installedRetry": "Installed (retry)",
+  "hotReload": "Hot Reload",
+  "restart": "Restart",
+  "stopQ": "Stop (q)",
+  "connecting2": "Connecting...",
+  "running3": "Running",
+  "stopped": "Stopped",
+  "error3": "Error",
+  "unknown": "Unknown",
+  "oemPathXiaomiApps": "Settings → App settings → Manage apps → Termux",
+  "oemPathHuaweiAppLaunch": "Settings → Apps → App launch",
+  "oemPathOppoBattery": "Settings → Battery → More battery settings",
+  "oemPathSamsungBattery": "Settings → Battery and device care → Battery",
+  "oemPathVivoHighPower": "Settings → More settings → Apps → High power consumption",
+  "oemPathAsusPowerMaster": "Settings → Battery → PowerMaster",
+  "oemPathAppsTermuxBattery": "Settings → Apps → Termux → Battery"
+}

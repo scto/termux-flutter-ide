@@ -4,6 +4,7 @@ import 'settings_providers.dart';
 import 'shortcut_viewer.dart';
 import '../theme/app_theme.dart';
 import '../debug/termux_debug_page.dart';
+import 'package:termux_flutter_ide/l10n/l10n.dart';
 
 class SettingsPage extends ConsumerWidget {
   const SettingsPage({super.key});
@@ -15,7 +16,7 @@ class SettingsPage extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('設定'),
+        title: Text(l10n.settings),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           onPressed: () => Navigator.of(context).pop(),
@@ -25,7 +26,7 @@ class SettingsPage extends ConsumerWidget {
         padding: const EdgeInsets.all(16),
         children: [
           // Font Size Section
-          _buildSectionTitle(context, '字體大小'),
+          _buildSectionTitle(context, l10n.fontSize),
           Card(
             child: Padding(
               padding: const EdgeInsets.all(16),
@@ -99,7 +100,7 @@ class SettingsPage extends ConsumerWidget {
           const SizedBox(height: 24),
 
           // App Theme Section
-          _buildSectionTitle(context, '應用程式主題'),
+          _buildSectionTitle(context, l10n.appTheme),
           Card(
             child: RadioGroup<AppThemeMode>(
               groupValue: ref.watch(appThemeProvider),
@@ -121,7 +122,7 @@ class SettingsPage extends ConsumerWidget {
           const SizedBox(height: 24),
 
           // Editor Theme Section
-          _buildSectionTitle(context, '編輯器主題'),
+          _buildSectionTitle(context, l10n.editorTheme),
           Card(
             child: RadioGroup<EditorTheme>(
               groupValue: editorTheme,
@@ -143,7 +144,7 @@ class SettingsPage extends ConsumerWidget {
           const SizedBox(height: 24),
 
           // Keyboard Shortcuts Section
-          _buildSectionTitle(context, '鍵盤快捷鍵'),
+          _buildSectionTitle(context, l10n.keyboardShortcuts2),
           const Card(
             child: Padding(
               padding: EdgeInsets.all(16),
@@ -153,12 +154,12 @@ class SettingsPage extends ConsumerWidget {
           const SizedBox(height: 24),
 
           // Developer Tools Section
-          _buildSectionTitle(context, '開發者工具'),
+          _buildSectionTitle(context, l10n.developerTools),
           Card(
             child: ListTile(
               leading: const Icon(Icons.bug_report_outlined),
-              title: const Text('Termux 診斷工具'),
-              subtitle: const Text('測試所有 Termux 互動功能'),
+              title: Text(l10n.termuxDiagnostics),
+              subtitle: Text(l10n.testAllTermuxInteractions),
               trailing: const Icon(Icons.chevron_right),
               onTap: () {
                 Navigator.push(
@@ -173,11 +174,11 @@ class SettingsPage extends ConsumerWidget {
           const SizedBox(height: 24),
 
           // About Section
-          _buildSectionTitle(context, '關於'),
-          const Card(
+          _buildSectionTitle(context, l10n.about),
+          Card(
             child: ListTile(
               leading: Icon(Icons.info_outline),
-              title: Text('Termux Flutter IDE'),
+              title: Text(l10n.termuxFlutterIde),
               subtitle: Text('v0.1.0'),
             ),
           ),

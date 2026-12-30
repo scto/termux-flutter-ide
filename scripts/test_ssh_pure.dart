@@ -1,6 +1,6 @@
 #!/usr/bin/env dart
-// 純 Dart SSH 測試 - 不依賴 Flutter
-// 運行方式: dart run scripts/test_ssh_pure.dart
+// Pure Dart SSH test - no Flutter dependency
+// Run with: dart run scripts/test_ssh_pure.dart
 
 import 'dart:io';
 import 'dart:async';
@@ -8,22 +8,22 @@ import 'dart:convert';
 import 'package:dartssh2/dartssh2.dart';
 
 void main() async {
-  print('\n🔐 純 Dart SSH 連接測試\n');
+  print('\n🔐 Pure Dart SSH connection test\n');
   print('=' * 60);
 
-  // 確保 ADB port forwarding 已設置:
+  // Make sure ADB port forwarding is set up:
   // adb -s RFCNC0WNT9H forward tcp:8022 tcp:8022
 
   SSHClient? client;
 
   try {
-    _log('🔌 連接到 127.0.0.1:8022...');
+    _log('🔌 Connecting to 127.0.0.1:8022...');
 
     final socket = await SSHSocket.connect('127.0.0.1', 8022);
 
-    _log('✅ Socket 連接成功');
+    _log('✅ Socket connected');
 
-    _log('🔐 SSH 客戶端握手...');
+    _log('🔐 SSH client handshake...');
 
     client = SSHClient(
       socket,
@@ -45,10 +45,10 @@ void main() async {
       onTimeout: () => throw TimeoutException('Authentication timeout'),
     );
 
-    _log('✅ SSH 認證成功！');
+    _log('✅ SSH authentication succeeded!');
 
-    // 測試命令執行
-    _log('\n📋 測試命令執行:');
+    // Test command execution
+    _log('\n📋 Testing command execution:');
 
     final whoamiResult = await client.run('whoami');
     _log('  whoami: ${utf8.decode(whoamiResult).trim()}');
@@ -60,28 +60,28 @@ void main() async {
     _log('  HOME: ${utf8.decode(homeResult).trim()}');
 
     final lsResult = await client.run('ls -la');
-    _log('  ls -la (首10行):');
+    _log('  ls -la (first 10 lines):');
     final lsLines = utf8.decode(lsResult).split('\n');
     for (var i = 0; i < lsLines.length && i < 10; i++) {
       _log('    ${lsLines[i]}');
     }
 
-    _log('\n🎉 SSH 測試成功！所有命令都正常執行');
+    _log('\n🎉 SSH test succeeded! All commands ran fine');
   } catch (e, stack) {
-    _log('❌ 錯誤: $e');
+    _log('❌ Error: $e');
     _log('\nStack trace:');
     print(stack);
 
-    _log('\n💡 可能的問題:');
-    _log('  1. ADB port forwarding 未設置');
-    _log('     運行: adb -s RFCNC0WNT9H forward tcp:8022 tcp:8022');
-    _log('  2. sshd 未在 Termux 中運行');
-    _log('  3. 密碼不正確（默認: termux）');
-    _log('  4. 用戶名不正確（當前使用: u0_a1258）');
+    _log('\n💡 Possible problems:');
+    _log('  1. ADB port forwarding is not set up');
+    _log('     Run: adb -s RFCNC0WNT9H forward tcp:8022 tcp:8022');
+    _log('  2. sshd is not running in Termux');
+    _log('  3. Wrong password (default: termux)');
+    _log('  4. Wrong username (currently: u0_a1258)');
   } finally {
     if (client != null) {
       client.close();
-      _log('\n👋 已斷開 SSH 連接');
+      _log('\n👋 SSH connection closed');
     }
   }
 

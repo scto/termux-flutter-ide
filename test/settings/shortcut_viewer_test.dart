@@ -21,17 +21,17 @@ void main() {
       await tester.pumpWidget(buildTestWidget());
 
       // Check category headers
-      expect(find.text('檔案'), findsOneWidget);
-      expect(find.text('編輯'), findsOneWidget);
-      expect(find.text('導航'), findsOneWidget);
-      expect(find.text('除錯與建置'), findsOneWidget);
+      expect(find.text('File'), findsOneWidget);
+      expect(find.text('Edit'), findsOneWidget);
+      expect(find.text('Navigation'), findsOneWidget);
+      expect(find.text('Debug & build'), findsOneWidget);
 
       // Check specific shortcut items
       expect(find.text('Ctrl + S'), findsOneWidget);
-      expect(find.text('儲存檔案'), findsOneWidget);
+      expect(find.text('Save file'), findsOneWidget);
 
       expect(find.text('Ctrl + Shift + B'), findsOneWidget);
-      expect(find.text('建置 APK'), findsOneWidget);
+      expect(find.text('Build APK'), findsOneWidget);
     });
 
     testWidgets('filters shortcuts dynamically based on search query',
@@ -41,17 +41,17 @@ void main() {
       final textField = find.byType(TextField);
       expect(textField, findsOneWidget);
 
-      // Search for '建置'
-      await tester.enterText(textField, '建置');
+      // Search for 'build'
+      await tester.enterText(textField, 'build');
       await tester.pumpAndSettle();
 
-      // Only '除錯與建置' category item should be visible
+      // Only items of the 'Debug & build' category should be visible
       expect(find.text('Ctrl + Shift + B'), findsOneWidget);
-      expect(find.text('建置 APK'), findsOneWidget);
+      expect(find.text('Build APK'), findsOneWidget);
 
-      // '檔案' items should be hidden
+      // 'File' items should be hidden
       expect(find.text('Ctrl + S'), findsNothing);
-      expect(find.text('儲存檔案'), findsNothing);
+      expect(find.text('Save file'), findsNothing);
 
       // Clear search
       final clearButton = find.byIcon(Icons.clear);
@@ -61,7 +61,7 @@ void main() {
 
       // All categories restored
       expect(find.text('Ctrl + S'), findsOneWidget);
-      expect(find.text('檔案'), findsOneWidget);
+      expect(find.text('File'), findsOneWidget);
     });
 
     testWidgets('displays empty state message when no shortcuts match',
@@ -72,7 +72,7 @@ void main() {
       await tester.enterText(textField, 'xyzNonExistentKey123');
       await tester.pumpAndSettle();
 
-      expect(find.text('沒有找到符合的快捷鍵'), findsOneWidget);
+      expect(find.text('No matching shortcuts found'), findsOneWidget);
     });
   });
 }

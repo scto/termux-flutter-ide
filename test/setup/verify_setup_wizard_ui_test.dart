@@ -113,7 +113,7 @@ void main() {
 
     // Navigate to SSH Step
     // 1. Welcome -> Start
-    await tester.tap(find.text('開始設置'));
+    await tester.tap(find.text('Start setup'));
     await tester.pumpAndSettle();
 
     // 2. EnvironmentCheck auto-advances after 800ms to termuxPermission
@@ -121,24 +121,24 @@ void main() {
     await tester.pumpAndSettle();
 
     // 3. termuxPermission -> dependencies
-    final permBtn = find.text('我已完成設定，繼續');
+    final permBtn = find.text('I\'m done, continue');
     await tester.ensureVisible(permBtn);
     await tester.pumpAndSettle();
     await tester.tap(permBtn);
     await tester.pumpAndSettle();
 
     // 4. dependencies -> ssh
-    final skipBtn = find.text('略過 (不推薦)');
+    final skipBtn = find.text('Skip (not recommended)');
     await tester.ensureVisible(skipBtn);
     await tester.pumpAndSettle();
     await tester.tap(skipBtn);
     await tester.pumpAndSettle();
 
     // 5. Verify on SSH Step
-    expect(find.text('2. 嘗試自動配置 SSH'), findsOneWidget);
+    expect(find.text('2. Try automatic SSH setup'), findsOneWidget);
 
     // 6. Tap Auto Config (ensure visible first)
-    final autoConfigButton = find.text('2. 嘗試自動配置 SSH');
+    final autoConfigButton = find.text('2. Try automatic SSH setup');
     await tester.ensureVisible(autoConfigButton);
     await tester.pumpAndSettle();
 
@@ -146,12 +146,12 @@ void main() {
     await tester.pumpAndSettle();
 
     // 7. Confirm Dialog
-    expect(find.text('開始自動配置'), findsOneWidget);
+    expect(find.text('Start automatic setup'), findsOneWidget);
 
     // Now switch mock to SUCCESS state so the process succeeds
     mockSSH.setShouldFail(false);
 
-    await tester.tap(find.text('開始配置'));
+    await tester.tap(find.text('Start setup'));
 
     // Pump frames to process async logic
     // We need to advance the virtual clock because of Future.delayed(4s)
@@ -160,8 +160,8 @@ void main() {
     await tester.pumpAndSettle();
 
     // 8. Verify Success Dialog
-    expect(find.text('連線成功！'), findsOneWidget);
-    expect(find.text('太好了'), findsOneWidget);
+    expect(find.text('Connected!'), findsOneWidget);
+    expect(find.text('Great'), findsOneWidget);
   });
 
   testWidgets('SetupWizard: Auto Config Failure Flow (Diagnostics)',
@@ -187,7 +187,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // Navigate to SSH Step
-    await tester.tap(find.text('開始設置'));
+    await tester.tap(find.text('Start setup'));
     await tester.pumpAndSettle();
 
     // Wait for auto-advance to termuxPermission
@@ -195,21 +195,21 @@ void main() {
     await tester.pumpAndSettle();
 
     // termuxPermission -> dependencies
-    final permBtn = find.text('我已完成設定，繼續');
+    final permBtn = find.text('I\'m done, continue');
     await tester.ensureVisible(permBtn);
     await tester.pumpAndSettle();
     await tester.tap(permBtn);
     await tester.pumpAndSettle();
 
     // dependencies -> ssh
-    final skipBtn = find.text('略過 (不推薦)');
+    final skipBtn = find.text('Skip (not recommended)');
     await tester.ensureVisible(skipBtn);
     await tester.pumpAndSettle();
     await tester.tap(skipBtn);
     await tester.pumpAndSettle();
 
     // Verify we are on SSH Step
-    final autoConfigButton = find.text('2. 嘗試自動配置 SSH');
+    final autoConfigButton = find.text('2. Try automatic SSH setup');
     expect(autoConfigButton, findsOneWidget);
 
     await tester.ensureVisible(autoConfigButton);
@@ -217,7 +217,7 @@ void main() {
     await tester.tap(autoConfigButton);
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('開始配置'));
+    await tester.tap(find.text('Start setup'));
 
     // Pass time
     await tester.pump(const Duration(seconds: 1));
@@ -225,8 +225,8 @@ void main() {
     await tester.pumpAndSettle();
 
     // Verify Diagnostics Dialog
-    expect(find.text('SSH 服務未啟動'), findsOneWidget);
-    expect(find.text('請在 Termux 執行：'), findsOneWidget);
-    expect(find.text('開啟 Termux'), findsOneWidget);
+    expect(find.text('SSH service not running'), findsOneWidget);
+    expect(find.text('Run in Termux:'), findsOneWidget);
+    expect(find.text('Open Termux'), findsOneWidget);
   });
 }

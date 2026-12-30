@@ -17,7 +17,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // 2. Verify we are at Welcome Step
-    expect(find.text('歡迎使用 Termux Flutter IDE'), findsOneWidget);
+    expect(find.text('Welcome to Termux Flutter IDE'), findsOneWidget);
     
     // Tap Next (Welcome -> Environment Check)
     // There isn't a "Next" button on Welcome step? Let's check SetupWizard code.
@@ -27,7 +27,7 @@ void main() {
     
     // Looking at previous analysis, I didn't see _buildActions source. 
     // I'll assume standard layout: Bottom Right "Next" or "Start".
-    // Let's try to find an Arrow Forward icon or "開始" text.
+    // Let's try to find an Arrow Forward icon or "Start" text.
     
     final nextButton = find.byIcon(Icons.arrow_forward);
     // Or "Next" text? SetupWizard usually has a FAB or button bar.
@@ -37,7 +37,7 @@ void main() {
         await tester.tap(nextButton);
     } else {
         // Correct text based on source code analysis
-        await tester.tap(find.text('開始設置'));
+        await tester.tap(find.text('Start setup'));
     }
     
     await tester.pumpAndSettle();
@@ -51,25 +51,25 @@ void main() {
     await tester.pumpAndSettle();
     
     // If it auto-proceeded, we should be at "SetupStep.dependencies" now (per my fix).
-    // Let's verify we see "環境依賴檢查"
+    // Let's verify we see "Dependency check"
     
-    if (find.text('環境依賴檢查').evaluate().isEmpty) {
+    if (find.text('Dependency check').evaluate().isEmpty) {
         // Maybe we are stuck at env check warning?
         // Tap "Continue Anyway" if visible
-        final continueBtn = find.text('繼續設定');
+        final continueBtn = find.text('Continue setup');
         if (continueBtn.evaluate().isNotEmpty) {
             await tester.tap(continueBtn);
             await tester.pumpAndSettle();
         }
     }
 
-    expect(find.text('環境依賴檢查'), findsOneWidget);
+    expect(find.text('Dependency check'), findsOneWidget);
     
     // 4. Check for Git status
-    // I expect "檢測到 Git 缺失" if I uninstalled it.
-    // Or "Git 已安裝" if I didn't.
+    // I expect "Git is missing" if I uninstalled it.
+    // Or "Git is installed" if I didn't.
     
-    final fixButton = find.text('一鍵修復環境 (推薦)');
+    final fixButton = find.text('Fix environment with one tap (recommended)');
     
     if (fixButton.evaluate().isNotEmpty) {
         print('Test: Git missing detected. Attempting fix...');
@@ -80,12 +80,12 @@ void main() {
         // It's a long process. We can use pump an wait.
         // But integration test has timeout.
         
-        // We will wait in a loop checking for "安裝成功" or success state.
+        // We will wait in a loop checking for "Installation successful" or success state.
         int retries = 0;
         bool foundSuccess = false;
         while (retries < 60) { // Wait up to 60 seconds (might be longer on real device actually)
             await tester.pump(const Duration(seconds: 1));
-            if (find.text('安裝成功！').evaluate().isNotEmpty || find.text('Git 已安裝且環境正常').evaluate().isNotEmpty) {
+            if (find.textContaining('Installation successful').evaluate().isNotEmpty || find.text('Git is installed and the environment is OK').evaluate().isNotEmpty) {
                 foundSuccess = true;
                 break;
             }
@@ -99,19 +99,19 @@ void main() {
         }
         
         // Tap Next
-        await tester.tap(find.text('繼續下一步'));
+        await tester.tap(find.text('Next step'));
         await tester.pumpAndSettle();
         
     } else {
         print('Test: Git already installed.');
         // Expect Success message
-        expect(find.text('Git 已安裝且環境正常'), findsOneWidget);
-        await tester.tap(find.text('繼續下一步'));
+        expect(find.text('Git is installed and the environment is OK'), findsOneWidget);
+        await tester.tap(find.text('Next step'));
         await tester.pumpAndSettle();
     }
     
     // 5. Verify we are at SSH step
-    expect(find.textContaining('SSH'), findsOneWidget); // "SSH 已連線" or "SSH 設定"
+    expect(find.textContaining('SSH'), findsOneWidget); // "SSH connected" or "SSH setup"
     
   });
 }

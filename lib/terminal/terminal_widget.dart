@@ -8,6 +8,7 @@ import '../core/providers.dart';
 import 'terminal_session.dart';
 import 'terminal_quick_commands.dart';
 import '../core/scrollable_with_scrollbar.dart';
+import 'package:termux_flutter_ide/l10n/l10n.dart';
 
 /// Auto-scroll toggle for terminal output
 final _autoScrollProvider = StateProvider<bool>((ref) => true);
@@ -93,7 +94,7 @@ class _TerminalWidgetState extends ConsumerState<TerminalWidget> {
                   _buildTabBar(sessionsState),
                   Expanded(
                     child: activeSession == null
-                        ? const Center(child: Text('No active session'))
+                        ? Center(child: Text(l10n.noActiveSession))
                         : _buildSessionView(activeSession),
                   ),
                   // Quick commands bar
@@ -103,7 +104,7 @@ class _TerminalWidgetState extends ConsumerState<TerminalWidget> {
             );
           },
           loading: () => const Center(child: CircularProgressIndicator()),
-          error: (e, s) => Center(child: Text('Error: $e')),
+          error: (e, s) => Center(child: Text(l10n.error(e))),
         );
   }
 
@@ -221,7 +222,7 @@ class _TerminalWidgetState extends ConsumerState<TerminalWidget> {
                   .read(terminalSessionsProvider.notifier)
                   .createSession(initialDirectory: projectPath);
             },
-            tooltip: 'New Session',
+            tooltip: l10n.newSession,
           ),
         ],
       ),
@@ -263,7 +264,7 @@ class _TerminalWidgetState extends ConsumerState<TerminalWidget> {
               onPressed: () => ref
                   .read(terminalSessionsProvider.notifier)
                   .reconnectSession(session),
-              label: const Text('Retry Connection'),
+              label: Text(l10n.retryConnection),
               icon: const Icon(Icons.refresh),
               backgroundColor: AppTheme.error,
             ),
@@ -281,8 +282,8 @@ class _TerminalWidgetState extends ConsumerState<TerminalWidget> {
           children: [
             const Icon(Icons.error_outline, size: 48, color: AppTheme.error),
             const SizedBox(height: 16),
-            const Text(
-              'Termux Not Installed',
+            Text(
+              l10n.termuxNotInstalled,
               style: TextStyle(
                 color: AppTheme.textPrimary,
                 fontSize: 16,
@@ -290,8 +291,8 @@ class _TerminalWidgetState extends ConsumerState<TerminalWidget> {
               ),
             ),
             const SizedBox(height: 8),
-            const Text(
-              'This IDE requires Termux to provide a Linux environment.',
+            Text(
+              l10n.thisIdeRequiresTermuxToProvide,
               style: TextStyle(color: AppTheme.textSecondary, fontSize: 13),
             ),
             const SizedBox(height: 24),
@@ -303,7 +304,7 @@ class _TerminalWidgetState extends ConsumerState<TerminalWidget> {
                 );
               },
               icon: const Icon(Icons.download),
-              label: const Text('Install Termux (F-Droid)'),
+              label: Text(l10n.installTermuxFDroid),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppTheme.primary,
                 foregroundColor: Colors.white,
@@ -312,7 +313,7 @@ class _TerminalWidgetState extends ConsumerState<TerminalWidget> {
             const SizedBox(height: 12),
             TextButton(
               onPressed: () => ref.invalidate(termuxInstalledProvider),
-              child: const Text('I have installed it, Retry'),
+              child: Text(l10n.iHaveInstalledItRetry),
             ),
           ],
         ),

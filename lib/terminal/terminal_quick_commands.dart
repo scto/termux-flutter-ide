@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/providers.dart';
 import 'terminal_session.dart';
+import 'package:termux_flutter_ide/l10n/l10n.dart';
 
 /// Quick command definition
 class QuickCommand {
@@ -141,8 +142,8 @@ class TerminalQuickCommands extends ConsumerWidget {
       }
 
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('請先開啟專案 (Please open a project first)'),
+        SnackBar(
+          content: Text(l10n.pleaseOpenAProjectFirst),
           backgroundColor: Colors.orange,
           duration: Duration(seconds: 2),
         ),

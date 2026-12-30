@@ -72,7 +72,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // Verify SnackBar is shown
-    expect(find.textContaining('請先開啟專案'), findsOneWidget);
+    expect(find.textContaining('Please open a project first'), findsOneWidget);
 
     // Verify terminal onDataReceived was called with error message
     expect(mockSession.dataReceivedCalled, isTrue,
